@@ -1,0 +1,62 @@
+# Tailored PowerToys — Orchestrator Taskboard
+
+Minimal, pure native C++ PowerToys (zero C# / zero .NET SDK) tailored to 8 modules, using direct JSON configuration until a replacement Settings UI is built.
+
+## Operating Rules
+
+- **Branch isolation:**
+  - `main` retains the full upstream reference repo (and handoff commit `a701ffeb4`). **Only the Orchestrator** reads `main` or upstream git history.
+  - `tailored` holds **only** the minimal native C++ code needed for this project, plus `TASKBOARD.md` and `docs/specs/`.
+  - **Subagents** work strictly inside `tailored`, must never inspect `main` or git history, and work solely from `tailored` files + Orchestrator-authored specs.
+- **Concurrency cap:** Maximum **2** subagents running concurrently.
+- **Build & test discipline:**
+  - Concurrent workers compile only their assigned `.vcxproj` with `/p:BuildProjectReferences=false /p:SkipLongPathsCheck=true`.
+  - Only the Orchestrator edits `PowerToys.slnx`, `TASKBOARD.md`, runs full-solution Debug/Release builds, runs `vstest.console.exe`, and commits atomically on `tailored`.
+- **Kept modules (8):**
+  1. Always On Top (`alwaysontop`) — native C++
+  2. Grab And Move (`GrabAndMove`) — native C++
+  3. Shortcut Guide (`ShortcutGuide`) — native C++/Direct2D V1 restored from `9699d8a80~1`
+  4. Awake — native C++ port (Phase 2)
+  5. Color Picker — native C++ port (Phase 2)
+  6. File Explorer Add-ons — native C++ COM handlers scoped to SVG (preview + thumbnail), Markdown (preview), PDF (preview + thumbnail) (Phase 3)
+  7. Power Display — native C++ port (Phase 4)
+  8. Mouse Without Borders — native C++ port, wire-compatible with stock PowerToys MWB on other PCs (Phase 5)
+
+---
+
+## Phased Backlog
+
+| ID | Phase | Title | Status | Owner | Scope / Dir | Spec | Deps | Verification / Review Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T0.1 | Phase 0 | Commit handoff snapshot on `main` | DONE | Orchestrator | `main` branch | — | — | Committed `a701ffeb4` cleanly on `main`. |
+| T0.2 | Phase 0 | Create `tailored` branch & pure-C++ baseline build | DONE | Orchestrator | repo root, `PowerToys.slnx`, MSBuild props | — | T0.1 | Stripped non-native/unused files (0 `.cs`/`.csproj` in `src/` and `tools/`), restored `ShortcutGuide` V1, trimmed root props & `PowerToys.slnx` to 19 C++ projects. Clean `x64 Debug` build passed (exit 0, 1m28s). |
+| T0.3 | Phase 0 | Create taskboard & Phase 1 specs | DONE | Orchestrator | `TASKBOARD.md`, `docs/specs/` | — | T0.2 | Taskboard + `runner-minimalization.md` + `shortcut-guide.md` created. |
+| T1.1 | Phase 1 | Runner minimalization & JSON-only settings UX | TODO | Worker A (`cpp-worker`) | `src/runner/` | [runner-minimalization.md](docs/specs/runner-minimalization.md) | T0.2, T0.3 | Trim `knownModules[]` to 8 (`DefaultEnabled::Yes`), skip unbuilt DLLs without popup, open `settings.json` directly, clean tray menu, debounced `FileWatcher` hot-reload, update unit tests. |
+| T1.2 | Phase 1 | Restore & adapt native C++ Shortcut Guide V1 | TODO | Worker B (`cpp-worker`) | `src/modules/ShortcutGuide/` | [shortcut-guide.md](docs/specs/shortcut-guide.md) | T0.2, T0.3 | Adapt V1 `.vcxproj`s to current `tailored` common libs/packages/warnings, output to `$(OutDir)`, verify JSON settings load/defaults. |
+| T1.3 | Phase 1 | Phase 1 integration review, wire `ShortcutGuide` into `PowerToys.slnx`, Debug+Release build & Runner tests | TODO | Orchestrator | `PowerToys.slnx`, `x64/` | — | T1.1, T1.2 | Diff review, full Debug & Release builds, `vstest.console.exe` on `Runner.UnitTests.dll`, verify zero `.NET` artifacts. |
+| T2.0 | Phase 2 | Draft Awake & Color Picker specs from `main` | TODO | Orchestrator | `docs/specs/` | — | T1.3 | Distill schemas, IPC, modes, UI behaviors from `main`. |
+| T2.1 | Phase 2 | Native C++ Awake port | TODO | Worker | `src/modules/awake/` | TBD | T2.0 | Pure C++ `PowerToys.AwakeModuleInterface.dll` + tray/power-state engine. |
+| T2.2 | Phase 2 | Native C++ Color Picker port | TODO | Worker | `src/modules/colorPicker/` | TBD | T2.0 | Pure C++ overlay/magnifier/picker + minimal editor & JSON config. |
+| T2.3 | Phase 2 | Phase 2 integration review | TODO | Orchestrator | `PowerToys.slnx` | — | T2.1, T2.2 | Diff review, Debug+Release build, unit tests. |
+| T3.0 | Phase 3 | Draft scoped File Explorer Add-ons spec from `main` | TODO | Orchestrator | `docs/specs/` | — | T2.3 | SVG (preview + thumb), Markdown (preview), PDF (preview + thumb) only. |
+| T3.1 | Phase 3 | Native COM host + `powerpreview` + PDF handlers (`Windows.Data.Pdf`) | TODO | Worker | `src/modules/previewpane/` | TBD | T3.0 | COM registration, `IPreviewHandler`, `IThumbnailProvider`. |
+| T3.2 | Phase 3 | Native SVG + Markdown handlers | TODO | Worker | `src/modules/previewpane/` | TBD | T3.0 | SVG preview/thumb + Markdown preview. |
+| T3.3 | Phase 3 | Phase 3 integration review | TODO | Orchestrator | `PowerToys.slnx` | — | T3.1, T3.2 | Diff review, Debug+Release build, unit tests. |
+| T4.0 | Phase 4 | Draft Power Display spec from `main` | TODO | Orchestrator | `docs/specs/` | — | T3.3 | DDC/CI, WMI, VCP, profiles, hotkeys, flyout UI. |
+| T4.1 | Phase 4 | Native DDC/CI + WMI monitor engine & profiles | TODO | Worker | `src/modules/powerdisplay/` | TBD | T4.0 | Hardware control library + JSON settings/profiles. |
+| T4.2 | Phase 4 | Module interface + Win32/D2D flyout UI + hotkeys | TODO | Worker | `src/modules/powerdisplay/` | TBD | T4.0, T4.1 | Lightweight native tray/hotkey flyout. |
+| T4.3 | Phase 4 | Phase 4 integration review | TODO | Orchestrator | `PowerToys.slnx` | — | T4.1, T4.2 | Diff review, Debug+Release build, unit tests. |
+| T5.0 | Phase 5 | Draft wire-compatible Mouse Without Borders spec from `main` | TODO | Orchestrator | `docs/specs/` | — | T4.3 | Exact ports, cipher/key derivation, framing, handshake, packet structs. |
+| T5.1 | Phase 5 | Stock-compatible wire protocol, crypto/handshake, sockets & packet tests | TODO | Worker | `src/modules/MouseWithoutBorders/` | TBD | T5.0 | Byte-accurate interop tests vs stock protocol spec. |
+| T5.2 | Phase 5 | Module interface, input hooks/injection, clipboard/file transfer, JSON config | TODO | Worker | `src/modules/MouseWithoutBorders/` | TBD | T5.0, T5.1 | Full runtime integration with Runner. |
+| T5.3 | Phase 5 | Phase 5 integration review | TODO | Orchestrator | `PowerToys.slnx` | — | T5.1, T5.2 | Diff review, Debug+Release build, unit tests. |
+| T6.1 | Phase 6 | End-to-end Release build, all unit tests & live 8-module smoke test | TODO | Orchestrator | repo-wide | — | T5.3 | Verify all 8 modules load, zero popups, JSON hot-reload works. |
+
+---
+
+## Review Log
+
+| Date | Task | Reviewer | Outcome | Notes |
+| --- | --- | --- | --- | --- |
+| 2026-12-20 | T0.1 | Orchestrator | Approved | Committed selective feature build handoff snapshot as `a701ffeb4` on `main`. |
+| 2026-12-20 | T0.2 | Orchestrator | Approved | Clean `x64 Debug` baseline build of 19 pure-C++ projects passed (exit code 0, 1m28s) with zero `.cs`/`.csproj` in `src/` and `tools/`. |
