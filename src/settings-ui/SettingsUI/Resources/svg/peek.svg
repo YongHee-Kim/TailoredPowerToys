@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- 4 simple heavy industrial viewfinder corner brackets -->
+  <path d="M5,20 V9 L9,5 H20 V10.4 H11.4 L10.4,11.4 V20 Z"/>
+  <path d="M44,5 H55 L59,9 V20 H53.6 V11.4 L52.6,10.4 H44 Z"/>
+  <path d="M5,44 H10.4 V52.6 L11.4,53.6 H20 V59 H9 L5,55 Z"/>
+  <path d="M53.6,44 H59 V55 L55,59 H44 V53.6 H52.6 L53.6,52.6 Z"/>
+  <!-- Minimal dog-eared file card centered inside (no eye) -->
+  <path fill-rule="evenodd" d="
+    M22,15 H36.5 V25 H45 V46 L42,49 H22 L19,46 V18 Z
+    M24,31 H40 V34.8 H24 Z
+    M24,38.5 H35.5 V42.3 H24 Z
+  "/>
+  <polygon points="39.2,15 45,22.2 39.2,22.2"/>
+</svg>

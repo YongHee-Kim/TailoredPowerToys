@@ -1,7 +1,7 @@
 # Plan: Settings GUI v2 — "Terminal" redesign (`TS.4`–`TS.9`)
 
-> Status: **DRAFT plan**. Owner decisions recorded 2026-12-21 (see §11); only the colour scheme is still open. Builds on (and partly supersedes) [settings-gui.md](settings-gui.md) (`TS.1`).
-> Once approved, each task below is split into a self-contained worker spec in the style of the existing `docs/specs/*.md`.
+> Status: **APPROVED design (icon deliverables committed)**. Owner decisions recorded 2026-12-21 (see §11): **Overseer** dark-only palette, **no CRT scanlines**, **programmatic Bold Industrial Stencil SVGs** with **Smooth Stencil** alpha atlases (`src/settings-ui/SettingsUI/Resources/`). Builds on (and partly supersedes) [settings-gui.md](settings-gui.md) (`TS.1`).
+> Once `TS.4` completes, each task below is split into a self-contained worker spec in the style of the existing `docs/specs/*.md`.
 
 ---
 
@@ -9,7 +9,7 @@
 
 | Area | `TS.1` (shipped) | v2 (this plan) |
 | --- | --- | --- |
-| Look & feel | Stock ImGui Dark/Light | Retro-futurist **terminal** theme, **dark only** (Fallout-inspired, original assets) |
+| Look & feel | Stock ImGui Dark/Light | **Overseer** dark-only industrial terminal theme, **no CRT scanlines** (original assets) |
 | Sound | None | **Synthesized** UI sound effects, generated in code at startup, no audio files (§2.7) |
 | Menu bar | `Main`, `About` | Same two top-level menus; `Main` gains an `Appearance` submenu |
 | Left panel | Empty | **Shortcut ledger**: every hotkey owned by TailoredPowerToys, view + rebind + conflict check |
@@ -65,21 +65,19 @@ Retro-futurist 1950s/2070s computer terminal: phosphor glow on near-black, CRT s
 ### 2.2 Colour tokens
 Each palette is one table of named tokens in `Theme.h`, so code never contains a raw hex value.
 
-**The colour scheme is not decided yet.** The owner picks it after the icons are approved (end of TS.5). The three candidates below are all built so they can be compared on the real icons; Phosphor Green is a placeholder default until then. Because icons are tinted masks (§2.4), the choice doesn't affect the icon work.
+**Colour scheme: Overseer (locked 2026-12-21).** Single dark-only palette; remove the multi-palette switcher and candidate palettes from production code. Historical candidate palettes (Phosphor Green, Amber) are preserved below only for reference.
 
-Candidates: **Phosphor Green**, **Amber** (amber CRT) and **Overseer** (deep blue with yellow, a jumpsuit feel).
-
-| Token | Phosphor Green | Amber | Overseer | Used for |
+| Token | **Overseer (locked)** | *Phosphor Green (dropped)* | *Amber (dropped)* | Used for |
 | --- | --- | --- | --- | --- |
-| `bg.void` | `#050A06` | `#0A0602` | `#08111F` | Window clear colour |
-| `bg.panel` | `#0A140C` | `#140C04` | `#0E1B30` | Panel fill |
-| `bg.raised` | `#102016` | `#20140A` | `#152742` | Hovered rows, OFF tiles |
-| `line.dim` | `#1F5C33` | `#5C3D12` | `#2C4A78` | Borders, grid lines, separators |
-| `fg.mid` | `#3FA35F` | `#B07A20` | `#8FA8CC` | Secondary text, OFF icons |
-| `fg.primary` | `#41FF7A` | `#FFB000` | `#F5C518` | Primary text, ON tile fill, focus ring |
-| `fg.hot` | `#B8FFCC` | `#FFE2A0` | `#FFF1B0` | Hover glow, active capture |
-| `state.warn` | `#FFB642` | `#FF7A3D` | `#FF9F43` | Conflicts, "not installed" |
-| `state.error` | `#FF4A3D` | `#FF4A3D` | `#FF5A4D` | Failed write, hard conflicts |
+| `bg.void` | `#08111F` | `#050A06` | `#0A0602` | Window clear colour |
+| `bg.panel` | `#0E1B30` | `#0A140C` | `#140C04` | Panel fill |
+| `bg.raised` | `#152742` | `#102016` | `#20140A` | Hovered rows, OFF tiles |
+| `line.dim` | `#2C4A78` | `#1F5C33` | `#5C3D12` | Borders, grid lines, separators |
+| `fg.mid` | `#8FA8CC` | `#3FA35F` | `#B07A20` | Secondary text, OFF icons |
+| `fg.primary` | `#F5C518` | `#41FF7A` | `#FFB000` | Primary text, ON tile fill, focus ring |
+| `fg.hot` | `#FFF1B0` | `#B8FFCC` | `#FFE2A0` | Hover glow, active capture |
+| `state.warn` | `#FF9F43` | `#FFB642` | `#FF7A3D` | Conflicts, "not installed" |
+| `state.error` | `#FF5A4D` | `#FF4A3D` | `#FF4A3D` | Failed write, hard conflicts |
 
 Rules:
 - Text contrast ≥ 4.5:1 against its background. `line.dim` is only for decoration, never for text.
@@ -95,45 +93,40 @@ Both fonts are **embedded** (owner decision; about 100 KB added to the exe).
 - Scale: base 15 px × DPI, headers 20 px × DPI. Labels are upper case in the UI layer; data such as app names and paths keeps its case.
 
 ### 2.4 Iconography
-- **Style:** original 1-bit **pixel-art**, 32×32 master grid with a 2 px safe margin, a single silhouette, no anti-aliasing.
-- **Generation:** **Antigravity** generates the icons with the **Google image API**; this repo's workers only receive the finished PNGs.
-  - **One shared style prompt** for every icon, so the set looks consistent: *"single flat white pixel-art silhouette of <motif>, chunky 32×32 pixel grid, no anti-aliasing, no shading, no text, centred with margin, pure black (#000000) background, retro computer terminal style"*. Use the first approved icon as a reference image for the rest.
-  - **IP-safe prompts:** never name Fallout, Pip-Boy, Vault-Tec, RobCo or Vault Boy, or any other game or brand, so the model can't reproduce trademarked art. Describe only the motif in the table below.
-  - Generate 2–4 candidates per icon at 1024×1024. A person picks one per icon.
-- **Post-processing:** image models output anti-aliased RGB, not clean pixel masks. A small, repeatable script (run by Antigravity, kept beside the prompts) does the conversion:
-  1. luminance → alpha (black background → transparent)
-  2. snap to the 32×32 grid: box-downsample, then threshold at 50 % to give a 1-bit mask
-  3. trim and re-centre with a 2 px margin
-  4. pack the masks into one alpha-only PNG atlas (`icons@1x.png`, 8×4 cells) plus a JSON manifest (name → cell)
-
-  Commit both the per-icon 32×32 masks and the original 1024 px picks (in a `source/` folder), so an icon can be regenerated or edited later.
+- **Style (locked 2026-12-21):** original **Bold Industrial Stencil** vector icons (`viewBox="0 0 64 64"`, bold 45° chamfers, deliberate stencil bridge gaps, zero `<mask>`/`<filter>`/`<text>`), rendered as **Smooth Stencil** anti-aliased alpha masks (not 1-bit pixel-snapped).
+- **Generation pipeline:** authored programmatically as clean SVGs under `src/settings-ui/SettingsUI/Resources/svg/` and rasterized by `src/settings-ui/SettingsUI/Resources/build_icons.py` using headless Chrome/Edge + Pillow (modeled on `YongHee-Kim/DisplayToggle/assets/build_icon.py`). Image-API generation hit quota limits after the style pilot; the programmatic SVG pipeline replaced it with exact geometric consistency and instant regeneration.
+  - **IP-safe rule:** no game/brand characters, names, or logos.
+- **Outputs (`src/settings-ui/SettingsUI/Resources/`):**
+  - `icons@2x.png` (`512×256` RGBA, `64×64` cells, **primary**) and `icons@1x.png` (`256×128` RGBA, `32×32` cells) — pure `#FFFFFF` with smooth alpha
+  - `icons.json` manifest (`cols: 8`, `rows: 4`, `cellSize: 32`, `cellSize2x: 64`, `smoothAlpha: true`, `palette: "overseer"`, `scanlines: false`, cell coords, optional `accent` layer metadata)
+  - `app_icon.png` (`256×256`) and multi-resolution `PowerToys.Settings.ico` (`16, 20, 24, 32, 40, 48, 64, 96, 128, 256` px)
+  - Full inventory & contract documented in `src/settings-ui/SettingsUI/Resources/README.md`
 - **Loading:** embed the atlas as `RCDATA` → decode with **WIC** (no new vcpkg dependency) → one `ID3D11ShaderResourceView`.
-- **Acceptance check per icon:** recognisable at 32 px and at 2×, no stray pixels or islands under 2 px, readable both as an ON tile (dark on `fg.primary`) and an OFF tile (`fg.mid` on `bg.raised`).
-- **Rendering:** draw with `ImDrawList::AddImage` and a **tint = palette token**, so one asset covers every palette and every ON/OFF state. Scale by an **integer** factor (1×/2×/3×, picked from DPI) with a **point sampler**, set through an `ImDrawList::AddCallback` that binds a `D3D11_FILTER_MIN_MAG_MIP_POINT` sampler and then `ImDrawCallback_ResetRenderState`.
-- **Module icons (original motifs):**
+- **Rendering:** draw with `ImDrawList::AddImage` and **standard linear filtering** (`D3D11_FILTER_MIN_MAG_MIP_LINEAR`, no point-sampler callback needed) with **tint = palette token**.
+  - **2-pass accent layer:** if an icon entry in `icons.json` defines `"accent"` (currently `color_picker` → slot `25` `color_picker_accent`), draw the accent cell on top at the same rect tinted to `colorOn` (`#005CE6` on gold ON tiles) or `colorOff` (`#38B6FF` on navy OFF tiles).
+- **Module icons (original motifs, revised 2026-12-21):**
 
 | Module | Motif |
 | --- | --- |
-| Always On Top | Window stack with a push-pin through the top window |
-| Grab And Move | Gauntlet hand gripping a title bar |
-| Shortcut Guide | Chunky keycap with `?` |
-| Awake | Mug with steam lines |
-| Color Picker | Eyedropper with a drop |
-| File Explorer Add-ons | Folder with a magnifier lens |
-| Power Display | Curved CRT monitor with a sun or brightness rays |
-| Mouse Without Borders | Mouse between two monitors with a signal arc |
-| ZoomIt | Magnifier with `+` |
-| Window Hopper | Two windows with a hop arrow |
-| Peek | Eye over a document corner |
-| PowerRename | Tag with a text cursor |
-| Image Resizer | Picture frame with diagonal resize arrows |
+| Always On Top | Rear window + front window + upright stencil thumbtack |
+| Grab And Move | Window title bar gripped by chunky industrial hand |
+| Shortcut Guide | `[Shift]` (`⇧`) above `[C][A]` + `+` + large `?` |
+| Awake | Forcibly-open bloodshot eye with mechanical lid clamps |
+| Color Picker | Continuous-line spoid (eyedropper) outline + **blue** droplet accent layer |
+| File Explorer Add-ons | Utility folder with octagonal magnifier lens |
+| Power Display | Segmented CRT monitor with octagonal sun and 8 brightness rays |
+| Mouse Without Borders | Twin monitors linked by a thin T-shaped connector line to a large mouse below |
+| ZoomIt | Segmented octagonal magnifier with `+` crosshair |
+| Window Hopper | Two windows with overhead hop-arch arrow |
+| Peek | 4 viewfinder corner brackets framing a simple dog-eared file card (no eye) |
+| PowerRename | Pointed inventory tag with eyelet and I-beam text cursor |
+| Image Resizer | Picture frame with mountain and diagonal double-headed resize arrow |
 
-- **UI glyphs (same atlas):** gear, keycap, warning triangle, lock, drag grip (⋮⋮), back chevron, check, cross, radiation-style "danger" trefoil (generic, not a game logo), folder, reset.
+- **UI glyphs (same atlas, indices `13..24`):** gear, keycap, warning triangle, lock, drag grip (⋮⋮), back chevron, check, cross, generic 3-blade safety trefoil, folder, reset, sound.
 
-### 2.5 CRT treatment and motion
-- Scanlines: horizontal 1 px lines at 3 px pitch × DPI, `bg.void` at ~18 % alpha, drawn once per frame on `GetForegroundDrawList()`. This costs almost nothing.
-- Vignette: 4 corner gradients via `AddRectFilledMultiColor`.
-- Glow: hovered or ON elements get a 2–3 px outer rect in `fg.primary` at 25 % alpha.
+### 2.5 Motion (No CRT Scanlines)
+- **Scanlines: removed / off** (owner decision 2026-12-21). Render a crisp, clean Overseer surface with no horizontal scanline overlay.
+- Glow: hovered or ON elements may use a subtle 2–3 px outer rect in `fg.primary` at 25 % alpha.
 - Boot splash (optional, **off by default**): about 600 ms of typed-out header lines on first launch. Any key or click skips it.
 - **The idle CPU budget from `TS.1` must hold:** no continuous flicker or animation. Animations only run while the user interacts (hover fade, toggle "power-on" sweep of about 150 ms) and stop on their own. Honour `SPI_GETCLIENTAREAANIMATION` (reduce motion): if it is off, all transitions are instant.
 
@@ -185,7 +178,7 @@ Owner decision: UI sounds are **generated in code** from oscillators. The repo h
   - **Main**
     - `Open settings.json`
     - `Open settings folder`: opens `%LOCALAPPDATA%\Microsoft\PowerToys\` in Explorer
-    - `Appearance ▸` `Phosphor Green` / `Amber` / `Overseer` (until the scheme is chosen), separator, `☐ Scanlines`, `☐ Boot splash`, separator, `☐ Sound effects`, `Volume` slider
+    - `Appearance ▸` `☐ Boot splash`, separator, `☐ Sound effects`, `Volume` slider *(palette switcher and scanlines toggle dropped — Overseer dark-only, no scanlines)*
     - `Reset grid layout`
     - separator
     - `Close PowerToys`
@@ -316,8 +309,8 @@ Use a **separate UI-state file**, `%LOCALAPPDATA%\Microsoft\PowerToys\SettingsUI
            "ColorPicker","File Explorer","PowerDisplay","MouseWithoutBorders",
            "ZoomIt","AltWindowCycle","Peek","PowerRename",
            "Image Resizer","","",""],
-  "palette": "phosphor",
-  "scanlines": true,
+  "palette": "overseer",
+  "scanlines": false,
   "bootSplash": false,
   "sound": true,
   "volume": 50,
@@ -420,7 +413,7 @@ At most 2 workers at a time. Each task gets its own spec before it starts.
 | ID | Title | Owner | Scope | Deps |
 | --- | --- | --- | --- | --- |
 | TS.4 | Spec pass: module catalog (13), hotkey inventory, per-module settings schemas pulled from `main`; update `TASKBOARD.md` kept-modules list to 13 | Orchestrator | `docs/specs/`, `TASKBOARD.md` | — |
-| TS.5 | **Visual identity assets**: 13 module icons + ~12 interface icons + app `.ico` generated by **Antigravity** (Google image API) with the shared prompt, post-processed into the 1-bit atlas + manifest (§2.4); font licences. **Ends with the owner choosing the colour scheme**, comparing the three candidates on the approved icons | Antigravity (icons), Orchestrator (review, `NOTICE.md`) | `src/settings-ui/SettingsUI/Resources/` | TS.4 |
+| TS.5 | **Visual identity assets**: 25 Bold Industrial Stencil SVGs + `app_icon.svg` built via `build_icons.py` into Smooth Stencil `icons@2x.png`/`icons@1x.png` + `icons.json` (incl. `color_picker_accent` slot 25) + `PowerToys.Settings.ico`; **done & committed**. Remaining: OFL font TTFs + `NOTICE.md` | Antigravity (icons done), Orchestrator (`NOTICE.md`/fonts) | `src/settings-ui/SettingsUI/Resources/`, `NOTICE.md` | TS.4 |
 | TS.6 | **Refactor + pure core**: split `main.cpp`; `JsonDoc`, `ModuleCatalog`, `Hotkey`, `GridLayout`, `SoundSynth`, module-settings writer; tests | Worker B | `src/settings-ui/` | TS.4 |
 | TS.7 | **Runner `WM_COPYDATA` channel** → `dispatch_received_json` | Worker A | `src/runner/` | TS.4 |
 | TS.8 | **UI**: Theme/Fonts/IconAtlas/CRT, `SoundPlayer` + sound hooks, status grid (toggle, context menu, drag-swap, keyboard), shortcut ledger (capture, conflicts), module pages (schema renderer) | Worker B | `src/settings-ui/` | TS.5, TS.6, TS.7 |
@@ -440,3 +433,7 @@ TS.8 is the largest piece. If it is too much for one worker run, split it into T
 | 4 | Fonts | **Embed** Share Tech Mono and VT323 (OFL). |
 | 5 | Not-installed tiles | **Shown**, marked NOT INSTALLED. |
 | 6 | Sound | **Yes**, synthesized in code with no audio assets (§2.7). On by default, with mute and volume. |
+| 7 | Colour scheme | **Overseer** (locked; dark only, drop Phosphor Green / Amber switcher). |
+| 8 | CRT scanlines | **Off / removed** (clean crisp surface). |
+| 9 | Icon pipeline & render mode | **Programmatic Bold Industrial Stencil SVGs** (`src/settings-ui/SettingsUI/Resources/svg/` + `build_icons.py`), rasterized as **Smooth Stencil** anti-aliased alpha atlases (`icons@2x.png`/`icons@1x.png`, linear filtering). |
+| 10 | Icon revisions (v2) | `color_picker`: continuous-line spoid + separate **blue** droplet accent layer (slot `25`). `shortcut_guide`: `[Shift]` over `[C][A]` + `+` + large `?`. `awake`: forcibly-open bloodshot eye with lid clamps. `mouse_without_borders`: thinner T-connector + bigger mouse. `peek`: simple viewfinder brackets + file card (no eye). |

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Continuous-line spoid (eyedropper) outline -->
+  <g id="base" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(45 34 25)">
+      <!-- Single continuous contour around bulb, collar flange, tapered barrel, and fine tip -->
+      <path stroke-width="4.2" d="M34,4 C39,4 42,7.8 42,12.5 V16.5 H46.5 V22.2 H41.2 V37.2 L36.6,44.2 L34,47.6 L31.4,44.2 L26.8,37.2 V22.2 H21.5 V16.5 H26 V12.5 C26,7.8 29,4 34,4 Z"/>
+      <!-- Continuous collar divider bar separating bulb and glass barrel -->
+      <line stroke-width="3.6" x1="25.5" y1="22.2" x2="42.5" y2="22.2"/>
+    </g>
+  </g>
+  <!-- Separate blue water droplet accent (packed into its own atlas slot for 2-pass tinting) -->
+  <g id="accent" data-accent="blue" fill="#1E88FF">
+    <path d="M18.1,43.0 C18.1,43.0 24.4,49.8 24.4,53.2 A6.3,6.3 0 1,1 11.8,53.2 C11.8,49.8 18.1,43.0 18.1,43.0 Z"/>
+  </g>
+</svg>

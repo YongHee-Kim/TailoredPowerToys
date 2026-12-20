@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- [Shift] keycap (top-left) with punched upward Shift arrow -->
+  <path fill-rule="evenodd" d="
+    M6.5,13 H30.5 L33,15.5 V26.5 L30.5,29 H6.5 L4,26.5 V15.5 Z
+    M18.5,15.8 L25.6,22.4 H21.6 V26.4 H15.4 V22.4 H11.4 Z
+  "/>
+  <!-- [C] (Ctrl) keycap (bottom-left) -->
+  <path fill-rule="evenodd" d="
+    M6.2,33 H15.3 L17.5,35.2 V46.8 L15.3,49 H6.2 L4,46.8 V35.2 Z
+    M14.2,36.2 H8.6 L7.2,37.6 V44.4 L8.6,45.8 H14.2 V43.2 H10.0 V38.8 H14.2 Z
+  "/>
+  <!-- [A] (Alt) keycap (bottom-right) -->
+  <path fill-rule="evenodd" d="
+    M21.7,33 H30.8 L33,35.2 V46.8 L30.8,49 H21.7 L19.5,46.8 V35.2 Z
+    M22.1,45.8 L24.9,36.2 H27.6 L30.4,45.8 H27.8 L27.2,43.5 H25.3 L24.7,45.8 Z
+    M25.7,41.3 H26.8 L26.25,38.8 Z
+  "/>
+  <!-- Plus sign -->
+  <path d="M36.8,26.8 H39.6 V30.1 H42.8 V32.9 H39.6 V36.2 H36.8 V32.9 H33.6 V30.1 H36.8 Z"/>
+  <!-- Large bold geometric '?' on right -->
+  <path d="M44,15 L48.2,9 H56.2 L60,13.8 V25.8 L54.4,31.4 V38.2 H48.2 V28.8 L53.8,23.2 V15.4 H49.6 V19.6 H44 Z"/>
+  <rect x="48.0" y="42.5" width="7.2" height="7.5"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- 2 bold stencil arc segments (gap at upper-left for arrowhead) -->
+  <path d="M12.30,16.61 A25.00,25.00 0 0 1 56.90,29.82 L47.44,30.65 A15.50,15.50 0 0 0 19.79,22.46 Z"/>
+  <path d="M56.76,35.48 A25.00,25.00 0 0 1 13.42,48.73 L20.48,42.37 A15.50,15.50 0 0 0 47.35,34.16 Z"/>
+  <!-- Bold arrowhead at upper-left tangent pointing CCW down-left -->
+  <polygon points="6.5,27 28,25 14,10"/>
+</svg>

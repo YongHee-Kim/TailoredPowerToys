@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Lower-left window -->
+  <path fill-rule="evenodd" d="
+    M8.5,31.0 H25.5 L29.0,34.5 V51.5 L25.5,55.0 H8.5 L5.0,51.5 V34.5 Z
+    M9,35 H25 V38.5 H9 Z
+    M9,41.5 H25 V51 H9 Z
+  "/>
+  <!-- Upper-right window -->
+  <path fill-rule="evenodd" d="
+    M38.5,31.0 H55.5 L59.0,34.5 V51.5 L55.5,55.0 H38.5 L35.0,51.5 V34.5 Z
+    M39,35 H55 V38.5 H39 Z
+    M39,41.5 H55 V51 H39 Z
+  "/>
+  <!-- Overhead hop-arch shaft (stencil gap before arrowhead) -->
+  <path d="M13.5,28 V14 L20.5,7 H43.5 L50.5,14 V16 H43.5 L40.5,13 H23.5 L20.5,16 V28 Z"/>
+  <!-- Separated bold downward arrowhead -->
+  <polygon points="37.5,19 56.5,19 47,29.5"/>
+</svg>

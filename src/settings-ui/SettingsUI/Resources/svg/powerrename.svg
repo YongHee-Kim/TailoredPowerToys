@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Left pointed tag nose with eyelet hole -->
+  <path fill-rule="evenodd" d="
+    M5,29 L17.5,16.5 H24.5 V47.5 H17.5 L5,35 Z
+    M14.8,27.8 L18.2,27.8 L20.7,30.3 L20.7,33.7 L18.2,36.2 L14.8,36.2 L12.3,33.7 L12.3,30.3 Z
+  "/>
+  <!-- Right tag body separated by vertical stencil seam (x=24.5..27.5) with punched I-beam cursor -->
+  <path fill-rule="evenodd" d="
+    M27.5,16.5 H54.5 L59,21 V43 L54.5,47.5 H27.5 Z
+    M35,22 H51 V26.2 H45.2 V37.8 H51 V42 H35 V37.8 H40.8 V26.2 H35 Z
+  "/>
+</svg>

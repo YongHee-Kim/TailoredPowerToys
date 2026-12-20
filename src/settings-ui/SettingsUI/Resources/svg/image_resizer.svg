@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Picture frame (lower-left & top-left L-brackets + lower-right bracket leaving clean bay for arrow) -->
+  <path d="M11,8 H34 V14.5 H13.5 L12.5,15.5 V50 L13.5,51 H50 L51,50 V30 H57.5 V51.5 L52,57 H11 L5.5,51.5 V13.5 Z"/>
+  <!-- Sun dot inside upper-left -->
+  <polygon points="20.1,18.5 23.9,18.5 26.5,21.1 26.5,24.9 23.9,27.5 20.1,27.5 17.5,24.9 17.5,21.1"/>
+  <!-- Bold geometric mountain peaks inside bottom -->
+  <polygon points="15.5,47 25.5,33 34,43.5 39,37 47.5,47"/>
+  <!-- Bold 45-deg diagonal double-headed resize arrow at upper-right -->
+  <polygon points="41,8 57,8 57,24 51.5,18.5 39.5,30.5 45,36 29,36 29,20 34.5,25.5 46.5,13.5"/>
+</svg>

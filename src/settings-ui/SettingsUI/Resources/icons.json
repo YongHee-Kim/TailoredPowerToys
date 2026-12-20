@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "cols": 8,
+  "rows": 4,
+  "cellSize": 32,
+  "cellSize2x": 64,
+  "smoothAlpha": true,
+  "style": "Bold Industrial Stencil (SVG)",
+  "palette": "overseer",
+  "scanlines": false,
+  "icons": {
+    "always_on_top": {
+      "col": 0,
+      "row": 0,
+      "index": 0
+    },
+    "grab_and_move": {
+      "col": 1,
+      "row": 0,
+      "index": 1
+    },
+    "shortcut_guide": {
+      "col": 2,
+      "row": 0,
+      "index": 2
+    },
+    "awake": {
+      "col": 3,
+      "row": 0,
+      "index": 3
+    },
+    "color_picker": {
+      "col": 4,
+      "row": 0,
+      "index": 4,
+      "accent": {
+        "id": "color_picker_accent",
+        "col": 1,
+        "row": 3,
+        "index": 25,
+        "colorOn": "#005CE6",
+        "colorOff": "#38B6FF"
+      }
+    },
+    "file_explorer": {
+      "col": 5,
+      "row": 0,
+      "index": 5
+    },
+    "power_display": {
+      "col": 6,
+      "row": 0,
+      "index": 6
+    },
+    "mouse_without_borders": {
+      "col": 7,
+      "row": 0,
+      "index": 7
+    },
+    "zoomit": {
+      "col": 0,
+      "row": 1,
+      "index": 8
+    },
+    "window_hopper": {
+      "col": 1,
+      "row": 1,
+      "index": 9
+    },
+    "peek": {
+      "col": 2,
+      "row": 1,
+      "index": 10
+    },
+    "powerrename": {
+      "col": 3,
+      "row": 1,
+      "index": 11
+    },
+    "image_resizer": {
+      "col": 4,
+      "row": 1,
+      "index": 12
+    },
+    "ui_gear": {
+      "col": 5,
+      "row": 1,
+      "index": 13
+    },
+    "ui_keycap": {
+      "col": 6,
+      "row": 1,
+      "index": 14
+    },
+    "ui_warning": {
+      "col": 7,
+      "row": 1,
+      "index": 15
+    },
+    "ui_lock": {
+      "col": 0,
+      "row": 2,
+      "index": 16
+    },
+    "ui_drag_grip": {
+      "col": 1,
+      "row": 2,
+      "index": 17
+    },
+    "ui_back": {
+      "col": 2,
+      "row": 2,
+      "index": 18
+    },
+    "ui_check": {
+      "col": 3,
+      "row": 2,
+      "index": 19
+    },
+    "ui_cross": {
+      "col": 4,
+      "row": 2,
+      "index": 20
+    },
+    "ui_hazard": {
+      "col": 5,
+      "row": 2,
+      "index": 21
+    },
+    "ui_folder": {
+      "col": 6,
+      "row": 2,
+      "index": 22
+    },
+    "ui_reset": {
+      "col": 7,
+      "row": 2,
+      "index": 23
+    },
+    "ui_sound": {
+      "col": 0,
+      "row": 3,
+      "index": 24
+    },
+    "color_picker_accent": {
+      "col": 1,
+      "row": 3,
+      "index": 25
+    }
+  }
+}

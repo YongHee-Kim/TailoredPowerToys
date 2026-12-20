@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- 4-segment chamfered CRT bezel with axial stencil cuts -->
+  <path d="M11,7 H30 V13.5 H14 L12,15.5 V24.5 H5.5 V12.5 Z"/>
+  <path d="M34,7 H53 L58.5,12.5 V24.5 H52 V15.5 L50,13.5 H34 Z"/>
+  <path d="M5.5,28.5 H12 V37.5 L14,39.5 H30 V46 H11 L5.5,40.5 Z"/>
+  <path d="M52,28.5 H58.5 V40.5 L53,46 H34 V39.5 H50 L52,37.5 Z"/>
+  <!-- Centered bold octagonal sun + 8 radial brightness rays -->
+  <polygon points="30.0,21.6 34.0,21.6 36.9,24.5 36.9,28.5 34.0,31.4 30.0,31.4 27.1,28.5 27.1,24.5"/>
+  <line x1="39.70" y1="26.50" x2="43.90" y2="26.50" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <line x1="37.44" y1="31.94" x2="40.41" y2="34.91" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <line x1="32.00" y1="34.20" x2="32.00" y2="38.40" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <line x1="26.56" y1="31.94" x2="23.59" y2="34.91" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <line x1="24.30" y1="26.50" x2="20.10" y2="26.50" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <line x1="26.56" y1="21.06" x2="23.59" y2="18.09" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <line x1="32.00" y1="18.80" x2="32.00" y2="14.60" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <line x1="37.44" y1="21.06" x2="40.41" y2="18.09" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="butt"/>
+  <!-- Separated chunky pedestal base -->
+  <rect x="25.5" y="48.5" width="13" height="3.5"/>
+  <path d="M19,52 H45 L48.5,55.5 V58 H15.5 V55.5 Z"/>
+</svg>

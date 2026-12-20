@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Segmented shackle arch (3px stencil gap above body) -->
+  <path d="M18,25 V15 L26,7 H38 L46,15 V25 H39.5 V17.5 L35.5,13.5 H28.5 L24.5,17.5 V25 Z"/>
+  <!-- Chamfered padlock body with keyhole punch-out -->
+  <path fill-rule="evenodd" d="
+    M16.5,28.0 H47.5 L53.0,33.5 V51.5 L47.5,57.0 H16.5 L11.0,51.5 V33.5 Z
+    M27.5,39 L30,36.5 H34 L36.5,39 V42.5 L34.5,44.5 L36.5,51.5 H27.5 L29.5,44.5 L27.5,42.5 Z
+  "/>
+</svg>

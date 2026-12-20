@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Top window titlebar -->
+  <path fill-rule="evenodd" d="
+    M8.5,7.0 H55.5 L59.0,10.5 V18.5 L55.5,22.0 H8.5 L5.0,18.5 V10.5 Z
+    M10,12.5 H26 V16.5 H10 Z
+    M36,12 H40.5 V17 H36 Z
+    M43.5,12 H48 V17 H43.5 Z
+    M51,12 H55.5 V17 H51 Z
+  "/>
+  <!-- Four chamfered gripping fingers (reaching cleanly to the titlebar gap) -->
+  <path d="M21.5,25.0 H24.0 L26.5,27.5 V35.5 L24.0,38.0 H21.5 L19.0,35.5 V27.5 Z"/>
+  <path d="M31.5,25.0 H34.0 L36.5,27.5 V35.5 L34.0,38.0 H31.5 L29.0,35.5 V27.5 Z"/>
+  <path d="M41.5,25.0 H44.0 L46.5,27.5 V35.5 L44.0,38.0 H41.5 L39.0,35.5 V27.5 Z"/>
+  <path d="M51.5,25.0 H54.0 L56.5,27.5 V35.5 L54.0,38.0 H51.5 L49.0,35.5 V27.5 Z"/>
+  <!-- Bold angled thumb tucked beside the palm with crisp stencil gap -->
+  <polygon points="7,31 12.5,27.5 16.5,31.5 16.5,48.5 12,48.5 7,43.5"/>
+  <!-- Chunky palm block separated by stencil knuckle gap -->
+  <path d="M19.5,41 H56.5 V52.5 L51,58 H25 L19.5,52.5 Z"/>
+</svg>

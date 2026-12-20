@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Folder tab & upper lip -->
+  <path d="M10,9 H27 L31,14 H55 L58,17 V22 H6 V13 Z"/>
+  <!-- Folder body with crisp stencil moat carved out for the magnifier at lower-right -->
+  <path fill-rule="evenodd" d="
+    M6,25 H58 V30.5 H51 L48.5,27 H36.5 L26.5,37 V49 L29,52 H11 L6,47 Z
+    M13,31 H26 V34.5 H13 Z
+  "/>
+  <!-- Bold octagonal magnifier ring -->
+  <path fill-rule="evenodd" d="
+    M36.9,27.0 L48.1,27.0 L56.0,34.9 L56.0,46.1 L48.1,54.0 L36.9,54.0 L29.0,46.1 L29.0,34.9 Z
+    M39.4,33.0 L45.6,33.0 L50.0,37.4 L50.0,43.6 L45.6,48.0 L39.4,48.0 L35.0,43.6 L35.0,37.4 Z
+  "/>
+  <!-- Separated 45-deg magnifier handle -->
+  <polygon points="50.5,52 54,48.5 60.5,55 57,58.5"/>
+</svg>

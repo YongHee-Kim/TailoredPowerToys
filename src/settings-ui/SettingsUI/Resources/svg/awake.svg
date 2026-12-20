@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Upper & lower mechanical lid clamps forcibly prying eyelids open -->
+  <path d="M16.5,6 H27.5 V9.8 H23.8 V17.5 H20.2 V9.8 H16.5 Z"/>
+  <path d="M36.5,6 H47.5 V9.8 H43.8 V17.5 H40.2 V9.8 H36.5 Z"/>
+  <path d="M16.5,54.2 H20.2 V46.5 H23.8 V54.2 H27.5 V58 H16.5 Z"/>
+  <path d="M36.5,54.2 H40.2 V46.5 H43.8 V54.2 H47.5 V58 H36.5 Z"/>
+  <!-- Wide-open staring eye contour -->
+  <path fill-rule="evenodd" d="
+    M4.5,32 L17,16.5 H47 L59.5,32 L47,47.5 H17 Z
+    M10.8,32 L19.4,21.5 H44.6 L53.2,32 L44.6,42.5 H19.4 Z
+  "/>
+  <!-- Jagged bloodshot veins radiating inward from left & right sclera corners -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="11.2,32 16.0,29.0 19.2,30.6 22.0,28.8"/>
+    <polyline points="14.2,29.6 17.4,25.6 21.2,24.8"/>
+    <polyline points="12.6,33.4 16.8,36.6 21.4,35.6"/>
+    <polyline points="52.8,32 48.0,29.0 44.8,30.6 42.0,28.8"/>
+    <polyline points="49.8,29.6 46.6,25.6 42.8,24.8"/>
+    <polyline points="51.4,33.4 47.2,36.6 42.6,35.6"/>
+  </g>
+  <!-- Dilated iris ring + sharp pinpoint staring pupil -->
+  <path fill-rule="evenodd" d="
+    M28.3,23 H35.7 L41,28.3 V35.7 L35.7,41 H28.3 L23,35.7 V28.3 Z
+    M29.7,26.2 H34.3 L37.8,29.7 V34.3 L34.3,37.8 H29.7 L26.2,34.3 V29.7 Z
+  "/>
+  <circle cx="32" cy="32" r="3.2"/>
+</svg>

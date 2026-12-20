@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- 8 chunky chamfered gear teeth -->
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(0 32 32)"/>
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(45 32 32)"/>
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(90 32 32)"/>
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(135 32 32)"/>
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(180 32 32)"/>
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(225 32 32)"/>
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(270 32 32)"/>
+  <polygon points="27.2,6 36.8,6 39,14 25,14" transform="rotate(315 32 32)"/>
+  <!-- Inner toothed hub ring with center octagonal bore -->
+  <path fill-rule="evenodd" d="
+    M23.9,12.5 L40.1,12.5 L51.5,23.9 L51.5,40.1 L40.1,51.5 L23.9,51.5 L12.5,40.1 L12.5,23.9 Z
+    M28.4,23.2 L35.6,23.2 L40.8,28.4 L40.8,35.6 L35.6,40.8 L28.4,40.8 L23.2,35.6 L23.2,28.4 Z
+  "/>
+</svg>
