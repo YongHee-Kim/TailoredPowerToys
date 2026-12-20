@@ -6,7 +6,9 @@
 #include "Generated Files/resource.h"
 #include <common/logger/logger.h>
 #include <common/SettingsAPI/settings_objects.h>
+#include <common/utils/json.h>
 #include <common/utils/resources.h>
+#include <cmath>
 
 #include <colorPicker/ColorPicker/ColorPickerConstants.h>
 #include <common/interop/shared_constants.h>
@@ -55,45 +57,121 @@ private:
     //contains the non localized key of the powertoy
     std::wstring app_key;
 
-    HANDLE m_hProcess;
+    HANDLE m_hProcess = nullptr;
 
     // Time to wait for process to close after sending WM_CLOSE signal
     static const int MAX_WAIT_MILLISEC = 10000;
 
-    HANDLE send_telemetry_event;
+    HANDLE send_telemetry_event = nullptr;
 
-    Hotkey m_hotkey;
+    Hotkey m_hotkey{};
 
     // Handle to event used to invoke ColorPicker
-    HANDLE m_hInvokeEvent;
+    HANDLE m_hInvokeEvent = nullptr;
 
-    HANDLE m_hAppTerminateEvent;
+    HANDLE m_hAppTerminateEvent = nullptr;
+
+    void close_process_handle() noexcept
+    {
+        if (m_hProcess != nullptr && m_hProcess != INVALID_HANDLE_VALUE)
+        {
+            CloseHandle(m_hProcess);
+        }
+        m_hProcess = nullptr;
+    }
+
+    void close_event_handle(HANDLE& handle) noexcept
+    {
+        if (handle != nullptr && handle != INVALID_HANDLE_VALUE)
+        {
+            CloseHandle(handle);
+        }
+        handle = nullptr;
+    }
+
+    void stop_process() noexcept
+    {
+        if (send_telemetry_event)
+        {
+            ResetEvent(send_telemetry_event);
+        }
+        if (m_hInvokeEvent)
+        {
+            ResetEvent(m_hInvokeEvent);
+        }
+
+        if (m_hAppTerminateEvent)
+        {
+            SetEvent(m_hAppTerminateEvent);
+        }
+
+        if (is_process_running())
+        {
+            if (WaitForSingleObject(m_hProcess, 1500) == WAIT_TIMEOUT)
+            {
+                TerminateProcess(m_hProcess, 1);
+                WaitForSingleObject(m_hProcess, 500);
+            }
+        }
+
+        close_process_handle();
+
+        if (m_hAppTerminateEvent)
+        {
+            ResetEvent(m_hAppTerminateEvent);
+        }
+    }
 
     void parse_hotkey(PowerToysSettings::PowerToyValues& settings)
     {
-        auto settingsObject = settings.get_raw_json();
-        if (settingsObject.GetView().Size())
+        try
         {
-            try
+            auto settingsObject = settings.get_raw_json();
+            if (settingsObject.GetView().Size() == 0)
             {
-                auto jsonHotkeyObject = settingsObject.GetNamedObject(JSON_KEY_PROPERTIES).GetNamedObject(JSON_KEY_ACTIVATION_SHORTCUT);
-                m_hotkey.win = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_WIN);
-                m_hotkey.alt = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_ALT);
-                m_hotkey.shift = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_SHIFT);
-                m_hotkey.ctrl = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_CTRL);
-                m_hotkey.key = static_cast<unsigned char>(jsonHotkeyObject.GetNamedNumber(JSON_KEY_CODE));
-
-                // A key code of 0 means the user cleared the shortcut, so don't fall back to the default.
-                return;
+                Logger::info("ColorPicker settings are empty");
             }
-            catch (...)
+            else if (json::has(settingsObject, JSON_KEY_PROPERTIES, json::JsonValueType::Object))
             {
-                Logger::error("Failed to initialize ColorPicker start shortcut");
+                auto props = settingsObject.GetNamedObject(JSON_KEY_PROPERTIES);
+                if (json::has(props, JSON_KEY_ACTIVATION_SHORTCUT, json::JsonValueType::Object))
+                {
+                    auto jsonHotkeyObject = props.GetNamedObject(JSON_KEY_ACTIVATION_SHORTCUT);
+                    if (json::has(jsonHotkeyObject, JSON_KEY_CODE, json::JsonValueType::Number))
+                    {
+                        const double codeNumber = jsonHotkeyObject.GetNamedNumber(JSON_KEY_CODE);
+                        if (std::isfinite(codeNumber) && codeNumber >= 0.0 && codeNumber <= 255.0)
+                        {
+                            Hotkey parsed{};
+                            if (json::has(jsonHotkeyObject, JSON_KEY_WIN, json::JsonValueType::Boolean))
+                            {
+                                parsed.win = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_WIN);
+                            }
+                            if (json::has(jsonHotkeyObject, JSON_KEY_ALT, json::JsonValueType::Boolean))
+                            {
+                                parsed.alt = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_ALT);
+                            }
+                            if (json::has(jsonHotkeyObject, JSON_KEY_SHIFT, json::JsonValueType::Boolean))
+                            {
+                                parsed.shift = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_SHIFT);
+                            }
+                            if (json::has(jsonHotkeyObject, JSON_KEY_CTRL, json::JsonValueType::Boolean))
+                            {
+                                parsed.ctrl = jsonHotkeyObject.GetNamedBoolean(JSON_KEY_CTRL);
+                            }
+                            parsed.key = static_cast<unsigned char>(codeNumber);
+                            m_hotkey = parsed;
+
+                            // A key code of 0 means the user cleared the shortcut, so don't fall back to the default.
+                            return;
+                        }
+                    }
+                }
             }
         }
-        else
+        catch (...)
         {
-            Logger::info("ColorPicker settings are empty");
+            Logger::error("Failed to initialize ColorPicker start shortcut");
         }
 
         Logger::info("ColorPicker is going to use default shortcut");
@@ -104,34 +182,37 @@ private:
         m_hotkey.key = 'C';
     }
 
-    bool is_process_running()
+    bool is_process_running() const noexcept
     {
-        return WaitForSingleObject(m_hProcess, 0) == WAIT_TIMEOUT;
+        return m_hProcess != nullptr &&
+               m_hProcess != INVALID_HANDLE_VALUE &&
+               WaitForSingleObject(m_hProcess, 0) == WAIT_TIMEOUT;
     }
 
     void launch_process()
     {
+        close_process_handle();
+
         Logger::trace(L"Starting ColorPicker process");
         unsigned long powertoys_pid = GetCurrentProcessId();
 
-        std::wstring executable_args = L"";
-        executable_args.append(std::to_wstring(powertoys_pid));
+        std::wstring executable_args = std::to_wstring(powertoys_pid);
 
         SHELLEXECUTEINFOW sei{ sizeof(sei) };
         sei.fMask = { SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI };
-        sei.lpFile = L"WinUI3Apps\\PowerToys.ColorPickerUI.exe";
+        sei.lpFile = L"PowerToys.ColorPickerUI.exe";
         sei.nShow = SW_SHOWNORMAL;
         sei.lpParameters = executable_args.data();
         if (ShellExecuteExW(&sei))
         {
             Logger::trace("Successfully started the Color Picker process");
+            m_hProcess = sei.hProcess;
         }
         else
         {
             Logger::error(L"ColorPicker failed to start. {}", get_last_error_or_default(GetLastError()));
+            m_hProcess = nullptr;
         }
-
-        m_hProcess = sei.hProcess;
     }
 
     // Load the settings file.
@@ -153,7 +234,8 @@ private:
     }
 
 public:
-    ColorPicker()
+    ColorPicker() :
+        m_hProcess(nullptr)
     {
         app_name = GET_RESOURCE_STRING(IDS_COLORPICKER_NAME);
         app_key = ColorPickerConstants::ModuleKey;
@@ -166,10 +248,15 @@ public:
 
     ~ColorPicker()
     {
-        if (m_enabled)
+        if (m_enabled || m_hProcess != nullptr)
         {
+            stop_process();
         }
         m_enabled = false;
+        close_process_handle();
+        close_event_handle(send_telemetry_event);
+        close_event_handle(m_hInvokeEvent);
+        close_event_handle(m_hAppTerminateEvent);
     }
 
     // Destroy the powertoy and free memory
@@ -238,9 +325,22 @@ public:
     virtual void enable()
     {
         Logger::trace("ColorPicker::enable()");
-        ResetEvent(send_telemetry_event);
-        ResetEvent(m_hInvokeEvent);
-        launch_process();
+        if (send_telemetry_event)
+        {
+            ResetEvent(send_telemetry_event);
+        }
+        if (m_hInvokeEvent)
+        {
+            ResetEvent(m_hInvokeEvent);
+        }
+        if (m_hAppTerminateEvent)
+        {
+            ResetEvent(m_hAppTerminateEvent);
+        }
+        if (!is_process_running())
+        {
+            launch_process();
+        }
         m_enabled = true;
         Trace::EnableColorPicker(true);
     };
@@ -248,16 +348,9 @@ public:
     virtual void disable()
     {
         Logger::trace("ColorPicker::disable()");
-        if (m_enabled)
+        if (m_enabled || m_hProcess != nullptr)
         {
-            ResetEvent(send_telemetry_event);
-            ResetEvent(m_hInvokeEvent);
-
-            SetEvent(m_hAppTerminateEvent);
-            WaitForSingleObject(m_hProcess, 1500);
-
-            TerminateProcess(m_hProcess, 1);
-            ResetEvent(m_hAppTerminateEvent);
+            stop_process();
         }
 
         m_enabled = false;
@@ -274,7 +367,10 @@ public:
                 launch_process();
             }
 
-            SetEvent(m_hInvokeEvent);
+            if (m_hInvokeEvent)
+            {
+                SetEvent(m_hInvokeEvent);
+            }
             return true;
         }
 
@@ -305,7 +401,10 @@ public:
 
     virtual void send_settings_telemetry() override
     {
-        SetEvent(send_telemetry_event);
+        if (send_telemetry_event)
+        {
+            SetEvent(send_telemetry_event);
+        }
     }
 };
 

@@ -1,21 +1,19 @@
 #include "pch.h"
 #include <interface/powertoy_module_interface.h>
+#include <common/SettingsAPI/settings_helpers.h>
 #include <common/SettingsAPI/settings_objects.h>
 #include <common/interop/shared_constants.h>
-#include "trace.h"
-#include "resource.h"
-#include "AwakeConstants.h"
 #include <common/logger/logger.h>
-#include <common/SettingsAPI/settings_helpers.h>
-
-#include <common/utils/elevation.h>
 #include <common/utils/process_path.h>
 #include <common/utils/resources.h>
-#include <common/utils/os-detect.h>
 #include <common/utils/winapi_error.h>
+#include <wil/resource.h>
 
 #include <filesystem>
-#include <set>
+
+#include "AwakeConstants.h"
+#include "resource.h"
+#include "trace.h"
 
 BOOL APIENTRY DllMain(HMODULE /*hModule*/, DWORD ul_reason_for_call, LPVOID /*lpReserved*/)
 {
@@ -34,8 +32,12 @@ BOOL APIENTRY DllMain(HMODULE /*hModule*/, DWORD ul_reason_for_call, LPVOID /*lp
     return TRUE;
 }
 
-const static wchar_t* MODULE_NAME = L"Awake";
-const static wchar_t* MODULE_DESC = L"A module that keeps your computer awake on-demand.";
+namespace
+{
+    constexpr const wchar_t* MODULE_NAME = L"Awake";
+    constexpr const wchar_t* MODULE_DESC = L"A module that keeps your computer awake on-demand.";
+    constexpr DWORD AWAKE_EXIT_TIMEOUT_MS = 2000;
+}
 
 class Awake : public PowertoyModuleIface
 {
@@ -46,30 +48,75 @@ private:
     bool m_enabled = false;
     PROCESS_INFORMATION p_info = {};
 
-    bool is_process_running()
+    void close_process_handles() noexcept
     {
-        return WaitForSingleObject(p_info.hProcess, 0) == WAIT_TIMEOUT;
+        if (p_info.hThread != nullptr)
+        {
+            CloseHandle(p_info.hThread);
+        }
+        if (p_info.hProcess != nullptr)
+        {
+            CloseHandle(p_info.hProcess);
+        }
+        p_info = {};
     }
 
-    void launch_process()
+    bool is_process_running() const noexcept
     {
-        Logger::trace(L"Launching PowerToys Awake process");
-        unsigned long powertoys_pid = GetCurrentProcessId();
+        return p_info.hProcess != nullptr && WaitForSingleObject(p_info.hProcess, 0) == WAIT_TIMEOUT;
+    }
 
-        std::wstring executable_args = L"--use-pt-config --pid " + std::to_wstring(powertoys_pid);
-        std::wstring application_path = L"PowerToys.Awake.exe";
-        std::wstring full_command_path = application_path + L" " + executable_args.data();
-        Logger::trace(L"PowerToys Awake launching with parameters: " + executable_args);
-
-        STARTUPINFO info = { sizeof(info) };
-
-        if (!CreateProcess(application_path.c_str(), full_command_path.data(), NULL, NULL, true, NULL, NULL, NULL, &info, &p_info))
+    bool launch_process()
+    {
+        if (p_info.hProcess != nullptr)
         {
-            DWORD error = GetLastError();
-            std::wstring message = L"PowerToys Awake failed to start with error: ";
-            message += std::to_wstring(error);
-            Logger::error(message);
+            close_process_handles();
         }
+
+        // Clear any stale exit event before starting a fresh Awake instance.
+        if (wil::unique_handle existingExitEvent{ OpenEventW(EVENT_MODIFY_STATE, FALSE, CommonSharedConstants::AWAKE_EXIT_EVENT) })
+        {
+            ResetEvent(existingExitEvent.get());
+        }
+
+        Logger::trace(L"Launching PowerToys Awake process");
+        const DWORD powertoys_pid = GetCurrentProcessId();
+        const std::wstring module_dir = get_module_folderpath(reinterpret_cast<HMODULE>(&__ImageBase));
+        const std::wstring application_path = (std::filesystem::path(module_dir) / L"PowerToys.Awake.exe").wstring();
+        const std::wstring executable_args = L"--use-pt-config --pid " + std::to_wstring(powertoys_pid);
+        std::wstring full_command_path = L"\"" + application_path + L"\" " + executable_args;
+
+        Logger::trace(L"PowerToys Awake launching with parameters: {}", executable_args);
+
+        STARTUPINFOW info = {};
+        info.cb = sizeof(info);
+        PROCESS_INFORMATION launched = {};
+
+        if (!CreateProcessW(
+                application_path.c_str(),
+                full_command_path.data(),
+                nullptr,
+                nullptr,
+                FALSE,
+                0,
+                nullptr,
+                module_dir.c_str(),
+                &info,
+                &launched))
+        {
+            const DWORD error = GetLastError();
+            Logger::error(L"PowerToys Awake failed to start with error: {} ({})", error, get_last_error_or_default(error));
+            p_info = {};
+            return false;
+        }
+
+        if (launched.hThread != nullptr)
+        {
+            CloseHandle(launched.hThread);
+            launched.hThread = nullptr;
+        }
+        p_info = launched;
+        return true;
     }
 
 public:
@@ -77,29 +124,31 @@ public:
     {
         app_name = GET_RESOURCE_STRING(IDS_AWAKE_NAME);
         app_key = AwakeConstants::ModuleKey;
-        std::filesystem::path logFilePath(PTSettingsHelper::get_module_save_folder_location(this->app_key));
+        std::filesystem::path logFilePath(PTSettingsHelper::get_module_save_folder_location(app_key));
         logFilePath.append(LogSettings::awakeLogPath);
-        Logger::init(LogSettings::launcherLoggerName, logFilePath.wstring(), PTSettingsHelper::get_log_settings_file_location());
-        Logger::info("Launcher object is constructing");
-    };
+        Logger::init("awake", logFilePath.wstring(), PTSettingsHelper::get_log_settings_file_location());
+        Logger::info("Awake module interface object is constructing");
+    }
 
-    // Return the configured status for the gpo policy for the module
-    virtual powertoys_gpo::gpo_rule_configured_t gpo_policy_enabled_configuration() override
+    ~Awake() = default;
+
+    powertoys_gpo::gpo_rule_configured_t gpo_policy_enabled_configuration() override
     {
         return powertoys_gpo::getConfiguredAwakeEnabledValue();
     }
 
-    virtual void destroy() override
+    void destroy() override
     {
+        disable();
         delete this;
     }
 
-    virtual const wchar_t* get_name() override
+    const wchar_t* get_name() override
     {
         return MODULE_NAME;
     }
 
-    virtual bool get_config(wchar_t* buffer, int* buffer_size) override
+    bool get_config(wchar_t* buffer, int* buffer_size) override
     {
         HINSTANCE hinstance = reinterpret_cast<HINSTANCE>(&__ImageBase);
 
@@ -109,70 +158,105 @@ public:
         return settings.serialize_to_buffer(buffer, buffer_size);
     }
 
-    virtual const wchar_t* get_key() override
+    const wchar_t* get_key() override
     {
         return app_key.c_str();
     }
 
-    virtual void set_config(const wchar_t* config) override
+    void set_config(const wchar_t* config) override
     {
+        if (config == nullptr)
+        {
+            return;
+        }
+
         try
         {
-            // Parse the input JSON string.
             PowerToysSettings::PowerToyValues values =
                 PowerToysSettings::PowerToyValues::from_json_string(config, get_key());
-
-            // If you don't need to do any custom processing of the settings, proceed
-            // to persists the values.
             values.save_to_settings_file();
         }
-        catch (std::exception&)
+        catch (const std::exception& ex)
         {
-            // Improper JSON.
+            Logger::warn("Failed to parse or save Awake configuration: {}", ex.what());
+        }
+        catch (const winrt::hresult_error& ex)
+        {
+            Logger::warn(L"Failed to parse or save Awake configuration (HRESULT 0x{:08X}): {}", static_cast<uint32_t>(ex.code().value), ex.message().c_str());
         }
     }
 
-    virtual void enable()
+    void enable() override
     {
-        Trace::EnableAwake(true);
-        launch_process();
-        m_enabled = true;
-    };
+        if (is_process_running())
+        {
+            m_enabled = true;
+            return;
+        }
 
-    virtual void disable()
+        Trace::EnableAwake(true);
+        m_enabled = launch_process();
+    }
+
+    void disable() override
     {
-        if (m_enabled)
+        if (m_enabled || p_info.hProcess != nullptr)
         {
             Trace::EnableAwake(false);
             Logger::trace(L"Disabling Awake...");
 
-            auto exitEvent = CreateEvent(nullptr, false, false, CommonSharedConstants::AWAKE_EXIT_EVENT);
+            wil::unique_handle exitEvent{ CreateEventW(nullptr, TRUE, FALSE, CommonSharedConstants::AWAKE_EXIT_EVENT) };
+            bool signaled = false;
             if (!exitEvent)
             {
                 Logger::warn(L"Failed to create exit event for PowerToys Awake. {}", get_last_error_or_default(GetLastError()));
             }
+            else if (!SetEvent(exitEvent.get()))
+            {
+                Logger::warn(L"Failed to signal exit event for PowerToys Awake. {}", get_last_error_or_default(GetLastError()));
+            }
             else
             {
                 Logger::trace(L"Signaled exit event for PowerToys Awake.");
-                if (!SetEvent(exitEvent))
-                {
-                    Logger::warn(L"Failed to signal exit event for PowerToys Awake. {}", get_last_error_or_default(GetLastError()));
+                signaled = true;
+            }
 
-                    // For some reason, we couldn't process the signal correctly, so we still
-                    // need to terminate the Awake process.
-                    TerminateProcess(p_info.hProcess, 1);
+            if (p_info.hProcess != nullptr)
+            {
+                bool exited = false;
+                if (signaled)
+                {
+                    const DWORD waitResult = WaitForSingleObject(p_info.hProcess, AWAKE_EXIT_TIMEOUT_MS);
+                    exited = (waitResult == WAIT_OBJECT_0);
                 }
 
-                ResetEvent(exitEvent);
-                CloseHandle(exitEvent);
-                CloseHandle(p_info.hProcess);
+                if (!exited && WaitForSingleObject(p_info.hProcess, 0) == WAIT_TIMEOUT)
+                {
+                    Logger::warn(L"PowerToys Awake did not exit cleanly within {} ms; terminating process.", AWAKE_EXIT_TIMEOUT_MS);
+                    if (!TerminateProcess(p_info.hProcess, 1))
+                    {
+                        const DWORD error = GetLastError();
+                        Logger::warn(L"Failed to terminate PowerToys Awake. {}", get_last_error_or_default(error));
+                    }
+                    else
+                    {
+                        WaitForSingleObject(p_info.hProcess, AWAKE_EXIT_TIMEOUT_MS);
+                    }
+                }
+
+                close_process_handles();
+            }
+
+            if (exitEvent)
+            {
+                ResetEvent(exitEvent.get());
             }
         }
 
         m_enabled = false;
     }
 
-    virtual bool is_enabled() override
+    bool is_enabled() override
     {
         return m_enabled;
     }

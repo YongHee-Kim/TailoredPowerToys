@@ -28,6 +28,16 @@
     <Project Path="src/modules/alwaysontop/AlwaysOnTop/AlwaysOnTop.vcxproj" Id="1dc3be92-ce89-43fb-8110-9c043a2fe7a2" />
     <Project Path="src/modules/alwaysontop/AlwaysOnTopModuleInterface/AlwaysOnTopModuleInterface.vcxproj" Id="48a0a19e-a0be-4256-acf8-cc3b80291af9" />
   </Folder>
+  <Folder Name="/modules/Awake/">
+    <Project Path="src/modules/awake/Awake/Awake.vcxproj" Id="a1f4c7e2-8b3d-4c1a-9e52-7d3b6a4f8c10" />
+    <Project Path="src/modules/awake/AwakeModuleInterface/AwakeModuleInterface.vcxproj" Id="5e7360a8-d048-4ed3-8f09-0bfd64c5529a" />
+    <Project Path="src/modules/awake/Awake.UnitTests/Awake.UnitTests.vcxproj" Id="b2e5d8f3-9c4e-4d2b-af63-8e4c7b5a9d21" />
+  </Folder>
+  <Folder Name="/modules/ColorPicker/">
+    <Project Path="src/modules/colorPicker/ColorPicker/ColorPicker.vcxproj" Id="655c9af2-18d3-4da6-80e4-85504a7722ba" />
+    <Project Path="src/modules/colorPicker/ColorPickerUI/ColorPickerUI.vcxproj" Id="c3f6e9a4-ad5f-4e3c-b074-9f5d8c6b0e32" />
+    <Project Path="src/modules/colorPicker/ColorPicker.UnitTests/ColorPicker.UnitTests.vcxproj" Id="d4a7fa15-be60-4f4d-c185-0a6e9d7c1f43" />
+  </Folder>
   <Folder Name="/modules/GrabAndMove/">
     <Project Path="src/modules/GrabAndMove/GrabAndMove/GrabAndMove.vcxproj" Id="568c4c30-2e3c-4c2c-a691-007362073765" />
     <Project Path="src/modules/GrabAndMove/GrabAndMoveModuleInterface/GrabAndMoveModuleInterface.vcxproj" Id="2c3f7770-4e57-46b7-8dc1-7428a383d0db" />
