@@ -48,7 +48,7 @@ namespace
     static bool theme_adaptive_enabled = false;
     static bool update_available = false;
 
-    void open_settings_json_debounced()
+    void open_settings_window_debounced()
     {
         const ULONGLONG now = GetTickCount64();
         if (last_settings_open_tick.has_value() && (now - *last_settings_open_tick) < GetDoubleClickTime())
@@ -142,6 +142,9 @@ void handle_tray_command(HWND window, const WPARAM command_id, LPARAM /*lparam*/
     {
     case ID_SETTINGS_MENU_COMMAND:
         open_settings_window(std::nullopt);
+        break;
+    case ID_EDIT_SETTINGS_JSON_COMMAND:
+        open_settings_json_file();
         break;
     case ID_RELOAD_SETTINGS_COMMAND:
         reload_general_settings_from_disk();
@@ -247,12 +250,14 @@ LRESULT __stdcall tray_icon_window_proc(HWND window, UINT message, WPARAM wparam
                 }
                 if (h_menu)
                 {
-                    static std::wstring settings_menuitem_label = GET_RESOURCE_STRING(IDS_EDIT_SETTINGS_JSON_MENU_TEXT);
+                    static std::wstring settings_menuitem_label = GET_RESOURCE_STRING(IDS_SETTINGS_GUI_MENU_TEXT);
+                    static std::wstring edit_settings_json_menuitem_label = GET_RESOURCE_STRING(IDS_EDIT_SETTINGS_JSON_MENU_TEXT);
                     static std::wstring reload_menuitem_label = GET_RESOURCE_STRING(IDS_RELOAD_SETTINGS_MENU_TEXT);
                     static std::wstring about_menuitem_label = GET_RESOURCE_STRING(IDS_ABOUT_MENU_TEXT);
                     static std::wstring close_menuitem_label = GET_RESOURCE_STRING(IDS_CLOSE_MENU_TEXT);
 
                     change_menu_item_text(ID_SETTINGS_MENU_COMMAND, settings_menuitem_label.data());
+                    change_menu_item_text(ID_EDIT_SETTINGS_JSON_COMMAND, edit_settings_json_menuitem_label.data());
                     change_menu_item_text(ID_RELOAD_SETTINGS_COMMAND, reload_menuitem_label.data());
                     change_menu_item_text(ID_ABOUT_MENU_COMMAND, about_menuitem_label.data());
                     change_menu_item_text(ID_CLOSE_MENU_COMMAND, close_menuitem_label.data());
@@ -276,13 +281,13 @@ LRESULT __stdcall tray_icon_window_proc(HWND window, UINT message, WPARAM wparam
             case WM_LBUTTONUP:
             {
                 Trace::TrayIconLeftClick(false);
-                open_settings_json_debounced();
+                open_settings_window_debounced();
                 break;
             }
             case WM_LBUTTONDBLCLK:
             {
                 Trace::TrayIconDoubleClick(false);
-                open_settings_json_debounced();
+                open_settings_window_debounced();
                 break;
             }
             }

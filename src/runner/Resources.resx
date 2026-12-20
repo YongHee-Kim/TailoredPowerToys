@@ -225,6 +225,9 @@
     <value>Close</value>
     <comment>Close as a verb, as in Close the application</comment>
   </data>
+  <data name="SETTINGS_GUI_MENU_TEXT" xml:space="preserve">
+    <value>Settings</value>
+  </data>
   <data name="EDIT_SETTINGS_JSON_MENU_TEXT" xml:space="preserve">
     <value>Edit settings.json</value>
   </data>

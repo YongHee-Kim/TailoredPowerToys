@@ -46,6 +46,10 @@
     <Project Path="src/modules/ShortcutGuide/ShortcutGuide/ShortcutGuide.vcxproj" Id="2edb3eb4-fa92-4bff-b2d8-566584837231" />
     <Project Path="src/modules/ShortcutGuide/ShortcutGuideModuleInterface/ShortcutGuideModuleInterface.vcxproj" Id="2d604c07-51fc-46bb-9eb7-75aecc7f5e81" />
   </Folder>
+  <Folder Name="/settings-ui/">
+    <Project Path="src/settings-ui/SettingsUI/SettingsUI.vcxproj" Id="e5b80b26-cf71-4a5e-9296-1b7f0e8d2054" />
+    <Project Path="src/settings-ui/SettingsUI.UnitTests/SettingsUI.UnitTests.vcxproj" Id="f6c91c37-d082-4b6f-a3a7-2c801f9e3165" />
+  </Folder>
   <Project Path="src/ActionRunner/ActionRunner.vcxproj" Id="d29ddd63-e2cf-4657-9fd5-2aede4257e5d">
     <BuildDependency Project="src/common/updating/updating.vcxproj" />
   </Project>

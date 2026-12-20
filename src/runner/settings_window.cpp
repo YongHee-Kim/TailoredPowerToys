@@ -602,6 +602,56 @@ void receive_json_send_to_main_thread(const std::wstring& msg)
     }
 }
 
+namespace
+{
+    constexpr const wchar_t* settings_window_class = L"PowerToys_ImGui_SettingsWindow";
+
+    std::wstring ensure_settings_json_file_exists()
+    {
+        const auto path = PTSettingsHelper::get_powertoys_general_save_file_location();
+        std::error_code ec;
+        const bool exists = std::filesystem::exists(path, ec);
+        if (ec)
+        {
+            Logger::warn("ensure_settings_json_file_exists: Failed to check if settings.json exists: {}", ec.message());
+        }
+        else if (!exists)
+        {
+            const auto parent = std::filesystem::path(path).parent_path();
+            if (!parent.empty())
+            {
+                std::filesystem::create_directories(parent, ec);
+                if (ec)
+                {
+                    Logger::warn("ensure_settings_json_file_exists: Failed to create settings directory: {}", ec.message());
+                }
+            }
+            auto settings = get_general_settings();
+            if (settings.isDataLoadedSuccessfully)
+            {
+                mark_general_settings_self_write();
+                auto mark_after = wil::scope_exit([] { mark_general_settings_self_write(); });
+                PTSettingsHelper::save_general_settings(settings.to_json());
+            }
+            else
+            {
+                Logger::warn(L"ensure_settings_json_file_exists: Skipping initial settings.json creation because settings failed to load.");
+            }
+        }
+        return path;
+    }
+}
+
+void open_settings_json_file()
+{
+    const auto path = ensure_settings_json_file_exists();
+    const auto result = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", path.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+    if (result <= 32)
+    {
+        Logger::warn(L"open_settings_json_file: ShellExecuteW failed for {} with code {}", path, result);
+    }
+}
+
 void open_settings_window(std::optional<std::wstring> settings_window)
 {
     if (settings_window_startup.DeferOrCancel(settings_window))
@@ -609,41 +659,72 @@ void open_settings_window(std::optional<std::wstring> settings_window)
         return;
     }
 
-    const auto path = PTSettingsHelper::get_powertoys_general_save_file_location();
-    std::error_code ec;
-    const bool exists = std::filesystem::exists(path, ec);
-    if (ec)
+    ensure_settings_json_file_exists();
+
+    if (const HWND existing = FindWindowW(settings_window_class, nullptr))
     {
-        Logger::warn("open_settings_window: Failed to check if settings.json exists: {}", ec.message());
-    }
-    else if (!exists)
-    {
-        const auto parent = std::filesystem::path(path).parent_path();
-        if (!parent.empty())
+        if (IsIconic(existing))
         {
-            std::filesystem::create_directories(parent, ec);
-            if (ec)
-            {
-                Logger::warn("open_settings_window: Failed to create settings directory: {}", ec.message());
-            }
+            ShowWindow(existing, SW_RESTORE);
         }
-        auto settings = get_general_settings();
-        if (settings.isDataLoadedSuccessfully)
-        {
-            mark_general_settings_self_write();
-            auto mark_after = wil::scope_exit([] { mark_general_settings_self_write(); });
-            PTSettingsHelper::save_general_settings(settings.to_json());
-        }
-        else
-        {
-            Logger::warn(L"open_settings_window: Skipping initial settings.json creation because settings failed to load.");
-        }
+        SetForegroundWindow(existing);
+        return;
     }
 
-    const auto result = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", path.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
-    if (result <= 32)
+    const std::wstring moduleFolder = get_module_folderpath();
+    const std::wstring exePath = moduleFolder + L"\\PowerToys.Settings.exe";
+    std::error_code ec;
+    const bool exeExists = std::filesystem::exists(exePath, ec) && !ec && !std::filesystem::is_directory(exePath, ec);
+    if (ec)
     {
-        Logger::warn(L"open_settings_window: ShellExecuteW failed for {} with code {}", path, result);
+        Logger::warn("open_settings_window: Failed to check PowerToys.Settings.exe existence: {}", ec.message());
+    }
+
+    if (!exeExists)
+    {
+        Logger::info(L"open_settings_window: {} not found; falling back to settings.json", exePath);
+        open_settings_json_file();
+        return;
+    }
+
+    bool create_failed = false;
+    DWORD create_error = ERROR_SUCCESS;
+    settings_window_startup.TryLaunch([&] {
+        if (g_terminateSettingsEvent)
+        {
+            ResetEvent(g_terminateSettingsEvent);
+        }
+
+        std::wstring cmdLine = L"\"" + exePath + L"\" --pid " + std::to_wstring(GetCurrentProcessId());
+        STARTUPINFOW si{};
+        si.cb = sizeof(si);
+        PROCESS_INFORMATION pi{};
+        if (!CreateProcessW(exePath.c_str(),
+                            cmdLine.data(),
+                            nullptr,
+                            nullptr,
+                            FALSE,
+                            0,
+                            nullptr,
+                            moduleFolder.c_str(),
+                            &si,
+                            &pi))
+        {
+            create_failed = true;
+            create_error = GetLastError();
+            return false;
+        }
+
+        g_settings_process_id = pi.dwProcessId;
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        return true;
+    });
+
+    if (create_failed)
+    {
+        Logger::error(L"open_settings_window: CreateProcessW failed for {} with error {}", exePath, create_error);
+        open_settings_json_file();
     }
 }
 
@@ -659,15 +740,35 @@ void cancel_settings_window_startup()
 
 void close_settings_window()
 {
-    if (g_settings_process_id != 0)
+    const DWORD settings_pid = g_settings_process_id.exchange(0);
+    if (settings_pid == 0)
+    {
+        return;
+    }
+
+    if (g_terminateSettingsEvent)
     {
         SetEvent(g_terminateSettingsEvent);
-        wil::unique_handle proc{ OpenProcess(PROCESS_ALL_ACCESS, false, g_settings_process_id) };
-        if (proc)
+    }
+
+    wil::unique_handle proc{ OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE, settings_pid) };
+    if (proc)
+    {
+        const DWORD wait_result = WaitForSingleObject(proc.get(), 1500);
+        if (wait_result == WAIT_TIMEOUT)
         {
-            WaitForSingleObject(proc.get(), 1500);
+            Logger::warn(L"close_settings_window: Settings process {} did not exit within 1500 ms; terminating.", settings_pid);
             TerminateProcess(proc.get(), 0);
         }
+        else if (wait_result == WAIT_FAILED)
+        {
+            Logger::warn(L"close_settings_window: WaitForSingleObject failed for Settings process {} with error {}", settings_pid, GetLastError());
+        }
+    }
+
+    if (g_terminateSettingsEvent)
+    {
+        ResetEvent(g_terminateSettingsEvent);
     }
 }
 
