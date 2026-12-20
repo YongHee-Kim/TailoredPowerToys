@@ -1,8 +1,10 @@
 #include "pch.h"
 #include "PreviewHandler.h"
 
+#include <cstdint>
 #include <shellapi.h>
 #include <Shlwapi.h>
+#include <sstream>
 #include <string>
 
 #include <common/logger/logger.h>
@@ -14,9 +16,22 @@ extern HINSTANCE g_hInst;
 extern long g_cDllRef;
 
 PreviewHandler::PreviewHandler(std::string name, std::wstring logFilePath, const wchar_t* resizeEvent, std::wstring exeName) :
-    m_cRef(1), m_hwndParent(NULL), m_rcParent(), m_punkSite(NULL), m_process(NULL), m_exeName(exeName)
+    m_cRef(1),
+    m_hwndParent(NULL),
+    m_rcParent(),
+    m_punkSite(NULL),
+    m_process(NULL),
+    m_resizeEvent(nullptr),
+    m_backgroundBrush(nullptr),
+    m_previousBackgroundBrush(0),
+    m_hasPreviousBackgroundBrush(false),
+    m_resizeEventName(resizeEvent ? resizeEvent : L""),
+    m_exeName(std::move(exeName))
 {
-    m_resizeEvent = CreateEvent(nullptr, false, false, resizeEvent);
+    if (!m_resizeEventName.empty())
+    {
+        m_resizeEvent = CreateEventW(nullptr, FALSE, FALSE, m_resizeEventName.c_str());
+    }
 
     Logger::init(name, logFilePath, PTSettingsHelper::get_log_settings_file_location());
 
@@ -25,6 +40,14 @@ PreviewHandler::PreviewHandler(std::string name, std::wstring logFilePath, const
 
 PreviewHandler::~PreviewHandler()
 {
+    Unload();
+
+    if (m_punkSite)
+    {
+        m_punkSite->Release();
+        m_punkSite = nullptr;
+    }
+
     InterlockedDecrement(&g_cDllRef);
 }
 
@@ -64,8 +87,13 @@ PreviewHandler::Release()
 
 #pragma region IInitializationWithFile
 
-IFACEMETHODIMP PreviewHandler::Initialize(LPCWSTR pszFilePath, DWORD grfMode)
+IFACEMETHODIMP PreviewHandler::Initialize(LPCWSTR pszFilePath, DWORD /*grfMode*/)
 {
+    if (!pszFilePath)
+    {
+        return E_INVALIDARG;
+    }
+
     m_filePath = pszFilePath;
     return S_OK;
 }
@@ -127,13 +155,17 @@ IFACEMETHODIMP PreviewHandler::SetRect(const RECT* prc)
     {
         if (m_rcParent.left == 0 && m_rcParent.top == 0 && m_rcParent.right == 0 && m_rcParent.bottom == 0 && (prc->left != 0 || prc->top != 0 || prc->right != 0 || prc->bottom != 0))
         {
-            // BgcodePreviewHandler position first initialisation, do the first preview
+            // Preview handler position first initialization; start the first preview.
             m_rcParent = *prc;
             DoPreview();
         }
+        if (!m_resizeEvent && !m_resizeEventName.empty())
+        {
+            m_resizeEvent = CreateEventW(nullptr, FALSE, FALSE, m_resizeEventName.c_str());
+        }
         if (!m_resizeEvent)
         {
-            Logger::error(L"Failed to create resize event for BgcodePreviewHandler");
+            Logger::error(L"Failed to create resize event for {}", m_exeName);
         }
         else
         {
@@ -141,7 +173,7 @@ IFACEMETHODIMP PreviewHandler::SetRect(const RECT* prc)
             {
                 if (!SetEvent(m_resizeEvent))
                 {
-                    Logger::error(L"Failed to signal resize event for BgcodePreviewHandler");
+                    Logger::error(L"Failed to signal resize event for {}", m_exeName);
                 }
             }
         }
@@ -157,16 +189,20 @@ IFACEMETHODIMP PreviewHandler::DoPreview()
     {
         if (m_hwndParent == NULL || (m_rcParent.left == 0 && m_rcParent.top == 0 && m_rcParent.right == 0 && m_rcParent.bottom == 0))
         {
-            // Postponing Starting the preview handler, parent and position not yet initialized. Preview will be done after initialisation.
+            // Postponing starting the preview handler; parent and position not yet initialized. Preview will be done after initialization.
             return S_OK;
         }
         Logger::info(L"Starting " + m_exeName);
 
-        STARTUPINFO info = { sizeof(info) };
+        if (!m_resizeEvent && !m_resizeEventName.empty())
+        {
+            m_resizeEvent = CreateEventW(nullptr, FALSE, FALSE, m_resizeEventName.c_str());
+        }
+
         std::wstring cmdLine{ L"\"" + m_filePath + L"\"" };
         cmdLine += L" ";
         std::wostringstream ss;
-        ss << std::hex << m_hwndParent;
+        ss << std::hex << reinterpret_cast<uintptr_t>(m_hwndParent);
 
         cmdLine += ss.str();
         cmdLine += L" ";
@@ -179,20 +215,28 @@ IFACEMETHODIMP PreviewHandler::DoPreview()
         cmdLine += std::to_wstring(m_rcParent.bottom);
         std::wstring appPath = get_module_folderpath(g_hInst) + L"\\" + m_exeName;
 
-        SHELLEXECUTEINFO sei{ sizeof(sei) };
-        sei.fMask = { SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI };
+        SHELLEXECUTEINFOW sei{ sizeof(sei) };
+        sei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI;
         sei.lpFile = appPath.c_str();
         sei.lpParameters = cmdLine.c_str();
         sei.nShow = SW_SHOWDEFAULT;
-        ShellExecuteEx(&sei);
 
-        // Prevent to leak processes: preview is called multiple times when minimizing and restoring Explorer window
+        // Prevent leaking processes: preview is called multiple times when minimizing and restoring Explorer window.
         if (m_process)
         {
             TerminateProcess(m_process, 0);
+            CloseHandle(m_process);
+            m_process = nullptr;
         }
 
-        m_process = sei.hProcess;
+        if (ShellExecuteExW(&sei))
+        {
+            m_process = sei.hProcess;
+        }
+        else
+        {
+            Logger::error(L"Failed to launch {}. Win32 error: {}", m_exeName, GetLastError());
+        }
     }
     catch (std::exception& e)
     {
@@ -205,10 +249,33 @@ IFACEMETHODIMP PreviewHandler::DoPreview()
 
 IFACEMETHODIMP PreviewHandler::Unload()
 {
-    Logger::info(L"Unload and terminate .exe");
+    if (m_process)
+    {
+        Logger::info(L"Unload and terminate {}", m_exeName);
+        TerminateProcess(m_process, 0);
+        CloseHandle(m_process);
+        m_process = nullptr;
+    }
 
-    m_hwndParent = NULL;
-    TerminateProcess(m_process, 0);
+    if (m_resizeEvent)
+    {
+        CloseHandle(m_resizeEvent);
+        m_resizeEvent = nullptr;
+    }
+
+    if (m_backgroundBrush)
+    {
+        if (m_hasPreviousBackgroundBrush && m_hwndParent && IsWindow(m_hwndParent))
+        {
+            SetClassLongPtrW(m_hwndParent, GCLP_HBRBACKGROUND, m_previousBackgroundBrush);
+        }
+        DeleteObject(m_backgroundBrush);
+        m_backgroundBrush = nullptr;
+        m_previousBackgroundBrush = 0;
+        m_hasPreviousBackgroundBrush = false;
+    }
+
+    m_hwndParent = nullptr;
     return S_OK;
 }
 
@@ -216,19 +283,40 @@ IFACEMETHODIMP PreviewHandler::Unload()
 
 #pragma region IPreviewHandlerVisuals
 
-IFACEMETHODIMP PreviewHandler::SetBackgroundColor(COLORREF color)
+IFACEMETHODIMP PreviewHandler::SetBackgroundColor(COLORREF /*color*/)
 {
-    HBRUSH brush = CreateSolidBrush(WindowsColors::is_dark_mode() ? RGB(0x1e, 0x1e, 0x1e) : RGB(0xff, 0xff, 0xff));
-    SetClassLongPtr(m_hwndParent, GCLP_HBRBACKGROUND, reinterpret_cast<LONG_PTR>(brush));
+    if (!m_hwndParent || !IsWindow(m_hwndParent))
+    {
+        return S_OK;
+    }
+
+    HBRUSH newBrush = CreateSolidBrush(WindowsColors::is_dark_mode() ? RGB(0x1e, 0x1e, 0x1e) : RGB(0xff, 0xff, 0xff));
+    if (!newBrush)
+    {
+        return E_OUTOFMEMORY;
+    }
+
+    const LONG_PTR prevBrush = SetClassLongPtrW(m_hwndParent, GCLP_HBRBACKGROUND, reinterpret_cast<LONG_PTR>(newBrush));
+    if (!m_hasPreviousBackgroundBrush)
+    {
+        m_previousBackgroundBrush = prevBrush;
+        m_hasPreviousBackgroundBrush = true;
+    }
+
+    if (m_backgroundBrush)
+    {
+        DeleteObject(m_backgroundBrush);
+    }
+    m_backgroundBrush = newBrush;
     return S_OK;
 }
 
-IFACEMETHODIMP PreviewHandler::SetFont(const LOGFONTW* plf)
+IFACEMETHODIMP PreviewHandler::SetFont(const LOGFONTW* /*plf*/)
 {
     return S_OK;
 }
 
-IFACEMETHODIMP PreviewHandler::SetTextColor(COLORREF color)
+IFACEMETHODIMP PreviewHandler::SetTextColor(COLORREF /*color*/)
 {
     return S_OK;
 }
@@ -248,7 +336,7 @@ IFACEMETHODIMP PreviewHandler::GetWindow(HWND* phwnd)
     return hr;
 }
 
-IFACEMETHODIMP PreviewHandler::ContextSensitiveHelp(BOOL fEnterMode)
+IFACEMETHODIMP PreviewHandler::ContextSensitiveHelp(BOOL /*fEnterMode*/)
 {
     return E_NOTIMPL;
 }
@@ -262,19 +350,20 @@ IFACEMETHODIMP PreviewHandler::SetSite(IUnknown* punkSite)
     if (m_punkSite)
     {
         m_punkSite->Release();
-        m_punkSite = NULL;
+        m_punkSite = nullptr;
     }
     return punkSite ? punkSite->QueryInterface(&m_punkSite) : S_OK;
 }
 
 IFACEMETHODIMP PreviewHandler::GetSite(REFIID riid, void** ppv)
 {
-    *ppv = NULL;
+    if (!ppv)
+    {
+        return E_POINTER;
+    }
+
+    *ppv = nullptr;
     return m_punkSite ? m_punkSite->QueryInterface(riid, ppv) : E_FAIL;
 }
-
-#pragma endregion
-
-#pragma region Helper Functions
 
 #pragma endregion

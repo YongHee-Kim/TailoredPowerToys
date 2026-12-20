@@ -65,6 +65,10 @@ private:
 
     HANDLE m_process;
     HANDLE m_resizeEvent;
+    HBRUSH m_backgroundBrush;
+    LONG_PTR m_previousBackgroundBrush;
+    bool m_hasPreviousBackgroundBrush;
 
+    std::wstring m_resizeEventName;
     std::wstring m_exeName;
 };

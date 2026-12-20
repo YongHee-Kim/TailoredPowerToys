@@ -56,7 +56,7 @@ ThumbnailProvider::Release()
     return cRef;
 }
 
-IFACEMETHODIMP ThumbnailProvider::Initialize(IStream* pStream, DWORD grfMode)
+IFACEMETHODIMP ThumbnailProvider::Initialize(IStream* pStream, DWORD /*grfMode*/)
 {
     HRESULT hr = E_INVALIDARG;
     if (pStream)
@@ -107,7 +107,6 @@ IFACEMETHODIMP ThumbnailProvider::GetThumbnail(UINT cx, HBITMAP* phbmp, WTS_ALPH
         std::filesystem::create_directories(directory);
         const auto fileName = directory / (std::wstring{ guidString.get() } + m_extension);
         const auto bitmapName = directory / (std::wstring{ guidString.get() } + L".bmp");
-        const auto svgProfile = directory / (std::wstring{ guidString.get() } + L".WebView2");
         auto removeFiles = wil::scope_exit([&] {
             for (const auto& path : { fileName, bitmapName })
             {
@@ -116,27 +115,6 @@ IFACEMETHODIMP ThumbnailProvider::GetThumbnail(UINT cx, HBITMAP* phbmp, WTS_ALPH
                 if (error)
                 {
                     Logger::error(L"Failed to remove thumbnail temporary file. Error: {}", error.value());
-                }
-            }
-
-            if (m_extension == L".svg")
-            {
-                // Browser descendants may still be releasing files after the job is closed.
-                std::error_code error;
-                for (int attempt = 0; attempt < 20; ++attempt)
-                {
-                    std::filesystem::remove_all(svgProfile, error);
-                    if (!error)
-                    {
-                        break;
-                    }
-
-                    Sleep(50);
-                }
-
-                if (error)
-                {
-                    Logger::error(L"Failed to remove thumbnail browser data. Error: {}", error.value());
                 }
             }
         });
@@ -164,7 +142,7 @@ IFACEMETHODIMP ThumbnailProvider::GetThumbnail(UINT cx, HBITMAP* phbmp, WTS_ALPH
             return E_FAIL;
         }
 
-        *phbmp = static_cast<HBITMAP>(LoadImageW(nullptr, bitmapName.c_str(), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE));
+        *phbmp = static_cast<HBITMAP>(LoadImageW(nullptr, bitmapName.c_str(), IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE | LR_CREATEDIBSECTION));
         if (!*phbmp)
         {
             Logger::info(L"Thumbnail bitmap was not generated or could not be loaded.");
