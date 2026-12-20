@@ -146,6 +146,11 @@
       "col": 1,
       "row": 3,
       "index": 25
+    },
+    "display_toggle": {
+      "col": 2,
+      "row": 3,
+      "index": 26
     }
   }
 }

@@ -21,6 +21,10 @@
     </Project>
     <Project Path="src/common/notifications/notifications.vcxproj" Id="1d5be09d-78c0-4fd7-af00-ae7c1af7c525" />
   </Folder>
+  <Folder Name="/common/Sound/">
+    <Project Path="src/common/Sound/Sound.vcxproj" Id="a8c2d910-4b3e-4f1a-9d6c-123456789a01" />
+    <Project Path="src/common/Sound/Sound.UnitTests/Sound.UnitTests.vcxproj" Id="a8c2d910-4b3e-4f1a-9d6c-123456789a02" />
+  </Folder>
   <Folder Name="/common/Telemetry/">
     <Project Path="src/common/Telemetry/EtwTrace/EtwTrace.vcxproj" Id="8f021b46-362b-485c-bfba-ccf83e820cbd" />
   </Folder>
@@ -37,6 +41,12 @@
     <Project Path="src/modules/colorPicker/ColorPicker/ColorPicker.vcxproj" Id="655c9af2-18d3-4da6-80e4-85504a7722ba" />
     <Project Path="src/modules/colorPicker/ColorPickerUI/ColorPickerUI.vcxproj" Id="c3f6e9a4-ad5f-4e3c-b074-9f5d8c6b0e32" />
     <Project Path="src/modules/colorPicker/ColorPicker.UnitTests/ColorPicker.UnitTests.vcxproj" Id="d4a7fa15-be60-4f4d-c185-0a6e9d7c1f43" />
+  </Folder>
+  <Folder Name="/modules/DisplayToggle/">
+    <Project Path="src/modules/DisplayToggle/DisplayToggleLib/DisplayToggleLib.vcxproj" Id="b9d3e021-5c4f-4a2b-8e7d-234567890b01" />
+    <Project Path="src/modules/DisplayToggle/DisplayToggle.UnitTests/DisplayToggle.UnitTests.vcxproj" Id="b9d3e021-5c4f-4a2b-8e7d-234567890b02" />
+    <Project Path="src/modules/DisplayToggle/DisplayToggleModuleInterface/DisplayToggleModuleInterface.vcxproj" Id="b9d3e021-5c4f-4a2b-8e7d-234567890b03" />
+    <Project Path="src/modules/DisplayToggle/DisplayToggle/DisplayToggle.vcxproj" Id="b9d3e021-5c4f-4a2b-8e7d-234567890b04" />
   </Folder>
   <Folder Name="/modules/FileExplorerAddons/">
     <Project Path="src/modules/previewpane/powerpreview/powerpreview.vcxproj" Id="217df501-135c-4e38-bfc8-99d4821032ea" />

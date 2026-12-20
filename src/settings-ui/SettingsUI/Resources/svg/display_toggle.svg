@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="#FFFFFF">
+  <!-- Back-right external monitor (chamfered stencil frame + stand) -->
+  <path fill-rule="evenodd" d="
+    M30,10 H56 L60,14 V33 L56,37 H36 V32 H54.5 V15.5 H31.5 V26 H26 V14 Z
+  "/>
+  <rect x="42" y="39.5" width="7" height="3.2"/>
+  <rect x="36.5" y="42.7" width="18" height="3.5"/>
+  <!-- Front-left laptop (chamfered screen + base bar) -->
+  <path fill-rule="evenodd" d="
+    M11.5,29 H33 L36,32 V49 H8.5 V32 Z
+    M13.5,33.5 H31 V44.5 H13.5 Z
+  "/>
+  <path d="M4.5,51.5 H40 L37,56 H7.5 Z"/>
+  <!-- Swap arrow top-left (laptop -> monitor) -->
+  <path d="M12,24 V14 L17.5,8.5 H22 V13.2 H19.2 L16.7,15.7 V24 Z"/>
+  <polygon points="19.5,5.2 28.5,10.8 19.5,16.4"/>
+  <!-- Swap arrow bottom-right (monitor -> laptop) -->
+  <path d="M54.5,47 V52.5 L49,57.5 H44 V52.8 H47.3 L49.8,50.3 V47 Z"/>
+  <polygon points="46.5,49.8 37.5,55 46.5,60"/>
+</svg>

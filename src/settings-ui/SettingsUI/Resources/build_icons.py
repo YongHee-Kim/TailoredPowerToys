@@ -96,6 +96,11 @@ UI_GLYPH_SPECS = [
     ("ui_sound", "SOUND"),
 ]
 
+# Appended after slot 25 (accent slot) so existing atlas indices 0..25 never shift.
+EXTRA_SLOT_IDS = [
+    "display_toggle",
+]
+
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:
     v = value.lstrip("#")
@@ -875,6 +880,15 @@ def main() -> None:
 
     for _parent_id, acc_id, acc_xml, _colors in accent_slots:
         slot_items.append((acc_id, acc_xml))
+
+    for extra_id in EXTRA_SLOT_IDS:
+        extra_path = SVG_DIR / f"{extra_id}.svg"
+        if not extra_path.exists():
+            raise FileNotFoundError(f"Missing source SVG: {extra_path}")
+        raw_xml = extra_path.read_text(encoding="utf-8")
+        base_xml, _ = split_svg_layers(raw_xml)
+        base_svgs[extra_id] = base_xml
+        slot_items.append((extra_id, base_xml))
 
     assert len(slot_items) <= 32, f"Too many atlas slots ({len(slot_items)} > 32)"
 

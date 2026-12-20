@@ -12,7 +12,7 @@ Committed asset package for `PowerToys.Settings.exe` (`TS.5` icon deliverables).
 - **Icon pipeline:** **Programmatic Bold Industrial Stencil SVGs** under [`svg/`](svg/) compiled by [`build_icons.py`](build_icons.py) into **Smooth Stencil** anti-aliased white-on-transparent alpha atlases (standard linear filtering; no 1-bit pixel snapping).
 - **IP guardrails:** All icons are original geometric/industrial motifs with no game/brand characters, names, or logos.
 
-## Asset Inventory (`8×4` Atlas — 26 Packed Slots)
+## Asset Inventory (`8×4` Atlas — 27 Packed Slots)
 
 | Index | Col, Row | ID | Category | Notes |
 | ---: | :---: | --- | --- | --- |
@@ -31,6 +31,7 @@ Committed asset package for `PowerToys.Settings.exe` (`TS.5` icon deliverables).
 | 12 | 4, 1 | `image_resizer` | Module | Picture frame + mountain + diagonal resize arrow |
 | 13–24 | 5,1–0,3 | `ui_gear`, `ui_keycap`, `ui_warning`, `ui_lock`, `ui_drag_grip`, `ui_back`, `ui_check`, `ui_cross`, `ui_hazard`, `ui_folder`, `ui_reset`, `ui_sound` | UI Glyph | Monochrome stencil chrome glyphs |
 | 25 | 1, 3 | `color_picker_accent` | Accent | Blue droplet silhouette for `color_picker` (2-pass tint) |
+| 26 | 2, 3 | `display_toggle` | Module | External monitor + laptop + swap arrows (14th module, Phase 12) |
 | — | — | `PowerToys.Settings.ico` | App Icon | Full-color Overseer console (`16, 20, 24, 32, 40, 48, 64, 96, 128, 256` px) |
 
 ## Generated Files
@@ -84,4 +85,3 @@ python src\settings-ui\SettingsUI\Resources\build_icons.py --qa <contact_sheet.p
 ## Remaining `TS.5` Items
 
 - Embed SIL OFL 1.1 fonts: `ShareTechMono-Regular.ttf` and `VT323-Regular.ttf` + `NOTICE.md` entries.
-- Add the 14th module icon (`display_toggle`) during Phase 12 (`T12.0`–`T12.3`).

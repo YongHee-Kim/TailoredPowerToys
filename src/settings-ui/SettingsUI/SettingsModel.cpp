@@ -763,6 +763,7 @@ namespace SettingsGui
         slots[5] = { true, L"File Explorer Add-ons", L"File Explorer", L"PowerToys.powerpreview.dll", true, false };
         slots[6] = { true, L"Power Display", L"PowerDisplay", L"PowerToys.PowerDisplayModuleInterface.dll", true, false };
         slots[7] = { true, L"Mouse Without Borders", L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll", false, false, false };
+        slots[8] = { true, L"Display Toggle", L"DisplayToggle", L"PowerToys.DisplayToggleModuleInterface.dll", true, false, true };
 
         return slots;
     }
