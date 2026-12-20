@@ -76,7 +76,7 @@ std::map<std::wstring, PowertoyModule>& modules();
 // Loading stays off until Runner has made its elevation decision.
 void set_module_loading_allowed(bool allowed);
 PowertoyModule* find_loaded_module(const std::wstring& key);
-// True for a module DLL that tools\build\build-features.ps1 did not build. Paths are relative to the
+// True for a module DLL that is not present in this tailored build. Paths are relative to the
 // current directory, which Runner sets to the folder of PowerToys.exe.
 bool is_left_out_of_build(std::wstring_view dllPath);
 // Main thread only. Loads (but does not enable) a known module if needed.

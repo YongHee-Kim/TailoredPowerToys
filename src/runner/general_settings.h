@@ -44,3 +44,8 @@ GeneralSettings get_general_settings();
 void apply_general_settings(const json::JsonObject& general_configs, bool save = true);
 void apply_module_status_update(const json::JsonObject& module_config, bool save = true, bool strict = false);
 void start_enabled_powertoys();
+// Main thread only. Re-reads settings.json and reconciles tray state and module enabled states without overwriting disk.
+void reload_general_settings_from_disk();
+void start_general_settings_watcher();
+void stop_general_settings_watcher();
+void mark_general_settings_self_write();

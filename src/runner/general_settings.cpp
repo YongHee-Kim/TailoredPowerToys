@@ -4,17 +4,22 @@
 #include "general_settings_writer.h"
 #include "auto_start_helper.h"
 #include "tray_icon.h"
-#include "quick_access_host.h"
 #include "Generated files/resource.h"
 #include "hotkey_conflict_detector.h"
 #include "sparse_package_reconcile.h"
 
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <filesystem>
+#include <memory>
+
+#include <common/SettingsAPI/FileWatcher.h>
 #include <common/SettingsAPI/settings_helpers.h>
 #include "powertoy_module.h"
 #include <common/themes/windows_colors.h>
 
 #include "trace.h"
-#include "ai_detection.h"
 #include <ShlObj.h>
 #include <common/utils/elevation.h>
 #include <common/utils/modulesRegistry.h>
@@ -99,6 +104,27 @@ namespace
     {
         return general_settings::load_from_file_checked(PTSettingsHelper::get_powertoys_general_save_file_location());
     }
+
+    constexpr ULONGLONG SELF_WRITE_SUPPRESS_MS = 500;
+    constexpr DWORD RELOAD_DEBOUNCE_MS = 150;
+
+    std::atomic<ULONGLONG> g_last_self_write_tick{ 0 };
+    std::atomic_bool g_has_self_write{ false };
+    std::atomic_bool g_reload_pending{ false };
+
+    struct SettingsWatcherState
+    {
+        std::mutex mutex;
+        std::condition_variable cv;
+        bool stopRequested = false;
+        bool reloadScheduled = false;
+        std::chrono::steady_clock::time_point reloadDueTime{};
+        std::thread worker;
+        std::unique_ptr<FileWatcher> watcher;
+    };
+
+    std::mutex g_settings_watcher_mutex;
+    std::shared_ptr<SettingsWatcherState> g_settings_watcher_state;
 }
 
 // TODO: would be nice to get rid of these globals, since they're basically cached json settings
@@ -159,6 +185,50 @@ json::JsonObject GeneralSettings::to_json()
     return result;
 }
 
+namespace
+{
+    void update_cached_general_settings(const json::JsonObject& loaded)
+    {
+        settings_theme = loaded.GetNamedString(L"theme", L"system");
+        if (settings_theme != L"dark" && settings_theme != L"light")
+        {
+            settings_theme = L"system";
+        }
+        show_tray_icon = loaded.GetNamedBoolean(L"show_tray_icon", true);
+        show_theme_adaptive_tray_icon = loaded.GetNamedBoolean(L"show_theme_adaptive_tray_icon", false);
+        run_as_elevated = loaded.GetNamedBoolean(L"run_elevated", false);
+        show_new_updates_toast_notification = loaded.GetNamedBoolean(L"show_new_updates_toast_notification", true);
+        download_updates_automatically = loaded.GetNamedBoolean(L"download_updates_automatically", true) && check_user_is_admin();
+        include_prerelease_updates = loaded.GetNamedBoolean(L"include_prerelease_updates", false);
+        show_whats_new_after_updates = loaded.GetNamedBoolean(L"show_whats_new_after_updates", true);
+        enable_experimentation = loaded.GetNamedBoolean(L"enable_experimentation", true);
+        enable_warnings_elevated_apps = loaded.GetNamedBoolean(L"enable_warnings_elevated_apps", true);
+        enable_quick_access = loaded.GetNamedBoolean(L"enable_quick_access", true);
+        if (json::has(loaded, L"quick_access_shortcut", json::JsonValueType::Object))
+        {
+            quick_access_shortcut = PowerToysSettings::HotkeyObject::from_json(loaded.GetNamedObject(L"quick_access_shortcut"));
+        }
+        dashboard_sort_order = parse_dashboard_sort_order(loaded, dashboard_sort_order);
+
+        if (json::has(loaded, L"ignored_conflict_properties", json::JsonValueType::Object))
+        {
+            ignored_conflict_properties = loaded.GetNamedObject(L"ignored_conflict_properties");
+        }
+        else
+        {
+            ignored_conflict_properties = create_default_ignored_conflict_properties();
+        }
+
+        ensure_ignored_conflict_properties_shape(ignored_conflict_properties);
+    }
+}
+
+void mark_general_settings_self_write()
+{
+    g_last_self_write_tick.store(GetTickCount64(), std::memory_order_release);
+    g_has_self_write.store(true, std::memory_order_release);
+}
+
 json::JsonObject load_general_settings()
 {
     auto loaded_opt = load_general_settings_checked();
@@ -168,37 +238,7 @@ json::JsonObject load_general_settings()
         return json::JsonObject{};
     }
     auto loaded = std::move(loaded_opt).value();
-    settings_theme = loaded.GetNamedString(L"theme", L"system");
-    if (settings_theme != L"dark" && settings_theme != L"light")
-    {
-        settings_theme = L"system";
-    }
-    show_tray_icon = loaded.GetNamedBoolean(L"show_tray_icon", true);
-    show_theme_adaptive_tray_icon = loaded.GetNamedBoolean(L"show_theme_adaptive_tray_icon", false);
-    run_as_elevated = loaded.GetNamedBoolean(L"run_elevated", false);
-    show_new_updates_toast_notification = loaded.GetNamedBoolean(L"show_new_updates_toast_notification", true);
-    download_updates_automatically = loaded.GetNamedBoolean(L"download_updates_automatically", true) && check_user_is_admin();
-    include_prerelease_updates = loaded.GetNamedBoolean(L"include_prerelease_updates", false);
-    show_whats_new_after_updates = loaded.GetNamedBoolean(L"show_whats_new_after_updates", true);
-    enable_experimentation = loaded.GetNamedBoolean(L"enable_experimentation", true);
-    enable_warnings_elevated_apps = loaded.GetNamedBoolean(L"enable_warnings_elevated_apps", true);
-    enable_quick_access = loaded.GetNamedBoolean(L"enable_quick_access", true);
-    if (json::has(loaded, L"quick_access_shortcut", json::JsonValueType::Object))
-    {
-        quick_access_shortcut = PowerToysSettings::HotkeyObject::from_json(loaded.GetNamedObject(L"quick_access_shortcut"));
-    }
-    dashboard_sort_order = parse_dashboard_sort_order(loaded, dashboard_sort_order);
-
-    if (json::has(loaded, L"ignored_conflict_properties", json::JsonValueType::Object))
-    {
-        ignored_conflict_properties = loaded.GetNamedObject(L"ignored_conflict_properties");
-    }
-    else
-    {
-        ignored_conflict_properties = create_default_ignored_conflict_properties();
-    }
-
-    ensure_ignored_conflict_properties_shape(ignored_conflict_properties);
+    update_cached_general_settings(loaded);
 
     return loaded;
 }
@@ -355,13 +395,6 @@ void apply_module_status_update(const json::JsonObject& module_config, bool save
                 powertoy->enable();
                 auto& hkmng = HotkeyConflictDetector::HotkeyConflictManager::GetInstance();
                 hkmng.EnableHotkeyByModule(name);
-
-                // Trigger AI capability detection when ImageResizer is enabled
-                if (name == L"Image Resizer")
-                {
-                    Logger::info(L"ImageResizer enabled, triggering AI capability detection");
-                    DetectAiCapabilitiesAsync(true);  // Skip settings check since we know it's being enabled
-                }
             }
             else
             {
@@ -431,6 +464,8 @@ void apply_module_status_update(const json::JsonObject& module_config, bool save
             {
                 try
                 {
+                    mark_general_settings_self_write();
+                    auto mark_after = wil::scope_exit([] { mark_general_settings_self_write(); });
                     general_settings::save_to_file_atomic(PTSettingsHelper::get_powertoys_general_save_file_location(), winrt::to_string(current_settings.Stringify()));
                 }
                 catch (...)
@@ -440,6 +475,8 @@ void apply_module_status_update(const json::JsonObject& module_config, bool save
             }
             else
             {
+                mark_general_settings_self_write();
+                auto mark_after = wil::scope_exit([] { mark_general_settings_self_write(); });
                 PTSettingsHelper::save_general_settings(current_settings);
             }
 
@@ -468,34 +505,10 @@ void apply_general_settings(const json::JsonObject& general_configs, bool save)
 
     enable_warnings_elevated_apps = general_configs.GetNamedBoolean(L"enable_warnings_elevated_apps", true);
 
-    bool new_enable_quick_access = general_configs.GetNamedBoolean(L"enable_quick_access", true);
-    Logger::info(L"apply_general_settings: enable_quick_access={}, new_enable_quick_access={}", enable_quick_access, new_enable_quick_access);
-
-    PowerToysSettings::HotkeyObject new_quick_access_shortcut;
+    enable_quick_access = general_configs.GetNamedBoolean(L"enable_quick_access", true);
     if (json::has(general_configs, L"quick_access_shortcut", json::JsonValueType::Object))
     {
-        new_quick_access_shortcut = PowerToysSettings::HotkeyObject::from_json(general_configs.GetNamedObject(L"quick_access_shortcut"));
-    }
-
-    auto hotkey_equals = [](const PowerToysSettings::HotkeyObject& a, const PowerToysSettings::HotkeyObject& b) {
-        return a.get_code() == b.get_code() &&
-               a.get_modifiers() == b.get_modifiers();
-    };
-
-    if (enable_quick_access != new_enable_quick_access || !hotkey_equals(quick_access_shortcut, new_quick_access_shortcut))
-    {
-        enable_quick_access = new_enable_quick_access;
-        quick_access_shortcut = new_quick_access_shortcut;
-
-        if (enable_quick_access)
-        {
-            QuickAccessHost::start();
-        }
-        else
-        {
-            QuickAccessHost::stop();
-        }
-        update_quick_access_hotkey(enable_quick_access, quick_access_shortcut);
+        quick_access_shortcut = PowerToysSettings::HotkeyObject::from_json(general_configs.GetNamedObject(L"quick_access_shortcut"));
     }
 
     show_new_updates_toast_notification = general_configs.GetNamedBoolean(L"show_new_updates_toast_notification", true);
@@ -596,13 +609,6 @@ void apply_general_settings(const json::JsonObject& general_configs, bool save)
                 powertoy->enable();
                 auto& hkmng = HotkeyConflictDetector::HotkeyConflictManager::GetInstance();
                 hkmng.EnableHotkeyByModule(name);
-
-                // Trigger AI capability detection when ImageResizer is enabled
-                if (name == L"Image Resizer")
-                {
-                    Logger::info(L"ImageResizer enabled, triggering AI capability detection");
-                    DetectAiCapabilitiesAsync(true);  // Skip settings check since we know it's being enabled
-                }
             }
             else
             {
@@ -695,6 +701,8 @@ void apply_general_settings(const json::JsonObject& general_configs, bool save)
         std::wstring new_settings_json_string = save_settings.to_json().Stringify().c_str();
         if (old_settings_json_string != new_settings_json_string)
         {
+            mark_general_settings_self_write();
+            auto mark_after = wil::scope_exit([] { mark_general_settings_self_write(); });
             PTSettingsHelper::save_general_settings(save_settings.to_json());
             Trace::SettingsChanged(save_settings);
         }
@@ -739,4 +747,187 @@ void start_enabled_powertoys()
     }
 
     Trace::ModuleStateSnapshot(get_product_version(), startup_plan);
+}
+
+void reload_general_settings_from_disk()
+{
+    const auto settings_path = PTSettingsHelper::get_powertoys_general_save_file_location();
+    std::error_code ec;
+    if (!std::filesystem::exists(settings_path, ec) || ec)
+    {
+        Logger::warn(L"reload_general_settings_from_disk: settings.json is missing or inaccessible; skipping reload.");
+        return;
+    }
+
+    auto loaded_opt = load_general_settings_checked();
+    if (!loaded_opt.has_value())
+    {
+        Logger::warn(L"reload_general_settings_from_disk: Skipping reload due to transient read error on settings.json.");
+        return;
+    }
+
+    const json::JsonObject& loaded = *loaded_opt;
+    if (loaded.Size() == 0 && (!std::filesystem::exists(settings_path, ec) || ec))
+    {
+        Logger::warn(L"reload_general_settings_from_disk: settings.json disappeared during reload; skipping.");
+        return;
+    }
+
+    const bool previous_show_tray_icon = show_tray_icon;
+    const bool previous_theme_adaptive = show_theme_adaptive_tray_icon;
+    update_cached_general_settings(loaded);
+
+    if (previous_show_tray_icon != show_tray_icon)
+    {
+        set_tray_icon_visible(show_tray_icon);
+    }
+    if (previous_theme_adaptive != show_theme_adaptive_tray_icon)
+    {
+        set_tray_icon_theme_adaptive(show_theme_adaptive_tray_icon);
+    }
+
+    auto& hkmng = HotkeyConflictDetector::HotkeyConflictManager::GetInstance();
+    for (const auto& registration : known_modules())
+    {
+        const std::wstring name{ registration.key };
+        const bool target_enabled = registration.is_enabled(loaded);
+        PowertoyModule* loaded_module = find_loaded_module(name);
+        if (target_enabled && !loaded_module)
+        {
+            loaded_module = load_known_module(name, false);
+        }
+        if (!loaded_module)
+        {
+            continue;
+        }
+
+        PowertoyModule& powertoy = *loaded_module;
+        if (powertoy->is_enabled() != target_enabled)
+        {
+            if (target_enabled)
+            {
+                Logger::info(L"reload_general_settings_from_disk: Enabling powertoy {}", name);
+                powertoy->enable();
+                hkmng.EnableHotkeyByModule(name);
+            }
+            else
+            {
+                Logger::info(L"reload_general_settings_from_disk: Disabling powertoy {}", name);
+                powertoy->disable();
+                hkmng.DisableHotkeyByModule(name);
+            }
+            powertoy.UpdateHotkeyEx();
+        }
+    }
+
+    Logger::info(L"reload_general_settings_from_disk: Completed settings.json reload.");
+}
+
+void start_general_settings_watcher()
+{
+    std::scoped_lock guard(g_settings_watcher_mutex);
+    if (g_settings_watcher_state)
+    {
+        return;
+    }
+
+    const auto settings_path = PTSettingsHelper::get_powertoys_general_save_file_location();
+    auto state = std::make_shared<SettingsWatcherState>();
+    state->worker = std::thread([state]() {
+        while (true)
+        {
+            std::unique_lock lock(state->mutex);
+            state->cv.wait(lock, [&] { return state->stopRequested || state->reloadScheduled; });
+            if (state->stopRequested)
+            {
+                return;
+            }
+
+            const auto due = state->reloadDueTime;
+            if (state->cv.wait_until(lock, due, [&] { return state->stopRequested; }))
+            {
+                return;
+            }
+            if (std::chrono::steady_clock::now() < state->reloadDueTime)
+            {
+                continue;
+            }
+
+            state->reloadScheduled = false;
+            lock.unlock();
+
+            if (!g_reload_pending.exchange(true, std::memory_order_acq_rel))
+            {
+                const bool dispatched = dispatch_run_on_main_ui_thread(
+                    [](PVOID) {
+                        g_reload_pending.store(false, std::memory_order_release);
+                        reload_general_settings_from_disk();
+                    },
+                    nullptr);
+                if (!dispatched)
+                {
+                    g_reload_pending.store(false, std::memory_order_release);
+                }
+            }
+        }
+    });
+
+    std::weak_ptr<SettingsWatcherState> weak_state = state;
+    state->watcher = std::make_unique<FileWatcher>(settings_path, [weak_state]() {
+        if (g_has_self_write.load(std::memory_order_acquire))
+        {
+            const ULONGLONG elapsed = GetTickCount64() - g_last_self_write_tick.load(std::memory_order_acquire);
+            if (elapsed < SELF_WRITE_SUPPRESS_MS)
+            {
+                Logger::trace(L"Ignoring settings.json change within {} ms of Runner self-write", elapsed);
+                return;
+            }
+        }
+
+        auto active_state = weak_state.lock();
+        if (!active_state)
+        {
+            return;
+        }
+
+        {
+            std::scoped_lock lock(active_state->mutex);
+            if (active_state->stopRequested)
+            {
+                return;
+            }
+            active_state->reloadScheduled = true;
+            active_state->reloadDueTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(RELOAD_DEBOUNCE_MS);
+        }
+        active_state->cv.notify_one();
+    });
+
+    g_settings_watcher_state = std::move(state);
+    Logger::info(L"start_general_settings_watcher: Watching {}", settings_path);
+}
+
+void stop_general_settings_watcher()
+{
+    std::shared_ptr<SettingsWatcherState> state;
+    {
+        std::scoped_lock guard(g_settings_watcher_mutex);
+        state = std::move(g_settings_watcher_state);
+    }
+    if (!state)
+    {
+        return;
+    }
+
+    {
+        std::scoped_lock lock(state->mutex);
+        state->stopRequested = true;
+    }
+    state->cv.notify_all();
+    state->watcher.reset();
+    if (state->worker.joinable())
+    {
+        state->worker.join();
+    }
+    g_reload_pending.store(false, std::memory_order_release);
+    Logger::info(L"stop_general_settings_watcher: Stopped watching settings.json");
 }

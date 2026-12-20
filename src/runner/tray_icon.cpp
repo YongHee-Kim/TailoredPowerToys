@@ -5,7 +5,6 @@
 #include "general_settings.h"
 #include "centralized_hotkeys.h"
 #include "centralized_kb_hook.h"
-#include "quick_access_host.h"
 #include "hotkey_conflict_detector.h"
 #include "trace.h"
 #include <Windows.h>
@@ -17,7 +16,6 @@
 #include <common/utils/elevation.h>
 #include <common/Themes/theme_listener.h>
 #include <common/Themes/theme_helpers.h>
-#include "bug_report.h"
 #include <common/updating/updateState.h>
 
 namespace
@@ -44,15 +42,22 @@ namespace
 
     HMENU h_menu = nullptr;
     HMENU h_sub_menu = nullptr;
-    bool double_click_timer_running = false;
-    bool double_clicked = false;
-    bool quick_access_visible_on_press = false;
-    POINT tray_icon_click_point;
-    std::optional<bool> last_quick_access_state; // Track the last known Quick Access state
+    std::optional<ULONGLONG> last_settings_open_tick;
 
     static ThemeListener theme_listener;
     static bool theme_adaptive_enabled = false;
     static bool update_available = false;
+
+    void open_settings_json_debounced()
+    {
+        const ULONGLONG now = GetTickCount64();
+        if (last_settings_open_tick.has_value() && (now - *last_settings_open_tick) < GetDoubleClickTime())
+        {
+            return;
+        }
+        last_settings_open_tick = now;
+        open_settings_window(std::nullopt);
+    }
 
     void log_session_end_message(UINT message, WPARAM wparam, LPARAM lparam)
     {
@@ -131,21 +136,16 @@ void change_menu_item_text(const UINT item_id, wchar_t* new_text)
     SetMenuItemInfoW(h_menu, item_id, false, &menuitem);
 }
 
-void open_quick_access_flyout_window()
-{
-    QuickAccessHost::show();
-}
-
-void handle_tray_command(HWND window, const WPARAM command_id, LPARAM lparam)
+void handle_tray_command(HWND window, const WPARAM command_id, LPARAM /*lparam*/)
 {
     switch (command_id)
     {
     case ID_SETTINGS_MENU_COMMAND:
-    {
-        std::wstring settings_window{ winrt::to_hstring(ESettingsWindowNames_to_string(static_cast<ESettingsWindowNames>(lparam))) };
-        open_settings_window(settings_window);
-    }
-    break;
+        open_settings_window(std::nullopt);
+        break;
+    case ID_RELOAD_SETTINGS_COMMAND:
+        reload_general_settings_from_disk();
+        break;
     case ID_CLOSE_MENU_COMMAND:
         if (h_menu)
         {
@@ -162,49 +162,6 @@ void handle_tray_command(HWND window, const WPARAM command_id, LPARAM lparam)
             about_box_shown = false;
         }
         break;
-    case ID_REPORT_BUG_COMMAND:
-    {
-        launch_bug_report();
-        break;
-    }
-
-    case ID_DOCUMENTATION_MENU_COMMAND:
-    {
-        RunNonElevatedEx(L"https://aka.ms/PowerToysOverview", L"", L"");
-        break;
-    }
-    case ID_QUICK_ACCESS_MENU_COMMAND:
-    {
-        open_quick_access_flyout_window();
-        break;
-    }
-    case ID_UPDATE_MENU_COMMAND:
-    {
-        open_settings_window(std::wstring{ L"Overview" });
-        break;
-    }
-    }
-}
-
-void click_timer_elapsed(bool hide_quick_access)
-{
-    double_click_timer_running = false;
-    if (!double_clicked)
-    {
-        // Log telemetry for single click (confirmed it's not a double click)
-        Trace::TrayIconLeftClick(get_general_settings().enableQuickAccess);
-
-        if (get_general_settings().enableQuickAccess)
-        {
-            if (!hide_quick_access)
-            {
-                open_quick_access_flyout_window();
-            }
-        }
-        else
-        {
-            open_settings_window(std::nullopt);
-        }
     }
 }
 
@@ -282,20 +239,7 @@ LRESULT __stdcall tray_icon_window_proc(HWND window, UINT message, WPARAM wparam
             case WM_RBUTTONUP:
             case WM_CONTEXTMENU:
             {
-                bool quick_access_enabled = get_general_settings().enableQuickAccess;
-
-                // Log telemetry
-                Trace::TrayIconRightClick(quick_access_enabled);
-
-                // Reload menu if Quick Access state has changed or is first time
-                if (h_menu && (!last_quick_access_state.has_value() || quick_access_enabled != last_quick_access_state.value()))
-                {
-                    DestroyMenu(h_menu);
-                    h_menu = nullptr;
-                    h_sub_menu = nullptr;
-                }
-
-                last_quick_access_state = quick_access_enabled;
+                Trace::TrayIconRightClick(false);
 
                 if (!h_menu)
                 {
@@ -303,61 +247,24 @@ LRESULT __stdcall tray_icon_window_proc(HWND window, UINT message, WPARAM wparam
                 }
                 if (h_menu)
                 {
-                    static std::wstring settings_menuitem_label = GET_RESOURCE_STRING(IDS_SETTINGS_MENU_TEXT);
-                    static std::wstring settings_menuitem_label_leftclick = GET_RESOURCE_STRING(IDS_SETTINGS_MENU_TEXT_LEFTCLICK);
+                    static std::wstring settings_menuitem_label = GET_RESOURCE_STRING(IDS_EDIT_SETTINGS_JSON_MENU_TEXT);
+                    static std::wstring reload_menuitem_label = GET_RESOURCE_STRING(IDS_RELOAD_SETTINGS_MENU_TEXT);
+                    static std::wstring about_menuitem_label = GET_RESOURCE_STRING(IDS_ABOUT_MENU_TEXT);
                     static std::wstring close_menuitem_label = GET_RESOURCE_STRING(IDS_CLOSE_MENU_TEXT);
-                    static std::wstring submit_bug_menuitem_label = GET_RESOURCE_STRING(IDS_SUBMIT_BUG_TEXT);
-                    static std::wstring documentation_menuitem_label = GET_RESOURCE_STRING(IDS_DOCUMENTATION_MENU_TEXT);
-                    static std::wstring quick_access_menuitem_label = GET_RESOURCE_STRING(IDS_QUICK_ACCESS_MENU_TEXT);
 
-                    // Update Settings menu text based on Quick Access state
-                    if (quick_access_enabled)
-                    {
-                        change_menu_item_text(ID_SETTINGS_MENU_COMMAND, settings_menuitem_label.data());
-                    }
-                    else
-                    {
-                        change_menu_item_text(ID_SETTINGS_MENU_COMMAND, settings_menuitem_label_leftclick.data());
-                    }
-
+                    change_menu_item_text(ID_SETTINGS_MENU_COMMAND, settings_menuitem_label.data());
+                    change_menu_item_text(ID_RELOAD_SETTINGS_COMMAND, reload_menuitem_label.data());
+                    change_menu_item_text(ID_ABOUT_MENU_COMMAND, about_menuitem_label.data());
                     change_menu_item_text(ID_CLOSE_MENU_COMMAND, close_menuitem_label.data());
-                    change_menu_item_text(ID_REPORT_BUG_COMMAND, submit_bug_menuitem_label.data());
-                    bool bug_report_disabled = is_bug_report_running();
-                    EnableMenuItem(h_sub_menu, ID_REPORT_BUG_COMMAND, MF_BYCOMMAND | (bug_report_disabled ? MF_GRAYED : MF_ENABLED));
-                    change_menu_item_text(ID_DOCUMENTATION_MENU_COMMAND, documentation_menuitem_label.data());
-                    change_menu_item_text(ID_QUICK_ACCESS_MENU_COMMAND, quick_access_menuitem_label.data());
 
-                    // Hide or show Quick Access menu item based on setting
                     if (!h_sub_menu)
                     {
                         h_sub_menu = GetSubMenu(h_menu, 0);
                     }
-                    if (!quick_access_enabled)
-                    {
-                        // Remove Quick Access menu item when disabled
-                        DeleteMenu(h_sub_menu, ID_QUICK_ACCESS_MENU_COMMAND, MF_BYCOMMAND);
-                    }
                 }
                 if (!h_sub_menu)
                 {
-                    h_sub_menu = GetSubMenu(h_menu, 0);
-                }
-
-                // Dynamically add/remove "Update available" menu item and its separator
-                DeleteMenu(h_sub_menu, ID_UPDATE_MENU_COMMAND, MF_BYCOMMAND);
-                // Remove the separator right after the update item (position 0 after deletion)
-                if (GetMenuItemCount(h_sub_menu) > 0)
-                {
-                    MENUITEMINFOW mii = { .cbSize = sizeof(mii), .fMask = MIIM_FTYPE };
-                    if (GetMenuItemInfoW(h_sub_menu, 0, TRUE, &mii) && (mii.fType & MFT_SEPARATOR))
-                    {
-                        DeleteMenu(h_sub_menu, 0, MF_BYPOSITION);
-                    }
-                }
-                if (update_available)
-                {
-                    InsertMenuW(h_sub_menu, 0, MF_BYPOSITION | MF_STRING, ID_UPDATE_MENU_COMMAND, GET_RESOURCE_STRING(IDS_UPDATE_AVAILABLE_MENU_TEXT).c_str());
-                    InsertMenuW(h_sub_menu, 1, MF_BYPOSITION | MF_SEPARATOR, 0, nullptr);
+                    break;
                 }
 
                 POINT mouse_pointer;
@@ -366,54 +273,18 @@ LRESULT __stdcall tray_icon_window_proc(HWND window, UINT message, WPARAM wparam
                 TrackPopupMenu(h_sub_menu, TPM_CENTERALIGN | TPM_BOTTOMALIGN, mouse_pointer.x, mouse_pointer.y, 0, window, nullptr);
                 break;
             }
-            case WM_LBUTTONDOWN:
-            {
-                // Capture this gesture before the flyout's focus-loss animation finishes.
-                // The later single-click callback must not reopen what this press dismissed.
-                quick_access_visible_on_press = QuickAccessHost::is_visible();
-                if (quick_access_visible_on_press)
-                {
-                    // Hide now, so a later shortcut is not overridden by the click timer.
-                    QuickAccessHost::hide();
-                }
-                break;
-            }
             case WM_LBUTTONUP:
             {
-                // ignore event if this is the second click of a double click
-                if (!double_click_timer_running)
-                {
-                    // start timer for detecting single or double click
-                    double_click_timer_running = true;
-                    double_clicked = false;
-
-                    UINT doubleClickTime = GetDoubleClickTime();
-                    const bool hide_quick_access = quick_access_visible_on_press;
-                    quick_access_visible_on_press = false;
-                    std::thread([doubleClickTime, hide_quick_access]() {
-                        std::this_thread::sleep_for(std::chrono::milliseconds(doubleClickTime));
-                        if (hide_quick_access)
-                        {
-                            dispatch_run_on_main_ui_thread([](PVOID) { click_timer_elapsed(true); }, nullptr);
-                        }
-                        else
-                        {
-                            dispatch_run_on_main_ui_thread([](PVOID) { click_timer_elapsed(false); }, nullptr);
-                        }
-                    }).detach();
-                }
+                Trace::TrayIconLeftClick(false);
+                open_settings_json_debounced();
                 break;
             }
             case WM_LBUTTONDBLCLK:
             {
-                // Log telemetry
-                Trace::TrayIconDoubleClick(get_general_settings().enableQuickAccess);
-
-                double_clicked = true;
-                open_settings_window(std::nullopt);
+                Trace::TrayIconDoubleClick(false);
+                open_settings_json_debounced();
                 break;
             }
-            break;
             }
         }
         else if (message == wm_run_on_main_ui_thread)
@@ -468,14 +339,6 @@ static void handle_theme_change()
     {
         tray_icon_data.hIcon = get_icon(ThemeHelpers::GetSystemTheme());
         Shell_NotifyIcon(NIM_MODIFY, &tray_icon_data);
-    }
-}
-
-void update_bug_report_menu_status(bool isRunning)
-{
-    if (h_sub_menu != nullptr)
-    {
-        EnableMenuItem(h_sub_menu, ID_REPORT_BUG_COMMAND, MF_BYCOMMAND | (isRunning ? MF_GRAYED : MF_ENABLED));
     }
 }
 
@@ -538,19 +401,6 @@ void start_tray_icon(bool isProcessElevated, bool theme_adaptive)
 
         tray_icon_created = Shell_NotifyIcon(NIM_ADD, &tray_icon_data) == TRUE;
         theme_listener.AddSystemThemeChangedHandler(&handle_theme_change);
-
-        // Register callback to update bug report menu item status
-        BugReportManager::instance().register_callback([](bool isRunning) {
-            const auto callback = [](PVOID data) {
-                const std::unique_ptr<bool> running{ static_cast<bool*>(data) };
-                update_bug_report_menu_status(*running);
-            };
-            auto running = std::make_unique<bool>(isRunning);
-            if (dispatch_run_on_main_ui_thread(callback, running.get()))
-            {
-                running.release();
-            }
-        });
     }
 }
 
@@ -633,8 +483,6 @@ void stop_tray_icon()
 {
     if (tray_icon_created)
     {
-        // Clear bug report callbacks
-        BugReportManager::instance().clear_callbacks();
         SendMessage(tray_icon_hwnd, WM_CLOSE, 0, 0);
     }
 }
@@ -643,36 +491,7 @@ bool is_system_session_ending()
 {
     return g_system_session_ending;
 }
-void update_quick_access_hotkey(bool enabled, PowerToysSettings::HotkeyObject hotkey)
+
+void update_quick_access_hotkey(bool /*enabled*/, PowerToysSettings::HotkeyObject /*hotkey*/)
 {
-    static PowerToysSettings::HotkeyObject current_hotkey;
-    static bool is_registered = false;
-    auto& hkmng = HotkeyConflictDetector::HotkeyConflictManager::GetInstance();
-
-    if (is_registered)
-    {
-        CentralizedKeyboardHook::ClearModuleHotkeys(L"QuickAccess");
-        hkmng.RemoveHotkeyByModule(L"GeneralSettings");
-        is_registered = false;
-    }
-
-    if (enabled && hotkey.get_code() != 0)
-    {
-        HotkeyConflictDetector::Hotkey hk = {
-            hotkey.win_pressed(),
-            hotkey.ctrl_pressed(),
-            hotkey.shift_pressed(),
-            hotkey.alt_pressed(),
-            static_cast<unsigned char>(hotkey.get_code())
-        };
-
-        hkmng.AddHotkey(hk, L"GeneralSettings", 0, true);
-        CentralizedKeyboardHook::SetHotkeyAction(L"QuickAccess", hk, []() {
-            open_quick_access_flyout_window();
-            return true;
-        });
-
-        current_hotkey = hotkey;
-        is_registered = true;
-    }
 }

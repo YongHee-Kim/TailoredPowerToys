@@ -120,9 +120,21 @@ public:
     virtual void destroy() override
     {
         this->disable();
+        triggerEventWaiter.stop();
+        if (triggerEvent)
+        {
+            CloseHandle(triggerEvent);
+            triggerEvent = nullptr;
+        }
         if (exitEvent)
         {
             CloseHandle(exitEvent);
+            exitEvent = nullptr;
+        }
+        if (m_hProcess)
+        {
+            CloseHandle(m_hProcess);
+            m_hProcess = nullptr;
         }
 
         delete this;
@@ -159,6 +171,17 @@ public:
         }
 
         StartProcess();
+    }
+
+    virtual bool on_hotkey(size_t hotkeyId) override
+    {
+        if (hotkeyId == WIN_KEY_HOLD_HOTKEY_ID)
+        {
+            OnHotkeyEx();
+            return true;
+        }
+
+        return false;
     }
 
     virtual void send_settings_telemetry() override
@@ -289,74 +312,99 @@ private:
 
     void ParseSettings(PowerToysSettings::PowerToyValues& settings)
     {
+        m_hotkey = HotkeyEx{};
         m_shouldReactToPressedWinKey = false;
         m_millisecondsWinKeyPressTimeForGlobalWindowsShortcuts = DEFAULT_MILLISECONDS_WIN_KEY_PRESS_TIME_FOR_GLOBAL_WINDOWS_SHORTCUTS;
         m_millisecondsWinKeyPressTimeForTaskbarIconShortcuts = DEFAULT_MILLISECONDS_WIN_KEY_PRESS_TIME_FOR_TASKBAR_ICON_SHORTCUTS;
 
         auto settingsObject = settings.get_raw_json();
-        if (settingsObject.GetView().Size())
+        if (settingsObject && json::has(settingsObject, L"properties", json::JsonValueType::Object))
         {
-            try
+            auto properties = settingsObject.GetNamedObject(L"properties");
+
+            // Parse HotKey
+            if (json::has(properties, L"open_shortcutguide", json::JsonValueType::Object))
             {
-                // Parse HotKey
-                auto jsonHotkeyObject = settingsObject.GetNamedObject(L"properties").GetNamedObject(L"open_shortcutguide");
-                auto hotkey = PowerToysSettings::HotkeyObject::from_json(jsonHotkeyObject);
-                m_hotkey = HotkeyEx();
-                if (hotkey.win_pressed())
+                auto jsonHotkeyObject = properties.GetNamedObject(L"open_shortcutguide");
+                bool win = false;
+                bool ctrl = false;
+                bool shift = false;
+                bool alt = false;
+                double code = 0.0;
+                json::get(jsonHotkeyObject, L"win", win, false);
+                json::get(jsonHotkeyObject, L"ctrl", ctrl, false);
+                json::get(jsonHotkeyObject, L"shift", shift, false);
+                json::get(jsonHotkeyObject, L"alt", alt, false);
+                json::get(jsonHotkeyObject, L"code", code, 0.0);
+
+                if (win)
                 {
                     m_hotkey.modifiersMask |= MOD_WIN;
                 }
 
-                if (hotkey.ctrl_pressed())
+                if (ctrl)
                 {
                     m_hotkey.modifiersMask |= MOD_CONTROL;
                 }
 
-                if (hotkey.shift_pressed())
+                if (shift)
                 {
                     m_hotkey.modifiersMask |= MOD_SHIFT;
                 }
 
-                if (hotkey.alt_pressed())
+                if (alt)
                 {
                     m_hotkey.modifiersMask |= MOD_ALT;
                 }
 
-                m_hotkey.vkCode = static_cast<WORD>(hotkey.get_code());
-            }
-            catch (...)
-            {
-                Logger::warn("Failed to initialize Shortcut Guide start shortcut");
-            }
-            try
-            {
-                // Parse Legacy windows key press behavior settings
-                auto jsonUseLegacyWinKeyBehaviorObject = settingsObject.GetNamedObject(L"properties").GetNamedObject(L"use_legacy_press_win_key_behavior");
-                m_shouldReactToPressedWinKey = jsonUseLegacyWinKeyBehaviorObject.GetNamedBoolean(L"value");
-                auto jsonPressTimeForGlobalWindowsShortcutsObject = settingsObject.GetNamedObject(L"properties").GetNamedObject(L"press_time");
-                auto jsonPressTimeForTaskbarIconShortcutsObject = settingsObject.GetNamedObject(L"properties").GetNamedObject(L"press_time_for_taskbar_icon_shortcuts");
-                int value = static_cast<int>(jsonPressTimeForGlobalWindowsShortcutsObject.GetNamedNumber(L"value"));
-                if (value >= 0)
+                if (code >= 0.0 && code <= 0xFFFF)
                 {
-                    m_millisecondsWinKeyPressTimeForGlobalWindowsShortcuts = value;
-                }
-                else
-                {
-                    throw std::runtime_error("Invalid Press Time Windows Shortcuts value");
-                }
-                value = static_cast<int>(jsonPressTimeForTaskbarIconShortcutsObject.GetNamedNumber(L"value"));
-                if (value >= 0)
-                {
-                    m_millisecondsWinKeyPressTimeForTaskbarIconShortcuts = value;
-                }
-                else
-                {
-                    throw std::runtime_error("Invalid Press Time Taskbar Shortcuts value");
+                    m_hotkey.vkCode = static_cast<WORD>(code);
                 }
             }
-            catch (...)
+
+            // Parse Legacy windows key press behavior settings independently so missing optional fields keep defaults.
+            if (json::has(properties, L"use_legacy_press_win_key_behavior", json::JsonValueType::Object))
             {
-                Logger::warn("Failed to get legacy win key behavior settings");
+                auto obj = properties.GetNamedObject(L"use_legacy_press_win_key_behavior");
+                if (json::has(obj, L"value", json::JsonValueType::Boolean))
+                {
+                    m_shouldReactToPressedWinKey = obj.GetNamedBoolean(L"value");
+                }
+            }
+
+            if (json::has(properties, L"press_time", json::JsonValueType::Object))
+            {
+                auto obj = properties.GetNamedObject(L"press_time");
+                if (json::has(obj, L"value", json::JsonValueType::Number))
+                {
+                    const double value = obj.GetNamedNumber(L"value");
+                    if (value >= 0.0 && value <= INT_MAX)
+                    {
+                        m_millisecondsWinKeyPressTimeForGlobalWindowsShortcuts = static_cast<UINT>(value);
+                    }
+                    else
+                    {
+                        Logger::warn("Invalid press_time value; using default {}", DEFAULT_MILLISECONDS_WIN_KEY_PRESS_TIME_FOR_GLOBAL_WINDOWS_SHORTCUTS);
+                    }
+                }
+            }
+
+            if (json::has(properties, L"press_time_for_taskbar_icon_shortcuts", json::JsonValueType::Object))
+            {
+                auto obj = properties.GetNamedObject(L"press_time_for_taskbar_icon_shortcuts");
+                if (json::has(obj, L"value", json::JsonValueType::Number))
+                {
+                    const double value = obj.GetNamedNumber(L"value");
+                    if (value >= 0.0 && value <= INT_MAX)
+                    {
+                        m_millisecondsWinKeyPressTimeForTaskbarIconShortcuts = static_cast<UINT>(value);
+                    }
+                    else
+                    {
+                        Logger::warn("Invalid press_time_for_taskbar_icon_shortcuts value; using default {}", DEFAULT_MILLISECONDS_WIN_KEY_PRESS_TIME_FOR_TASKBAR_ICON_SHORTCUTS);
+                    }
+                }
             }
         }
         else
@@ -364,7 +412,7 @@ private:
             Logger::info("Shortcut Guide settings are empty");
         }
 
-        if (!m_hotkey.modifiersMask)
+        if (!m_hotkey.modifiersMask || !m_hotkey.vkCode)
         {
             Logger::info("Shortcut Guide is going to use default shortcut");
             m_hotkey.modifiersMask = MOD_SHIFT | MOD_WIN;

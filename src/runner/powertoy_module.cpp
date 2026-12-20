@@ -64,9 +64,9 @@ PowertoyModule* find_loaded_module(const std::wstring& key)
 
 bool is_left_out_of_build(std::wstring_view dllPath)
 {
-    // Only a build of selected features has this file. Elsewhere a missing DLL is a broken install.
+    // In this tailored build, any missing module DLL is skipped gracefully without a popup.
     std::error_code error;
-    return std::filesystem::exists(L"PowerToys.FeatureSelection.txt", error) && !std::filesystem::exists(dllPath, error);
+    return !std::filesystem::exists(dllPath, error);
 }
 
 PowertoyModule* load_known_module(const std::wstring& key, [[maybe_unused]] bool showLoadError)

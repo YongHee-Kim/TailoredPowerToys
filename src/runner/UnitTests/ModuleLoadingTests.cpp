@@ -13,7 +13,6 @@
 #include <common/utils/package.h>
 #include <wil/resource.h>
 #include <filesystem>
-#include <fstream>
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace
@@ -179,9 +178,9 @@ namespace RunnerUnitTests
             Assert::AreEqual(0, factoryCalls);
         }
 
-        TEST_METHOD (MissingModuleIsLeftOutOnlyInFeatureSelectionBuild)
+        TEST_METHOD (MissingModuleIsLeftOutOfBuild)
         {
-            const auto directory = std::filesystem::temp_directory_path() / L"PowerToysFeatureSelectionTest";
+            const auto directory = std::filesystem::temp_directory_path() / L"PowerToysTailoredMissingModuleTest";
             std::filesystem::create_directories(directory);
             const auto previousDirectory = std::filesystem::current_path();
             std::filesystem::current_path(directory);
@@ -191,11 +190,10 @@ namespace RunnerUnitTests
             });
 
             constexpr auto missingModule = L"PowerToys.Nonexistent.CliTest.dll";
-            Assert::IsFalse(is_left_out_of_build(missingModule));
-
-            std::ofstream{ L"PowerToys.FeatureSelection.txt" };
             Assert::IsTrue(is_left_out_of_build(missingModule));
             Assert::IsFalse(is_left_out_of_build(testModulePath));
+            Assert::IsNull(load_known_module(L"UnknownModule"));
+            Assert::AreEqual(1U, static_cast<unsigned>(known_modules().size()));
         }
 
         TEST_METHOD (PreferenceAliasLoadsAndDisablesOneRuntimeModule)

@@ -538,7 +538,10 @@ void D2DOverlayWindow::init()
 
 void D2DOverlayWindow::resize()
 {
-    window_rect = *get_window_pos(hwnd);
+    if (auto rect = get_window_pos(hwnd))
+    {
+        window_rect = *rect;
+    }
     float no_active_scale, font;
     if (window_width >= window_height)
     { // portrait is broke right now

@@ -320,6 +320,11 @@ OverlayWindow::~OverlayWindow()
     {
         UnhookWindowsHookEx(keyboardHook);
     }
+
+    if (mouseHook)
+    {
+        UnhookWindowsHookEx(mouseHook);
+    }
 }
 
 void OverlayWindow::on_held()
@@ -432,7 +437,7 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
             PowerToysSettings::PowerToyValues::load_from_settings_file(app_key);
 
         auto settingsObject = settingsValues.get_raw_json();
-        if (!settingsObject.GetView().Size())
+        if (!settingsObject || !json::has(settingsObject, L"properties", json::JsonValueType::Object))
         {
             return settings;
         }
@@ -447,7 +452,24 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
 
     try
     {
-        settings.hotkey = PowerToysSettings::HotkeyObject::from_json(properties.GetNamedObject(OpenShortcut::name)).to_string();
+        if (json::has(properties, OpenShortcut::name, json::JsonValueType::Object))
+        {
+            auto hotkeyJson = properties.GetNamedObject(OpenShortcut::name);
+            bool win = false;
+            bool ctrl = false;
+            bool shift = false;
+            bool alt = false;
+            double code = 0.0;
+            json::get(hotkeyJson, L"win", win, false);
+            json::get(hotkeyJson, L"ctrl", ctrl, false);
+            json::get(hotkeyJson, L"shift", shift, false);
+            json::get(hotkeyJson, L"alt", alt, false);
+            json::get(hotkeyJson, L"code", code, 0.0);
+            if ((win || ctrl || shift || alt) && code > 0.0 && code <= 0xFFFF)
+            {
+                settings.hotkey = PowerToysSettings::HotkeyObject::from_settings(win, ctrl, alt, shift, static_cast<UINT>(code)).to_string();
+            }
+        }
     }
     catch (...)
     {
@@ -455,7 +477,18 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
 
     try
     {
-        settings.overlayOpacity = static_cast<int>(properties.GetNamedObject(OverlayOpacity::name).GetNamedNumber(L"value"));
+        if (json::has(properties, OverlayOpacity::name, json::JsonValueType::Object))
+        {
+            auto obj = properties.GetNamedObject(OverlayOpacity::name);
+            if (json::has(obj, L"value", json::JsonValueType::Number))
+            {
+                const double value = obj.GetNamedNumber(L"value");
+                if (value == value && value >= static_cast<double>(INT_MIN) && value <= static_cast<double>(INT_MAX))
+                {
+                    settings.overlayOpacity = std::clamp(static_cast<int>(value), 0, 100);
+                }
+            }
+        }
     }
     catch (...)
     {
@@ -463,7 +496,14 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
 
     try
     {
-        settings.shouldReactToPressedWinKey = properties.GetNamedObject(ShouldReactToPressedWinKey::name).GetNamedBoolean(L"value");
+        if (json::has(properties, ShouldReactToPressedWinKey::name, json::JsonValueType::Object))
+        {
+            auto obj = properties.GetNamedObject(ShouldReactToPressedWinKey::name);
+            if (json::has(obj, L"value", json::JsonValueType::Boolean))
+            {
+                settings.shouldReactToPressedWinKey = obj.GetNamedBoolean(L"value");
+            }
+        }
     }
     catch (...)
     {
@@ -471,7 +511,18 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
 
     try
     {
-        settings.windowsKeyPressTimeForGlobalWindowsShortcuts = static_cast<int>(properties.GetNamedObject(WindowsKeyPressTimeForGlobalWindowsShortcuts::name).GetNamedNumber(L"value"));
+        if (json::has(properties, WindowsKeyPressTimeForGlobalWindowsShortcuts::name, json::JsonValueType::Object))
+        {
+            auto obj = properties.GetNamedObject(WindowsKeyPressTimeForGlobalWindowsShortcuts::name);
+            if (json::has(obj, L"value", json::JsonValueType::Number))
+            {
+                const double value = obj.GetNamedNumber(L"value");
+                if (value >= 0.0 && value <= INT_MAX)
+                {
+                    settings.windowsKeyPressTimeForGlobalWindowsShortcuts = static_cast<int>(value);
+                }
+            }
+        }
     }
     catch (...)
     {
@@ -479,7 +530,18 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
 
     try
     {
-        settings.windowsKeyPressTimeForTaskbarIconShortcuts = static_cast<int>(properties.GetNamedObject(WindowsKeyPressTimeForTaskbarIconShortcuts::name).GetNamedNumber(L"value"));
+        if (json::has(properties, WindowsKeyPressTimeForTaskbarIconShortcuts::name, json::JsonValueType::Object))
+        {
+            auto obj = properties.GetNamedObject(WindowsKeyPressTimeForTaskbarIconShortcuts::name);
+            if (json::has(obj, L"value", json::JsonValueType::Number))
+            {
+                const double value = obj.GetNamedNumber(L"value");
+                if (value >= 0.0 && value <= INT_MAX)
+                {
+                    settings.windowsKeyPressTimeForTaskbarIconShortcuts = static_cast<int>(value);
+                }
+            }
+        }
     }
     catch (...)
     {
@@ -487,7 +549,18 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
 
     try
     {
-        settings.theme = (std::wstring)properties.GetNamedObject(Theme::name).GetNamedString(L"value");
+        if (json::has(properties, Theme::name, json::JsonValueType::Object))
+        {
+            auto obj = properties.GetNamedObject(Theme::name);
+            if (json::has(obj, L"value", json::JsonValueType::String))
+            {
+                std::wstring value = obj.GetNamedString(L"value").c_str();
+                if (value == L"system" || value == L"light" || value == L"dark")
+                {
+                    settings.theme = std::move(value);
+                }
+            }
+        }
     }
     catch (...)
     {
@@ -495,7 +568,14 @@ ShortcutGuideSettings OverlayWindow::GetSettings() noexcept
 
     try
     {
-        settings.disabledApps = (std::wstring)properties.GetNamedObject(DisabledApps::name).GetNamedString(L"value");
+        if (json::has(properties, DisabledApps::name, json::JsonValueType::Object))
+        {
+            auto obj = properties.GetNamedObject(DisabledApps::name);
+            if (json::has(obj, L"value", json::JsonValueType::String))
+            {
+                settings.disabledApps = obj.GetNamedString(L"value").c_str();
+            }
+        }
     }
     catch (...)
     {
