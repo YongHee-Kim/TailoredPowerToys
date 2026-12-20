@@ -200,10 +200,6 @@ namespace
             return &state.volume;
         case PowerDisplayCore::kVcpColorPreset:
             return &state.colorPreset;
-        case PowerDisplayCore::kVcpInputSource:
-            return &state.inputSource;
-        case PowerDisplayCore::kVcpPowerMode:
-            return &state.powerMode;
         default:
             return nullptr;
         }
@@ -221,10 +217,6 @@ namespace
             return &state.volume;
         case PowerDisplayCore::kVcpColorPreset:
             return &state.colorPreset;
-        case PowerDisplayCore::kVcpInputSource:
-            return &state.inputSource;
-        case PowerDisplayCore::kVcpPowerMode:
-            return &state.powerMode;
         default:
             return nullptr;
         }
@@ -239,12 +231,6 @@ namespace
             {
             case PowerDisplayCore::kVcpColorPreset:
                 values = { 0x01, 0x02, 0x04, 0x05, 0x06, 0x08, 0x0B, 0x0C, 0x0D };
-                break;
-            case PowerDisplayCore::kVcpInputSource:
-                values = { 0x01, 0x03, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x1B };
-                break;
-            case PowerDisplayCore::kVcpPowerMode:
-                values = { 0x01, 0x04, 0x05 };
                 break;
             default:
                 break;
@@ -1046,9 +1032,7 @@ namespace
                     PowerDisplayCore::kVcpBrightness,
                     PowerDisplayCore::kVcpContrast,
                     PowerDisplayCore::kVcpVolume,
-                    PowerDisplayCore::kVcpColorPreset,
-                    PowerDisplayCore::kVcpInputSource,
-                    PowerDisplayCore::kVcpPowerMode
+                    PowerDisplayCore::kVcpColorPreset
                 };
                 for (const uint8_t code : kCodes)
                 {
@@ -1080,9 +1064,7 @@ namespace
                     PowerDisplayCore::kVcpBrightness,
                     PowerDisplayCore::kVcpContrast,
                     PowerDisplayCore::kVcpVolume,
-                    PowerDisplayCore::kVcpColorPreset,
-                    PowerDisplayCore::kVcpInputSource,
-                    PowerDisplayCore::kVcpPowerMode
+                    PowerDisplayCore::kVcpColorPreset
                 };
                 for (const uint8_t code : kCodes)
                 {
@@ -1123,9 +1105,7 @@ namespace
                     PowerDisplayCore::kVcpBrightness,
                     PowerDisplayCore::kVcpContrast,
                     PowerDisplayCore::kVcpVolume,
-                    PowerDisplayCore::kVcpColorPreset,
-                    PowerDisplayCore::kVcpInputSource,
-                    PowerDisplayCore::kVcpPowerMode
+                    PowerDisplayCore::kVcpColorPreset
                 };
                 for (const uint8_t code : kCodes)
                 {
@@ -1453,14 +1433,6 @@ namespace
             if (mon.colorPreset.supported)
             {
                 RenderDiscreteCombo(state, mon, "Color", "clr", PowerDisplayCore::kVcpColorPreset, mon.colorPreset);
-            }
-            if (mon.inputSource.supported)
-            {
-                RenderDiscreteCombo(state, mon, "Input", "inp", PowerDisplayCore::kVcpInputSource, mon.inputSource);
-            }
-            if (mon.powerMode.supported)
-            {
-                RenderDiscreteCombo(state, mon, "Power", "pwr", PowerDisplayCore::kVcpPowerMode, mon.powerMode);
             }
         }
         ImGui::EndChild();

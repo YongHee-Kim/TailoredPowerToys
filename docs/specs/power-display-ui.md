@@ -65,7 +65,7 @@
 - **Per-monitor cards:**
   - Friendly name + `#N` badge + `DDC/CI` or `WMI` pill.
   - **Brightness** slider (`0–100%`, mouse-wheel step = `mouse_wheel_increment`; if Linked active and monitor not excluded, propagates via `PlanLinkedBrightness`).
-  - Optional controls when supported by monitor: **Contrast** (`0x12`), **Volume** (`0x62`), **Color Preset** combo (`0x14`), **Input Source** combo (`0x60`), **Power Mode** combo (`0xD6`).
+  - Optional controls when supported by monitor: **Contrast** (`0x12`), **Volume** (`0x62`), **Color Preset** combo (`0x14`). **Input Source** (`0x60`) and **Power Mode** (`0xD6`) are intentionally not exposed.
 - **Empty / discovering state:** shows `"Scanning monitors..."` during discovery, or detected monitor list + `"No DDC/CI or WMI brightness controls detected"` + **Refresh** + **Max Compatibility Mode** toggle if 0 controllable monitors found.
 
 ## Verification (Worker)

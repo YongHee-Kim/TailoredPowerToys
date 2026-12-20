@@ -24,21 +24,18 @@ namespace PowerDisplayCore
         constexpr int kMaxDdcAttempts = 3; // initial try + 2 retries
         constexpr DWORD kRetryDelayMs = 20;
 
-        constexpr std::array<uint8_t, 5> kCompatProbeCodes = {
+        constexpr std::array<uint8_t, 4> kCompatProbeCodes = {
             kVcpBrightness,
             kVcpContrast,
             kVcpColorPreset,
-            kVcpInputSource,
             kVcpVolume
         };
 
-        constexpr std::array<uint8_t, 6> kTrackedCoreCodes = {
+        constexpr std::array<uint8_t, 4> kTrackedCoreCodes = {
             kVcpBrightness,
             kVcpContrast,
             kVcpVolume,
-            kVcpColorPreset,
-            kVcpInputSource,
-            kVcpPowerMode
+            kVcpColorPreset
         };
 
         constexpr int kMaxPhysicalMonitorAttempts = 3;

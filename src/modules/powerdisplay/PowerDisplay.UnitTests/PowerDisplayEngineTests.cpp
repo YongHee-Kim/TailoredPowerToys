@@ -493,6 +493,11 @@ namespace PowerDisplayUnitTests
             DdcController::ReleaseCachedHandles();
             MonitorManager manager;
             const auto monitors = manager.DiscoverMonitors(false);
+            for (const auto& mon : monitors)
+            {
+                Assert::IsFalse(mon.inputSource.supported);
+                Assert::IsFalse(mon.powerMode.supported);
+            }
             const auto cached = manager.GetCachedMonitors();
             Assert::AreEqual(monitors.size(), cached.size());
             Assert::IsFalse(manager.SetBrightness(L"non-existent-monitor-id", 50));

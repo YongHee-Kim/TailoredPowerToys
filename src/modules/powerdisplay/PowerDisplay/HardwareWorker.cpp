@@ -253,10 +253,6 @@ namespace PowerDisplayApp
             return &state.volume;
         case PowerDisplayCore::kVcpColorPreset:
             return &state.colorPreset;
-        case PowerDisplayCore::kVcpInputSource:
-            return &state.inputSource;
-        case PowerDisplayCore::kVcpPowerMode:
-            return &state.powerMode;
         default:
             return nullptr;
         }
