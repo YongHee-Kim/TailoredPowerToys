@@ -33,5 +33,8 @@ namespace PowerDisplayCore
 
         static bool GetVcpFeatureForMonitor(HMONITOR hMonitor, size_t physicalMonitorIndex, uint8_t vcpCode, uint32_t& currentValue, uint32_t& maxValue) noexcept;
         static bool SetVcpFeatureForMonitor(HMONITOR hMonitor, size_t physicalMonitorIndex, uint8_t vcpCode, uint32_t value) noexcept;
+
+        // Destroys all cached physical monitor handles (call before full rediscovery / on shutdown).
+        static void ReleaseCachedHandles() noexcept;
     };
 }

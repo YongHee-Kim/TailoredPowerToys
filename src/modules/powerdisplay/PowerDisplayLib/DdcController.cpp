@@ -13,6 +13,8 @@
 #include <array>
 #include <cstring>
 #include <cwchar>
+#include <mutex>
+#include <unordered_map>
 
 namespace PowerDisplayCore
 {
@@ -39,55 +41,175 @@ namespace PowerDisplayCore
             kVcpPowerMode
         };
 
-        class ScopedPhysicalMonitors
+        constexpr int kMaxPhysicalMonitorAttempts = 3;
+        constexpr DWORD kPhysicalMonitorRetryDelayMs = 200;
+        constexpr int kMaxCapabilitiesAttempts = 3;
+        constexpr DWORD kCapabilitiesRetryDelayMs = 100;
+
+        void DestroyHandles(std::vector<PHYSICAL_MONITOR>& monitors) noexcept
+        {
+            for (auto& pm : monitors)
+            {
+                if (pm.hPhysicalMonitor != nullptr)
+                {
+                    DestroyPhysicalMonitor(pm.hPhysicalMonitor);
+                    pm.hPhysicalMonitor = nullptr;
+                }
+            }
+            monitors.clear();
+        }
+
+        // Some monitors (observed on DisplayPort) report success from GetPhysicalMonitorsFromHMONITOR
+        // but return NULL in hPhysicalMonitor on the first call. Retry, mirroring upstream PowerToys.
+        bool EnumeratePhysicalMonitors(HMONITOR hMonitor, std::vector<PHYSICAL_MONITOR>& out) noexcept
+        {
+            out.clear();
+            if (hMonitor == nullptr)
+            {
+                return false;
+            }
+
+            try
+            {
+                for (int attempt = 0; attempt < kMaxPhysicalMonitorAttempts; ++attempt)
+                {
+                    if (attempt > 0)
+                    {
+                        Sleep(kPhysicalMonitorRetryDelayMs);
+                    }
+
+                    DWORD count = 0;
+                    if (!GetNumberOfPhysicalMonitorsFromHMONITOR(hMonitor, &count) || count == 0)
+                    {
+                        Logger::debug(L"PowerDisplay DDC: GetNumberOfPhysicalMonitorsFromHMONITOR failed on attempt {}", attempt + 1);
+                        continue;
+                    }
+
+                    std::vector<PHYSICAL_MONITOR> monitors(count);
+                    if (!GetPhysicalMonitorsFromHMONITOR(hMonitor, count, monitors.data()))
+                    {
+                        Logger::debug(L"PowerDisplay DDC: GetPhysicalMonitorsFromHMONITOR failed on attempt {}", attempt + 1);
+                        continue;
+                    }
+
+                    bool anyNull = false;
+                    for (size_t i = 0; i < monitors.size(); ++i)
+                    {
+                        if (monitors[i].hPhysicalMonitor == nullptr)
+                        {
+                            Logger::debug(L"PowerDisplay DDC: physical monitor [{}] has NULL handle on attempt {}", i, attempt + 1);
+                            anyNull = true;
+                        }
+                    }
+
+                    if (anyNull)
+                    {
+                        if (attempt < kMaxPhysicalMonitorAttempts - 1)
+                        {
+                            DestroyHandles(monitors);
+                            continue;
+                        }
+
+                        std::erase_if(monitors, [](const PHYSICAL_MONITOR& pm) noexcept {
+                            return pm.hPhysicalMonitor == nullptr;
+                        });
+                        if (!monitors.empty())
+                        {
+                            Logger::warn(L"PowerDisplay DDC: NULL handles still present after {} attempts; using {} valid handle(s)", kMaxPhysicalMonitorAttempts, monitors.size());
+                            out = std::move(monitors);
+                            return true;
+                        }
+                        continue;
+                    }
+
+                    out = std::move(monitors);
+                    return true;
+                }
+            }
+            catch (...)
+            {
+                DestroyHandles(out);
+            }
+
+            Logger::warn(L"PowerDisplay DDC: failed to obtain valid physical monitor handles after {} attempts", kMaxPhysicalMonitorAttempts);
+            return false;
+        }
+
+        // Physical monitor handles are cached per HMONITOR across discovery so slider
+        // changes do not re-open handles. Refreshed on each QueryMonitor (rediscovery)
+        // and destroyed on MonitorManager destruction / process shutdown.
+        // Callers must hold Mutex() before calling *Locked methods.
+        class PhysicalMonitorCache
         {
         public:
-            ScopedPhysicalMonitors() noexcept = default;
-
-            ~ScopedPhysicalMonitors() noexcept
+            ~PhysicalMonitorCache() noexcept
             {
-                if (!m_monitors.empty())
+                std::lock_guard lock(m_ioMutex);
+                ClearLocked();
+            }
+
+            // Re-enumerates and replaces the cached entry. Returns a copy of the handles.
+            std::vector<PHYSICAL_MONITOR> RefreshLocked(HMONITOR hMonitor)
+            {
+                InvalidateLocked(hMonitor);
+
+                std::vector<PHYSICAL_MONITOR> monitors;
+                if (!EnumeratePhysicalMonitors(hMonitor, monitors))
                 {
-                    DestroyPhysicalMonitors(static_cast<DWORD>(m_monitors.size()), m_monitors.data());
+                    return {};
+                }
+                m_cache.emplace(hMonitor, monitors);
+                return monitors;
+            }
+
+            HANDLE GetHandleLocked(HMONITOR hMonitor, size_t index)
+            {
+                auto it = m_cache.find(hMonitor);
+                if (it == m_cache.end())
+                {
+                    std::vector<PHYSICAL_MONITOR> monitors;
+                    if (!EnumeratePhysicalMonitors(hMonitor, monitors))
+                    {
+                        return nullptr;
+                    }
+                    it = m_cache.emplace(hMonitor, std::move(monitors)).first;
+                }
+                return index < it->second.size() ? it->second[index].hPhysicalMonitor : nullptr;
+            }
+
+            void InvalidateLocked(HMONITOR hMonitor)
+            {
+                if (auto it = m_cache.find(hMonitor); it != m_cache.end())
+                {
+                    DestroyHandles(it->second);
+                    m_cache.erase(it);
                 }
             }
 
-            ScopedPhysicalMonitors(const ScopedPhysicalMonitors&) = delete;
-            ScopedPhysicalMonitors& operator=(const ScopedPhysicalMonitors&) = delete;
-
-            bool Enumerate(HMONITOR hMonitor)
+            void ClearLocked()
             {
-                if (hMonitor == nullptr)
+                for (auto& [_, monitors] : m_cache)
                 {
-                    return false;
+                    DestroyHandles(monitors);
                 }
-
-                DWORD count = 0;
-                if (!GetNumberOfPhysicalMonitorsFromHMONITOR(hMonitor, &count) || count == 0)
-                {
-                    return false;
-                }
-
-                m_monitors.resize(count);
-                if (!GetPhysicalMonitorsFromHMONITOR(hMonitor, count, m_monitors.data()))
-                {
-                    m_monitors.clear();
-                    return false;
-                }
-
-                return true;
+                m_cache.clear();
             }
 
-            const std::vector<PHYSICAL_MONITOR>& Get() const noexcept
-            {
-                return m_monitors;
-            }
+            // Serializes DDC I/O and cache mutations on cached handles.
+            std::mutex& Mutex() noexcept { return m_ioMutex; }
 
         private:
-            std::vector<PHYSICAL_MONITOR> m_monitors;
+            std::mutex m_ioMutex;
+            std::unordered_map<HMONITOR, std::vector<PHYSICAL_MONITOR>> m_cache;
         };
 
-        std::string ReadCapabilitiesString(HANDLE physicalMonitor)
+        PhysicalMonitorCache& Cache()
+        {
+            static PhysicalMonitorCache cache;
+            return cache;
+        }
+
+        std::string ReadCapabilitiesStringOnce(HANDLE physicalMonitor)
         {
             DWORD length = 0;
             if (!GetCapabilitiesStringLength(physicalMonitor, &length) || length == 0 || length > kMaxCapabilitiesLength)
@@ -107,6 +229,30 @@ namespace PowerDisplayCore
                 buffer.resize(nulPos);
             }
             return buffer;
+        }
+
+        std::string ReadCapabilitiesString(HANDLE physicalMonitor)
+        {
+            if (physicalMonitor == nullptr)
+            {
+                return {};
+            }
+
+            for (int attempt = 0; attempt < kMaxCapabilitiesAttempts; ++attempt)
+            {
+                if (attempt > 0)
+                {
+                    Sleep(kCapabilitiesRetryDelayMs);
+                }
+
+                std::string caps = ReadCapabilitiesStringOnce(physicalMonitor);
+                if (!caps.empty())
+                {
+                    return caps;
+                }
+                Logger::debug(L"PowerDisplay DDC: capabilities read failed on attempt {}", attempt + 1);
+            }
+            return {};
         }
 
         std::wstring AsciiToWide(std::string_view ascii)
@@ -176,14 +322,15 @@ namespace PowerDisplayCore
     std::vector<DdcPhysicalMonitorInfo> DdcController::QueryMonitor(HMONITOR hMonitor, bool maxCompatibilityMode)
     {
         std::vector<DdcPhysicalMonitorInfo> results;
-        ScopedPhysicalMonitors physicalMonitors;
-        if (!physicalMonitors.Enumerate(hMonitor))
+        std::lock_guard ioLock(Cache().Mutex());
+        const std::vector<PHYSICAL_MONITOR> physicalMonitors = Cache().RefreshLocked(hMonitor);
+        if (physicalMonitors.empty())
         {
             return results;
         }
 
-        results.reserve(physicalMonitors.Get().size());
-        for (const auto& pm : physicalMonitors.Get())
+        results.reserve(physicalMonitors.size());
+        for (const auto& pm : physicalMonitors)
         {
             DdcPhysicalMonitorInfo info;
             const size_t descLen = wcsnlen_s(pm.szPhysicalMonitorDescription, PHYSICAL_MONITOR_DESCRIPTION_SIZE);
@@ -252,16 +399,37 @@ namespace PowerDisplayCore
         return results;
     }
 
+    void DdcController::ReleaseCachedHandles() noexcept
+    {
+        try
+        {
+            std::lock_guard ioLock(Cache().Mutex());
+            Cache().ClearLocked();
+        }
+        catch (...)
+        {
+        }
+    }
+
     bool DdcController::GetVcpFeatureForMonitor(HMONITOR hMonitor, size_t physicalMonitorIndex, uint8_t vcpCode, uint32_t& currentValue, uint32_t& maxValue) noexcept
     {
         try
         {
-            ScopedPhysicalMonitors physicalMonitors;
-            if (!physicalMonitors.Enumerate(hMonitor) || physicalMonitorIndex >= physicalMonitors.Get().size())
+            std::lock_guard ioLock(Cache().Mutex());
+            HANDLE handle = Cache().GetHandleLocked(hMonitor, physicalMonitorIndex);
+            if (handle == nullptr)
             {
                 return false;
             }
-            return GetVcpFeature(physicalMonitors.Get()[physicalMonitorIndex].hPhysicalMonitor, vcpCode, currentValue, maxValue);
+            if (GetVcpFeature(handle, vcpCode, currentValue, maxValue))
+            {
+                return true;
+            }
+
+            // Cached handle may be stale (monitor replugged / mode change): reopen once.
+            Cache().InvalidateLocked(hMonitor);
+            handle = Cache().GetHandleLocked(hMonitor, physicalMonitorIndex);
+            return handle != nullptr && GetVcpFeature(handle, vcpCode, currentValue, maxValue);
         }
         catch (...)
         {
@@ -273,12 +441,21 @@ namespace PowerDisplayCore
     {
         try
         {
-            ScopedPhysicalMonitors physicalMonitors;
-            if (!physicalMonitors.Enumerate(hMonitor) || physicalMonitorIndex >= physicalMonitors.Get().size())
+            std::lock_guard ioLock(Cache().Mutex());
+            HANDLE handle = Cache().GetHandleLocked(hMonitor, physicalMonitorIndex);
+            if (handle == nullptr)
             {
                 return false;
             }
-            return SetVcpFeature(physicalMonitors.Get()[physicalMonitorIndex].hPhysicalMonitor, vcpCode, value);
+            if (SetVcpFeature(handle, vcpCode, value))
+            {
+                return true;
+            }
+
+            // Cached handle may be stale (monitor replugged / mode change): reopen once.
+            Cache().InvalidateLocked(hMonitor);
+            handle = Cache().GetHandleLocked(hMonitor, physicalMonitorIndex);
+            return handle != nullptr && SetVcpFeature(handle, vcpCode, value);
         }
         catch (...)
         {

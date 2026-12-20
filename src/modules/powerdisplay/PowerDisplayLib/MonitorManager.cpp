@@ -277,8 +277,17 @@ namespace PowerDisplayCore
         }
     }
 
+    MonitorManager::~MonitorManager() noexcept
+    {
+        // Release cached DDC handles deterministically before DLL unload / process exit.
+        DdcController::ReleaseCachedHandles();
+    }
+
     std::vector<MonitorState> MonitorManager::DiscoverMonitors(bool maxCompatibilityMode)
     {
+        // Drop handles for HMONITORs that may no longer exist; QueryMonitor re-caches live ones.
+        DdcController::ReleaseCachedHandles();
+
         std::vector<EnumeratedMonitor> enumerated;
         EnumDisplayMonitors(nullptr, nullptr, EnumMonitorProc, reinterpret_cast<LPARAM>(&enumerated));
 

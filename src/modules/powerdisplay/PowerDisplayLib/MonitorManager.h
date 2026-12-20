@@ -19,6 +19,7 @@ namespace PowerDisplayCore
     {
     public:
         MonitorManager() = default;
+        ~MonitorManager() noexcept;
 
         std::vector<MonitorState> DiscoverMonitors(bool maxCompatibilityMode);
         bool SetBrightness(const std::wstring& monitorId, int percent);

@@ -4,6 +4,7 @@
 
 #include "CppUnitTest.h"
 
+#include "DdcController.h"
 #include "DisplayModels.h"
 #include "LinkedBrightness.h"
 #include "MccsCapabilitiesParser.h"
@@ -489,6 +490,7 @@ namespace PowerDisplayUnitTests
     public:
         TEST_METHOD(DiscoverMonitorsDoesNotThrowOrCrash)
         {
+            DdcController::ReleaseCachedHandles();
             MonitorManager manager;
             const auto monitors = manager.DiscoverMonitors(false);
             const auto cached = manager.GetCachedMonitors();
@@ -497,6 +499,10 @@ namespace PowerDisplayUnitTests
             Assert::IsFalse(manager.SetContrast(L"non-existent-monitor-id", 50));
             Assert::IsFalse(manager.SetVolume(L"non-existent-monitor-id", 50));
             Assert::IsFalse(manager.SetVcpRaw(L"non-existent-monitor-id", kVcpColorPreset, 0x05));
+
+            DdcController::ReleaseCachedHandles();
+            const auto rediscovered = manager.DiscoverMonitors(false);
+            Assert::AreEqual(rediscovered.size(), manager.GetCachedMonitors().size());
         }
     };
 }
