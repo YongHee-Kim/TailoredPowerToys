@@ -9,13 +9,11 @@
     M4.5,32 L17,16.5 H47 L59.5,32 L47,47.5 H17 Z
     M10.8,32 L19.4,21.5 H44.6 L53.2,32 L44.6,42.5 H19.4 Z
   "/>
-  <!-- Jagged bloodshot veins radiating inward from left & right sclera corners -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="11.2,32 16.0,29.0 19.2,30.6 22.0,28.8"/>
-    <polyline points="14.2,29.6 17.4,25.6 21.2,24.8"/>
+  <!-- Four bold bloodshot branches stay distinct at compact atlas sizes -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+    <polyline points="11.2,32 15.5,29.0 19.2,30.6 22.0,28.8"/>
     <polyline points="12.6,33.4 16.8,36.6 21.4,35.6"/>
-    <polyline points="52.8,32 48.0,29.0 44.8,30.6 42.0,28.8"/>
-    <polyline points="49.8,29.6 46.6,25.6 42.8,24.8"/>
+    <polyline points="52.8,32 48.5,29.0 44.8,30.6 42.0,28.8"/>
     <polyline points="51.4,33.4 47.2,36.6 42.6,35.6"/>
   </g>
   <!-- Dilated iris ring + sharp pinpoint staring pupil -->

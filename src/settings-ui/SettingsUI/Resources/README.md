@@ -19,7 +19,7 @@ Committed asset package for `PowerToys.Settings.exe` (`TS.5` icon deliverables).
 | 0 | 0, 0 | `always_on_top` | Module | Rear window + front window + upright thumbtack |
 | 1 | 1, 0 | `grab_and_move` | Module | Window title bar gripped by industrial hand |
 | 2 | 2, 0 | `shortcut_guide` | Module | `[⇧]` above `[C][A]` + `+` + large `?` |
-| 3 | 3, 0 | `awake` | Module | Forcibly-open bloodshot eye with lid clamps |
+| 3 | 3, 0 | `awake` | Module | Forcibly-open bloodshot eye with lid clamps (4 bold mitered veins, refined after Codex review) |
 | 4 | 4, 0 | `color_picker` | Module | Continuous-line spoid (base layer); pairs with slot `25` |
 | 5 | 5, 0 | `file_explorer` | Module | Utility folder + octagonal magnifier |
 | 6 | 6, 0 | `power_display` | Module | Segmented CRT bezel + octagonal sun & 8 rays |
