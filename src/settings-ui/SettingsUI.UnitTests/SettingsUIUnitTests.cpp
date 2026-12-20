@@ -78,7 +78,9 @@ namespace SettingsUIUnitTests
                 Assert::AreEqual(expected[i].displayName, slots[i].displayName.c_str());
                 Assert::AreEqual(expected[i].settingsKey, slots[i].settingsKey.c_str());
                 Assert::AreEqual(expected[i].dllFileName, slots[i].dllFileName.c_str());
-                Assert::IsTrue(slots[i].enabled);
+                const bool expectedDefault = (i != 7); // MouseWithoutBorders defaults off
+                Assert::AreEqual(expectedDefault, slots[i].defaultEnabled);
+                Assert::AreEqual(expectedDefault, slots[i].enabled);
                 Assert::IsFalse(slots[i].built);
             }
 
@@ -92,7 +94,7 @@ namespace SettingsUIUnitTests
             }
         }
 
-        TEST_METHOD(ApplyEnabledStatesDefaultsToTrueOnMissingEmptyOrMalformedJson)
+        TEST_METHOD(ApplyEnabledStatesUsesModuleDefaultsOnMissingEmptyOrMalformedJson)
         {
             const std::array<std::string_view, 8> inputs = {
                 "",
@@ -110,13 +112,15 @@ namespace SettingsUIUnitTests
                 auto slots = BuildDefaultGridSlots();
                 slots[0].enabled = false;
                 slots[3].enabled = false;
+                slots[7].enabled = true;
 
                 ApplyEnabledStatesFromJson(slots, input);
 
-                for (size_t i = 0; i < 8; ++i)
+                for (size_t i = 0; i < 7; ++i)
                 {
                     Assert::IsTrue(slots[i].enabled);
                 }
+                Assert::IsFalse(slots[7].enabled); // MouseWithoutBorders defaults off
             }
         }
 
@@ -130,7 +134,7 @@ namespace SettingsUIUnitTests
     "Awake": true,
     "File Explorer": false,
     "ColorPicker": "not-a-bool",
-    "MouseWithoutBorders": false
+    "MouseWithoutBorders": true
   }
 })";
 
@@ -138,13 +142,13 @@ namespace SettingsUIUnitTests
             ApplyEnabledStatesFromJson(slots, json);
 
             Assert::IsFalse(slots[0].enabled); // AlwaysOnTop
-            Assert::IsTrue(slots[1].enabled);  // GrabAndMove (missing -> true)
+            Assert::IsTrue(slots[1].enabled);  // GrabAndMove (missing -> default true)
             Assert::IsFalse(slots[2].enabled); // Shortcut Guide
             Assert::IsTrue(slots[3].enabled);  // Awake
             Assert::IsTrue(slots[4].enabled);  // ColorPicker (non-bool -> default true)
             Assert::IsFalse(slots[5].enabled); // File Explorer
-            Assert::IsTrue(slots[6].enabled);  // PowerDisplay (missing -> true)
-            Assert::IsFalse(slots[7].enabled); // MouseWithoutBorders
+            Assert::IsTrue(slots[6].enabled);  // PowerDisplay (missing -> default true)
+            Assert::IsTrue(slots[7].enabled);  // MouseWithoutBorders (explicit true overrides default false)
         }
 
         TEST_METHOD(ToggleModulePreservesUnrelatedKeysAndValuesWithFidelity)

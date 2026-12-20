@@ -762,7 +762,7 @@ namespace SettingsGui
         slots[4] = { true, L"Color Picker", L"ColorPicker", L"PowerToys.ColorPicker.dll", true, false };
         slots[5] = { true, L"File Explorer Add-ons", L"File Explorer", L"PowerToys.powerpreview.dll", true, false };
         slots[6] = { true, L"Power Display", L"PowerDisplay", L"PowerToys.PowerDisplayModuleInterface.dll", true, false };
-        slots[7] = { true, L"Mouse Without Borders", L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll", true, false };
+        slots[7] = { true, L"Mouse Without Borders", L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll", false, false, false };
 
         return slots;
     }
@@ -773,7 +773,7 @@ namespace SettingsGui
         {
             if (slot.occupied)
             {
-                slot.enabled = true;
+                slot.enabled = slot.defaultEnabled;
             }
         }
 

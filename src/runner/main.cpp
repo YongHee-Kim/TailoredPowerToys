@@ -70,7 +70,7 @@ namespace
         { L"ColorPicker", L"PowerToys.ColorPicker.dll", DefaultEnabled::Yes, powertoys_gpo::getConfiguredColorPickerEnabledValue },
         { L"File Explorer", L"PowerToys.powerpreview.dll", DefaultEnabled::Yes },
         { L"PowerDisplay", L"PowerToys.PowerDisplayModuleInterface.dll", DefaultEnabled::Yes, powertoys_gpo::getConfiguredPowerDisplayEnabledValue },
-        { L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll", DefaultEnabled::Yes, powertoys_gpo::getConfiguredMouseWithoutBordersEnabledValue },
+        { L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll", DefaultEnabled::No, powertoys_gpo::getConfiguredMouseWithoutBordersEnabledValue },
     };
 
     const wchar_t PT_URI_PROTOCOL_SCHEME[] = L"powertoys://";

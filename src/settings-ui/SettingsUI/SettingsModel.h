@@ -32,6 +32,7 @@ namespace SettingsGui
         std::wstring dllFileName;
         bool enabled = true;
         bool built = false;
+        bool defaultEnabled = true;
     };
 
     std::string WideToUtf8(std::wstring_view wide);
