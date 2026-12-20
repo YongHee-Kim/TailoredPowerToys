@@ -14,11 +14,7 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="resource.h" />
-    <ClInclude Include="targetver.h" />
     <ClInclude Include="trace.h" />
-    <ClInclude Include="generateSecurityDescriptor.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Source Files">
