@@ -1,6 +1,15 @@
 <Project>
   <Sdk Name="Microsoft.Build.CopyOnWrite" Version="1.0.282" />
 
+  <!-- Enforce supported target platforms: Windows 11 x64 and ARM64 only. -->
+  <Target Name="EnsureSupportedTargetPlatform"
+          BeforeTargets="PrepareForBuild"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(Platform)' != 'x64' and '$(Platform)' != 'ARM64'"
+           Code="PTPLATFORM"
+           Text="Tailored PowerToys targets Windows 11 x64 and ARM64 only. Unsupported platform '$(Platform)'." />
+  </Target>
+
   <!--
     Onboarding guard: PowerToys has deeply nested source paths that exceed the legacy
     260-character MAX_PATH limit. Bypass with /p:SkipLongPathsCheck=true if needed.

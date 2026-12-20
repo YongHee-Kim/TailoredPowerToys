@@ -6,7 +6,7 @@ Light-weight wrapper to build local projects (solutions/projects) in the current
 This script is intended for quick local builds. It dot-sources `build-common.ps1` and calls `BuildProjectsInDirectory` against the current directory. Use `-RestoreOnly` to only restore packages for local projects. If `-Platform` is omitted the script attempts to auto-detect the host platform.
 
 .PARAMETER Platform
-Target platform (e.g., 'x64', 'arm64'). If omitted the script will try to detect the host platform automatically.
+Target platform: 'x64' or 'ARM64' only (Windows 11). If omitted, detected from the host machine.
 
 .PARAMETER Configuration
 Build configuration (e.g., 'Debug', 'Release'). Default: 'Debug'.
@@ -78,12 +78,16 @@ if ($positionalExtra.Count -gt 0) {
 
 # Auto-detect platform when not provided
 if (-not $Platform -or $Platform -eq '') {
-    try {
-        $Platform = Get-DefaultPlatform
-        Write-Host ("[AUTO-PLATFORM] Detected platform: {0}" -f $Platform)
-    } catch {
-        Write-Warning "Failed to auto-detect platform; defaulting to x64"
-        $Platform = 'x64'
+    $Platform = Get-DefaultPlatform
+    Write-Host ("[AUTO-PLATFORM] Detected platform: {0}" -f $Platform)
+}
+
+switch ($Platform.ToLower()) {
+    'x64'   { $Platform = 'x64' }
+    'arm64' { $Platform = 'ARM64' }
+    default {
+        Write-Error ("Tailored PowerToys targets Windows 11 x64 and ARM64 only. Unsupported platform '{0}'." -f $Platform)
+        exit 1
     }
 }
 

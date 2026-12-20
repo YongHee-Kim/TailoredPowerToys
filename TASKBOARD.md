@@ -4,6 +4,10 @@ Minimal, pure native C++ PowerToys (zero C# / zero .NET SDK) tailored to 8 modul
 
 ## Operating Rules
 
+- **Target platform policy:**
+  - **OS:** Windows 11 only (`WindowsTargetPlatformMinVersion = 10.0.22000.0`, `WindowsTargetPlatformVersion = 10.0.26100.0`). No Windows 10 compatibility shims or fallbacks in ported/new code.
+  - **Architectures:** `x64` and `ARM64` only (enforced by `PTPLATFORM` in `Directory.Build.targets` and `tools/build/build.ps1`). All new/ported C++ code must remain ARM64-clean (no x86/x64-only intrinsics/asm or 32-bit pointer assumptions).
+  - **Local host note:** This x64 host currently has MSVC `x64` tools installed (not `VC.Tools.ARM64` yet); `x64` is verified locally today and `ARM64` cross-compilation becomes available once the VS C++ ARM64 build tools component is installed.
 - **Branch isolation:**
   - `main` retains the full upstream reference repo (and handoff commit `a701ffeb4`). **Only the Orchestrator** reads `main` or upstream git history.
   - `tailored` holds **only** the minimal native C++ code needed for this project, plus `TASKBOARD.md` and `docs/specs/`.
@@ -63,3 +67,4 @@ Minimal, pure native C++ PowerToys (zero C# / zero .NET SDK) tailored to 8 modul
 | 2026-12-20 | T1.1 | Orchestrator | Approved | Diff reviewed (`src/runner/` only, +358/-804). Verified `load_from_file_checked` returns empty `JsonObject{}` on missing file so `open_settings_window()` creates initial `settings.json`; `FileWatcher` uses 150ms trailing debounce, 500ms self-write suppression, weak_ptr lifetime safety, and main-thread dispatch. |
 | 2026-12-20 | T1.2 | Orchestrator | Approved | Diff reviewed (`src/modules/ShortcutGuide/` only, +181/-55). Fixed `MSB8040`, toolset inheritance, `on_hotkey(WIN_KEY_HOLD_HOTKEY_ID)`, hook/handle cleanup, and resilient JSON parsing. |
 | 2026-12-20 | T1.3 | Orchestrator | Approved | Wired `ShortcutGuide` V1 into `PowerToys.slnx` (21 projects). `x64 Debug` (21s, exit 0) and `x64 Release` (2m33s, exit 0) built cleanly. `vstest.console.exe` on `Runner.UnitTests.dll`: 61/63 passed (same 2 pre-existing `SettingsCliTests` ACL failures). Output check: all 3 module pairs + 13 SVGs present, 0 forbidden binaries in Debug/Release, 0 `.cs`/`.csproj` in `src/` and `tools/`. |
+| 2026-12-20 | Policy | Orchestrator | Enforced | Locked target policy to Windows 11 (`10.0.22000.0` min, `10.0.26100.0` target) `x64` and `ARM64` only (`PTPLATFORM` MSBuild target, `build.ps1` guard, removed `Win32` configs from `logger.vcxproj` and `version.vcxproj`, updated manifest). |
