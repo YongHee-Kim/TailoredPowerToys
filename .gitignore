@@ -378,6 +378,9 @@ installer/*/*.wxs.bk
 # vcpkg manifest mode installed packages
 vcpkg_installed/
 
+# Written by tools/build/build-features.ps1
+/PowerToys.custom.slnx
+
 deps/vcpkg/
 
 # Superpowers-generated docs (specs, design, plans) — local-only, not committed

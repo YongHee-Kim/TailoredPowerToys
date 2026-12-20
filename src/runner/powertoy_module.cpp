@@ -5,6 +5,7 @@
 #include <common/logger/logger.h>
 #include <common/utils/package.h>
 #include <common/utils/winapi_error.h>
+#include <filesystem>
 
 namespace
 {
@@ -61,6 +62,13 @@ PowertoyModule* find_loaded_module(const std::wstring& key)
     return loaded != modules().end() ? &loaded->second : nullptr;
 }
 
+bool is_left_out_of_build(std::wstring_view dllPath)
+{
+    // Only a build of selected features has this file. Elsewhere a missing DLL is a broken install.
+    std::error_code error;
+    return std::filesystem::exists(L"PowerToys.FeatureSelection.txt", error) && !std::filesystem::exists(dllPath, error);
+}
+
 PowertoyModule* load_known_module(const std::wstring& key, [[maybe_unused]] bool showLoadError)
 {
     const auto* registration = find_known_module(key);
@@ -84,6 +92,11 @@ PowertoyModule* load_known_module(const std::wstring& key, [[maybe_unused]] bool
     // Load outside the lock: module construction runs third-party code, and the failure
     // dialog pumps messages that can re-enter Runner on this thread.
     const auto path = registration->dllPath;
+    if (is_left_out_of_build(path))
+    {
+        Logger::info(L"Skipping {}: not part of this build", path);
+        return nullptr;
+    }
     try
     {
         auto module = load_powertoy(path);

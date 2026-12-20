@@ -34,6 +34,24 @@ Tip: Add `D:\PowerToys\tools\build` to your PATH to use the wrappers anywhere.
    - Example:
      - `./tools/build/build-installer.ps1 -Platform x64 -Configuration Release -PerUser true -InstallerSuffix wix5`
 
+## Building only some features
+
+`build-features.ps1` (or `build-features.cmd`) builds the runner plus the features you name, instead of the whole solution.
+
+```powershell
+.\tools\build\build-features.ps1 -List                                  # names, and which need the .NET SDK
+.\tools\build\build-features.ps1 -Features AlwaysOnTop,CropAndLock
+.\tools\build\build-features.ps1 -Features FancyZones,Settings -Configuration Release
+.\tools\build\build-features.ps1 -Features ZoomIt -GenerateOnly          # then open PowerToys.custom.slnx in Visual Studio
+```
+
+- The feature list comes from `PowerToys.slnx` and the `src\modules` folders, so a new module shows up without editing the script.
+- The .NET SDK from `global.json` is needed only if a selected feature has C# projects.
+- `Settings` is a feature of its own. Without it there is no settings window or Quick Access; the runner still reads the JSON files in `%LOCALAPPDATA%\Microsoft\PowerToys`.
+- The script writes `PowerToys.FeatureSelection.txt` next to `PowerToys.exe`. With that file present, the runner skips missing module DLLs instead of showing a load error. Delete it if you later build everything into the same folder.
+- Earlier outputs are not removed. Delete the `x64` or `ARM64` folder for a clean subset.
+- This builds binaries only. The installer still expects the full solution.
+
 ## Logs and troubleshooting
 - On failure, see logs in `artifacts\logs\<project>\` at the root of the repo/worktree that contains the project being built (the first parent folder with `PowerToys.slnx`, even when the `tools\build` scripts come from another clone on PATH), where `<project>` is the solution/project file name without its extension:
   - `build.<configuration>.<platform>.all.log` — full text log
