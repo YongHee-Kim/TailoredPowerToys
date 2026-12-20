@@ -1,33 +1,52 @@
-# Sound Effects Registry
+# Sound Effects Registry (`PowerToys::Sound`)
 
-Every sound in Tailored PowerToys is synthesized at runtime by the shared sound library (`SoundSynth` / `SoundPlayer`). There are no audio files. **Any SFX added or changed must be recorded here.** Each entry lists the note(s) or chord (scientific pitch + Hz; A4 = 440 Hz, equal temperament), the waveform/envelope sketch, the length and the trigger point. Reviews reject SFX that are not in this registry.
+Authoritative registry for every synthesized sound effect in **TailoredPowerToys**.
+All audio is generated at runtime in pure C++23 (`src/common/Sound/SoundSynth.{h,cpp}`) and played via XAudio2 (`src/common/Sound/SoundPlayer.{h,cpp}`). **No audio asset files (`.wav`, `.mp3`, `.ogg`) are committed.**
 
-Notation: `X → Y` = sequential notes; `X + Y` = played together (chord/dyad); offsets are note start times from the beginning of the sound.
+> **Governance rule (`TASKBOARD.md`):** Every SFX added or modified in any module must be recorded here with its ID, note(s)/chord (scientific pitch + exact Hz), synthesis sketch, duration, and exact trigger point. Code reviews reject sounds absent from this registry.
 
-## Display Toggle (`DisplayToggle`, Phase 12)
-Source: the owner's Rust `src/sound.rs`. Sine voices, each note starts at the listed offset. Port must match these pitches and timings.
+---
 
-| SFX | Notes / chord | Timing (start s, duration s) | Character | Trigger point |
-|---|---|---|---|---|
-| Switched → Second Screen | C4 (261.63) → G4 (392.00): rising perfect fifth (Do → Sol) | (0.00, 0.38), (0.11, 0.56) | sine chime | Switch verified as Second Screen (overlay `✔ SWITCHED`, blue) |
-| Switched → PC Screen | G4 (392.00) → C4 (261.63): falling perfect fifth (Sol → Do) | (0.00, 0.38), (0.11, 0.56) | sine chime | Switch verified as PC Screen (overlay `✔ SWITCHED`, green) |
-| Switched → Extend | C4 (261.63) → E4 (329.63) → G4 (392.00): rising C-major arpeggio | (0.00, 0.30), (0.09, 0.30), (0.18, 0.56) | sine chime | Switch verified as Extend (violet) |
-| Switched → Duplicate | C4 (261.63) → C5 (523.25): octave leap (Do → Do′) | (0.00, 0.38), (0.11, 0.56) | sine chime | Switch verified as Duplicate (orange) |
-| Switch failed | Bb2 (116.54) + E3 (164.81): tritone dyad, hit twice | (0.00, 0.20) ×2 voices, (0.24, 0.30) ×2 voices | low, dissonant double buzz | 10 s give-up (overlay `✖ FAILED TO SWITCH TO …`, red) |
+## Display Toggle Chimes (Ported from `YongHee-Kim/DisplayToggle/src/sound.rs`)
 
-## Settings GUI v2 (planned, `TS.6`/`TS.8`)
-Source: `docs/specs/settings-gui-v2-plan.md` §2.7. Most of these are sweeps or noise rather than tuned notes; the nearest pitch is given for reference. Update this table with exact recipes when `TS.6` lands.
+Shared timbre: **warm additive-sine electric-piano / bell**
+`tone(t) = 1.00 * sin(2πft) + 0.20 * sin(4πft) * exp(-7.5 * t) + 0.06 * sin(6πft) * exp(-13.0 * t)`
+Envelope: linear `6 ms` attack, exponential decay `exp(-t / (0.28 * dur))`, linear `12 ms` tail fade-out, peak normalized to **`0.55`**.
 
-| SFX | Notes / pitch | Character | Length | Trigger point |
-|---|---|---|---|---|
-| Tile ON | relay click + square sweep A4 (440) → A5 (880): rising octave | bit-crushed blip | ~100 ms | Status-grid tile toggled on by user |
-| Tile OFF | relay click + square sweep E5 (659) → A3 (220) | low-passed falling blip | ~120 ms | Status-grid tile toggled off by user |
-| Hover tick | ~2 kHz (≈ B6/C7) tick | very quiet, ≤1 per 60 ms | ~12 ms | Pointer enters a tile / menu item |
-| Context menu open | noise swish + ~1.2 kHz (≈ D6) chirp | filtered | ~50 ms | Context menu opens |
-| Drag pick-up | ~120 Hz (≈ B2) sine thunk + click | — | ~60 ms | Tile drag starts |
-| Drop / swap | two relay clicks, 30 ms apart | unpitched | ~70 ms | Tile dropped / swapped |
-| Shortcut capture start | three rising terminal beeps (TBD pitches) | square | ~180 ms | Ledger row enters capture mode |
-| Shortcut saved | two-note major third (TBD root) | chime | ~160 ms | New hotkey saved |
-| Cancel / clear | short descending square (TBD) | — | ~80 ms | Capture cancelled / binding cleared |
-| Error / conflict | A2 (110) square buzz + tremolo | buzzy | ~250 ms | Hotkey conflict / save failure |
-| Boot splash | CRT hum swell + typing tick per char | — | ~600 ms | Splash shown (only if enabled) |
+| SFX ID | Module | Notes / Chord (Pitch + Hz) | Synthesis / Timing | Total Length | Trigger Point |
+| --- | --- | --- | --- | --- | --- |
+| `DisplayToggleSecond` | Display Toggle | **C4 → G4** (`261.63 Hz` → `392.00 Hz`) | Ascending fifth bell: `C4` @ `0.00 s` (`380 ms`), `G4` @ `0.11 s` (`560 ms`); additive-sine bell, peak `0.55` | `670 ms` | Overlay `Phase::Succeeded` for `DisplayMode::SecondScreen`, or `--preview second` (`src/modules/DisplayToggle/DisplayToggle/OverlayWindow.cpp`) |
+| `DisplayTogglePc` | Display Toggle | **G4 → C4** (`392.00 Hz` → `261.63 Hz`) | Descending fifth bell: `G4` @ `0.00 s` (`380 ms`), `C4` @ `0.11 s` (`560 ms`); additive-sine bell, peak `0.55` | `670 ms` | Overlay `Phase::Succeeded` for `DisplayMode::PcScreen`, or `--preview pc` (`src/modules/DisplayToggle/DisplayToggle/OverlayWindow.cpp`) |
+| `DisplayToggleExtend` | Display Toggle | **C4 → E4 → G4** (`261.63 Hz` → `329.63 Hz` → `392.00 Hz`) | Rising major triad arpeggio: `C4` @ `0.00 s` (`300 ms`), `E4` @ `0.09 s` (`300 ms`), `G4` @ `0.18 s` (`560 ms`); additive-sine bell, peak `0.55` | `740 ms` | Overlay `Phase::Succeeded` for `DisplayMode::Extend`, or `--preview extend` (`src/modules/DisplayToggle/DisplayToggle/OverlayWindow.cpp`) |
+| `DisplayToggleDuplicate` | Display Toggle | **C4 → C5** (`261.63 Hz` → `523.25 Hz`) | Rising octave bell: `C4` @ `0.00 s` (`380 ms`), `C5` @ `0.11 s` (`560 ms`); additive-sine bell, peak `0.55` | `670 ms` | Overlay `Phase::Succeeded` for `DisplayMode::Duplicate`, or `--preview duplicate` (`src/modules/DisplayToggle/DisplayToggle/OverlayWindow.cpp`) |
+| `DisplayToggleFailure` | Display Toggle | **Bb2 + E3 tritone × 2** (`116.54 Hz` + `164.81 Hz`) | Low dissonant double hit: chord @ `0.00 s` (`200 ms`) repeated @ `0.24 s` (`300 ms`); additive-sine bell, peak `0.55` | `540 ms` | Overlay `Phase::Failed` (`DisplaySwitch.exe` launch failure or 10 s verification timeout) (`src/modules/DisplayToggle/DisplayToggle/OverlayWindow.cpp`) |
+
+---
+
+## Settings GUI v2 UI Sounds (from `docs/specs/settings-gui-v2-plan.md` §2.7)
+
+Rendered via `RenderRecipe()` at `48 kHz` mono `float` using deterministic seeded LFSR/xorshift noise, ADSR envelopes, optional pitch sweep, one-pole LP/HP filters, bit-crush / sample-rate hold, tremolo, or short comb echo. Every recipe guarantees mandatory `≥ 2 ms` edge fade-in/out and peak `≤ 1.0`.
+
+| SFX ID | Module | Notes / Pitch (Hz) | Synthesis Sketch | Length | Planned Trigger Point (`TS.8`) |
+| --- | --- | --- | --- | --- | --- |
+| `UiTileOn` | Settings GUI v2 | **A4 → A5** (`440.00 Hz` → `880.00 Hz`) | `8 ms` noise relay click + rising square sweep (`bitDepth = 6`, `sampleRateHold = 3`) | `100 ms` | Module tile toggled ON (`src/settings-ui/SettingsUI/Views/StatusGrid.cpp`) |
+| `UiTileOff` | Settings GUI v2 | **E5 → A3** (`659.25 Hz` → `220.00 Hz`) | `8 ms` noise relay click + falling low-passed square sweep (`lowPassHz = 1200`) | `120 ms` | Module tile toggled OFF (`src/settings-ui/SettingsUI/Views/StatusGrid.cpp`) |
+| `UiHoverTick` | Settings GUI v2 | **B6** (`1975.53 Hz`) | Very quiet short sine tick (`targetPeak = 0.14`); rate-limited at 1 per 60 ms in UI | `12 ms` | Pointer enters tile or menu item (`src/settings-ui/SettingsUI/Views/StatusGrid.cpp`, `MenuBar.cpp`) |
+| `UiMenuOpen` | Settings GUI v2 | **D6** (`1174.66 Hz`) + band-limited noise | High-passed noise swish (`highPassHz = 900`, `40 ms`) + short triangle chirp (`1174.66 Hz`) | `50 ms` | Tile context menu or top menu popup opens (`StatusGrid.cpp`, `MenuBar.cpp`) |
+| `UiDragPickup` | Settings GUI v2 | **B2** (`123.47 Hz`) | Low sine thunk + `6 ms` noise click | `60 ms` | Tile drag-drop starts (`StatusGrid.cpp`) |
+| `UiDropSwap` | Settings GUI v2 | Unpitched (noise bursts) | Two crisp `10 ms` filtered relay clicks spaced `30 ms` apart | `70 ms` | Tile dropped / swapped or Ctrl+Arrow swap (`StatusGrid.cpp`) |
+| `UiCaptureStart` | Settings GUI v2 | **C5 → E5 → G5** (`523.25` / `659.25` / `783.99 Hz`) | Three short rising square terminal beeps (`50 ms` each, `60 ms` step) | `180 ms` | Shortcut ledger enters capture mode (`ShortcutLedger.cpp`) |
+| `UiCaptureSaved` | Settings GUI v2 | **C5 → E5** (`523.25` / `659.25 Hz`) | Two-note major-third confirm chime (`triangle`, slight overlap) | `160 ms` | New shortcut committed (`ShortcutLedger.cpp`) |
+| `UiCancel` | Settings GUI v2 | **G4 → D4** (`392.00 Hz` → `293.66 Hz`) | Short descending low-passed square sweep | `80 ms` | Shortcut capture canceled or cleared (`ShortcutLedger.cpp`) |
+| `UiError` | Settings GUI v2 | **A2** (`110.00 Hz`) | Square buzz with `24 Hz` tremolo (`tremoloDepth = 0.65`) | `250 ms` | Conflict warning / write failure (`ShortcutLedger.cpp`, `ModulePage.cpp`) |
+| `UiBootSplash` | Settings GUI v2 | **B1** (`61.74 Hz`) + soft ticks | Slow swelling low sine hum (`lowPassHz = 220`, `600 ms`) + soft seeded ticks | `600 ms` | Optional boot splash when enabled (`App.cpp`, off by default) |
+
+---
+
+## Reference Rules
+
+1. **Sample rate:** `48000 Hz` default mono IEEE-754 `float` (`[-1.0f, 1.0f]`).
+2. **Pitch standard:** A4 = `440.0 Hz`, equal temperament (`f = 440 * 2^((midi - 69)/12)`).
+3. **Determinism:** Noise generators use fixed explicit seeds so unit tests produce bit-identical buffers across runs.
+4. **Idle CPU:** XAudio2 engine stops after `2000 ms` of inactivity and restarts automatically on the next `Play()`.
+5. **External changes:** Watched `settings.json` reloads and Runner events are silent — SFX play only for direct user actions or explicit Display Toggle transitions.

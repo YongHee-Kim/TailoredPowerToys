@@ -2661,3 +2661,11 @@ SOFTWARE.
 - Repository: https://github.com/ocornut/imgui
 - Copyright (c) 2014-2026 Omar Cornut
 - License: MIT License (https://github.com/ocornut/imgui/blob/master/LICENSE.txt)
+
+---
+
+## DisplayToggle (Tailored PowerToys Display Toggle Module)
+
+- Repository: https://github.com/YongHee-Kim/DisplayToggle
+- Copyright (c) 2026 Yonghee Kim
+- License: MIT License (https://github.com/YongHee-Kim/DisplayToggle/blob/main/LICENSE)
