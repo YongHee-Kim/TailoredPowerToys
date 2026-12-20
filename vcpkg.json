@@ -6,7 +6,14 @@
   "license": "MIT",
   "dependencies": [
     "libwebp",
-    "spdlog"
+    "spdlog",
+    {
+      "name": "imgui",
+      "features": [
+        "win32-binding",
+        "dx11-binding"
+      ]
+    }
   ],
   "builtin-baseline": "56bb2411609227288b70117ead2c47585ba07713"
 }

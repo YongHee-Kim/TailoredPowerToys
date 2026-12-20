@@ -2653,3 +2653,11 @@ SOFTWARE.
 - WmiLight
 - WyHash
 - YamlDotNet
+
+---
+
+## Dear ImGui (Tailored PowerToys Settings GUI)
+
+- Repository: https://github.com/ocornut/imgui
+- Copyright (c) 2014-2026 Omar Cornut
+- License: MIT License (https://github.com/ocornut/imgui/blob/master/LICENSE.txt)
