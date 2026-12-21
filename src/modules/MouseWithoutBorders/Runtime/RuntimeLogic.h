@@ -25,8 +25,8 @@ namespace mwbrt
         int32_t right = 0;
         int32_t bottom = 0;
 
-        int32_t Width() const noexcept { return right - left; }
-        int32_t Height() const noexcept { return bottom - top; }
+        constexpr int32_t Width() const noexcept { return right - left; }
+        constexpr int32_t Height() const noexcept { return bottom - top; }
         bool operator==(const Rect&) const = default;
     };
 
