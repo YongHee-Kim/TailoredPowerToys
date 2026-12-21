@@ -5,6 +5,7 @@
 
 #include "Json.h"
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -21,10 +22,21 @@ namespace mwb
 
         bool operator==(const HotkeySettings&) const = default;
         static HotkeySettings WinCtrlAlt(int code);
+        static HotkeySettings CtrlAlt(int code);
         static HotkeySettings Unassigned() { return {}; }
         // Legacy integer (VK) migration: A-Z -> ctrl+alt+code; otherwise unassigned.
         static HotkeySettings FromLegacyVk(int64_t vk);
     };
+
+    // One "switch to machine N" shortcut per matrix slot (== MAX_MACHINE).
+    inline constexpr size_t SwitchMachineShortcutCount = 4;
+    using SwitchMachineShortcuts = std::array<HotkeySettings, SwitchMachineShortcutCount>;
+
+    // Ctrl+Alt+(firstVk + i) per slot; firstVk <= 0 (legacy "disabled") -> all unassigned.
+    SwitchMachineShortcuts DefaultSwitchMachineShortcuts(int firstVk = 0x70);
+
+    // "SwitchToMachine1Shortcut" .. "SwitchToMachine4Shortcut".
+    std::string SwitchMachineShortcutKey(size_t index);
 
     enum class EasyMouseMode : int
     {
@@ -67,6 +79,8 @@ namespace mwb
         HotkeySettings lockMachineShortcut = HotkeySettings::WinCtrlAlt(76);
         HotkeySettings reconnectShortcut = HotkeySettings::WinCtrlAlt(82);
         HotkeySettings switch2AllPCShortcut = HotkeySettings::Unassigned();
+        // Defaults derive from the legacy HotKeySwitchMachine when the keys are absent.
+        SwitchMachineShortcuts switchMachineShortcuts = DefaultSwitchMachineShortcuts();
         int tcpPort = 15100;
         bool drawMouseEx = true;
         std::wstring name2IP;

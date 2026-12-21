@@ -140,19 +140,19 @@ namespace mwbrt
         return hk.win == m.win && hk.ctrl == m.ctrl && hk.alt == m.alt && hk.shift == m.shift;
     }
 
-    // Ctrl+Alt+(F1..F4) (HotKeySwitchMachine + 0..3) without Shift/Win -> slot index.
-    constexpr std::optional<size_t> SwitchMachineSlot(int hotKeySwitchMachine, uint32_t vk, const ModifierState& m) noexcept
+    static_assert(mwb::SwitchMachineShortcutCount == mwb::MAX_MACHINE, "one switch shortcut per matrix slot");
+
+    // Configured "switch to machine N" shortcut (default Ctrl+Alt+F1..F4) -> matrix slot index.
+    inline std::optional<size_t> SwitchMachineSlot(const mwb::SwitchMachineShortcuts& shortcuts, uint32_t vk, const ModifierState& m) noexcept
     {
-        if (!m.ctrl || !m.alt || m.shift || m.win || hotKeySwitchMachine <= 0)
+        for (size_t i = 0; i < shortcuts.size(); ++i)
         {
-            return std::nullopt;
+            if (HotkeyMatches(shortcuts[i], vk, m))
+            {
+                return i;
+            }
         }
-        const int64_t delta = static_cast<int64_t>(vk) - static_cast<int64_t>(hotKeySwitchMachine);
-        if (delta < 0 || delta >= static_cast<int64_t>(mwb::MAX_MACHINE))
-        {
-            return std::nullopt;
-        }
-        return static_cast<size_t>(delta);
+        return std::nullopt;
     }
 
     // ---- Easy Mouse gating -------------------------------------------------------------------------

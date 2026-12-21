@@ -56,6 +56,11 @@ namespace mwbrt
             {
                 return false;
             }
+            // A window with a caption (e.g. maximized with an auto-hide taskbar) is not fullscreen.
+            if ((GetWindowLongW(fg, GWL_STYLE) & WS_CAPTION) == WS_CAPTION)
+            {
+                return false;
+            }
             wchar_t cls[64]{};
             GetClassNameW(fg, cls, static_cast<int>(std::size(cls)));
             if (wcscmp(cls, L"Progman") == 0 || wcscmp(cls, L"WorkerW") == 0)
@@ -1471,10 +1476,24 @@ namespace mwbrt
         for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
         {
             const auto& name = m_matrix.slots[i];
-            info.slotConnected[i] = !name.empty() && (mwb::EqualsIgnoreCase(name, m_localName) ||
-                                                      std::ranges::any_of(peers, [&](const PeerStatus& p) { return mwb::EqualsIgnoreCase(p.name, name); }));
+            if (name.empty())
+            {
+                info.slotState[i] = SlotState::Empty;
+            }
+            else if (mwb::EqualsIgnoreCase(name, m_localName))
+            {
+                info.slotState[i] = SlotState::Local;
+            }
+            else if (std::ranges::any_of(peers, [&](const PeerStatus& p) { return mwb::EqualsIgnoreCase(p.name, name); }))
+            {
+                info.slotState[i] = SlotState::Connected;
+            }
+            else
+            {
+                info.slotState[i] = SlotState::Offline;
+            }
         }
-        info.connected = peers.size();
+        info.easyMouseEnabled = m_settings.easyMouse != static_cast<int>(mwb::EasyMouseMode::Disable);
         return info;
     }
 
@@ -1534,6 +1553,22 @@ namespace mwbrt
             m_net.SetMatrixNames(MatrixToSettings(matrix));
             BroadcastMatrix();
             m_net.UpdateClientSockets();
+        });
+    }
+
+    void App::RequestSetEasyMouse(bool enabled)
+    {
+        PostInvoke([this, enabled]() {
+            SaveSettings([enabled](mwb::MwbSettings& s) {
+                if (!enabled)
+                {
+                    s.easyMouse = static_cast<int>(mwb::EasyMouseMode::Disable);
+                }
+                else if (s.easyMouse == static_cast<int>(mwb::EasyMouseMode::Disable))
+                {
+                    s.easyMouse = static_cast<int>(mwb::EasyMouseMode::Enable);
+                }
+            });
         });
     }
 
@@ -1607,6 +1642,12 @@ namespace mwbrt
         }
         else if (des != mwb::ID_ALL)
         {
+            if (old == local || old == 0)
+            {
+                // Modifiers held while switching away (e.g. Ctrl+Alt of a switch shortcut) reached
+                // the local system as key-downs; their key-ups will now be forwarded instead.
+                InjectKeyUps(m_keys.HeldModifiers());
+            }
             const Point entry = universalEntry.value_or(Point{ 32767, 32767 });
             m_virtualX.store(entry.x);
             m_virtualY.store(entry.y);
@@ -1896,7 +1937,7 @@ namespace mwbrt
                 });
                 return true;
             }
-            if (const auto slot = SwitchMachineSlot(s.hotKeySwitchMachine, vk, mods))
+            if (const auto slot = SwitchMachineSlot(s.switchMachineShortcuts, vk, mods))
             {
                 const auto& name = snap->matrix.slots[*slot];
                 if (!name.empty())

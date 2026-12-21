@@ -75,8 +75,9 @@ namespace mwbrt
         g_keyboardHandler = std::move(keyboard);
 
         wil::unique_event_nothrow ready;
-        if (!ready.create(wil::EventOptions::ManualReset))
+        if (FAILED(ready.create(wil::EventOptions::ManualReset)))
         {
+            Logger::error("MWB: failed to create hook startup event");
             return false;
         }
         std::atomic<bool> ok{ false };
@@ -100,6 +101,10 @@ namespace mwbrt
         if (!ok.load())
         {
             Logger::error("MWB: SetWindowsHookExW failed: {}", GetLastError());
+        }
+        else
+        {
+            Logger::info("MWB: input hooks started (thread {})", m_threadId);
         }
         return ok.load();
     }

@@ -15,8 +15,8 @@ namespace mwbrt
     namespace
     {
         constexpr float kBaseFontSize = 15.0f;
-        constexpr int kLogicalWidth = 560;
-        constexpr int kLogicalHeight = 640;
+        constexpr int kLogicalWidth = 620;
+        constexpr int kLogicalHeight = 560;
         constexpr size_t kTextBuffer = 256;
 
         struct DialogState
@@ -38,12 +38,8 @@ namespace mwbrt
             bool showKey = false;
             std::array<char, kTextBuffer> remoteName{};
             std::array<char, kTextBuffer> remoteKey{};
-            std::array<std::array<char, kTextBuffer>, mwb::MAX_MACHINE> slots{};
-            bool oneRow = true;
-            bool circle = false;
-            bool matrixLoaded = false;
-            std::string message;
-            bool messageIsError = false;
+            std::array<char, kTextBuffer> editSlotBuf{};
+            std::string errorMessage;
         };
 
         std::string ToUtf8(std::wstring_view s)
@@ -171,13 +167,296 @@ namespace mwbrt
             return DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
-        void StatusDot(bool connected)
+        struct TileColors
         {
-            const float r = ImGui::GetTextLineHeight() * 0.3f;
-            const ImVec2 p = ImGui::GetCursorScreenPos();
-            const ImVec2 center(p.x + r + 2.0f, p.y + ImGui::GetFrameHeight() * 0.5f);
-            ImGui::GetWindowDrawList()->AddCircleFilled(center, r, connected ? IM_COL32(60, 200, 90, 255) : IM_COL32(150, 150, 150, 255));
-            ImGui::Dummy(ImVec2(r * 2.0f + 6.0f, ImGui::GetFrameHeight()));
+            ImU32 fill;
+            ImU32 fillHovered;
+            ImU32 border;
+            ImU32 accent;
+            ImU32 text;
+            bool solidIndicator;
+        };
+
+        TileColors ColorsForSlotState(SlotState state) noexcept
+        {
+            switch (state)
+            {
+            case SlotState::Local:
+                return {
+                    IM_COL32(30, 62, 102, 255),
+                    IM_COL32(38, 76, 122, 255),
+                    IM_COL32(78, 168, 246, 255),
+                    IM_COL32(78, 168, 246, 255),
+                    IM_COL32(236, 244, 255, 255),
+                    true,
+                };
+            case SlotState::Connected:
+                return {
+                    IM_COL32(26, 74, 44, 255),
+                    IM_COL32(34, 90, 54, 255),
+                    IM_COL32(64, 210, 108, 255),
+                    IM_COL32(64, 210, 108, 255),
+                    IM_COL32(232, 252, 238, 255),
+                    true,
+                };
+            case SlotState::Offline:
+                return {
+                    IM_COL32(78, 38, 34, 255),
+                    IM_COL32(94, 46, 42, 255),
+                    IM_COL32(224, 118, 86, 255),
+                    IM_COL32(224, 118, 86, 255),
+                    IM_COL32(246, 224, 216, 255),
+                    false,
+                };
+            case SlotState::Empty:
+            default:
+                return {
+                    IM_COL32(30, 32, 36, 255),
+                    IM_COL32(42, 46, 52, 255),
+                    IM_COL32(78, 82, 92, 255),
+                    IM_COL32(78, 82, 92, 255),
+                    IM_COL32(130, 136, 148, 255),
+                    false,
+                };
+            }
+        }
+
+        const char* TooltipStatusForSlotState(SlotState state) noexcept
+        {
+            switch (state)
+            {
+            case SlotState::Local:
+                return "This PC";
+            case SlotState::Connected:
+                return "Connected";
+            case SlotState::Offline:
+                return "Offline / connecting";
+            case SlotState::Empty:
+            default:
+                return "Empty";
+            }
+        }
+
+        void ApplyMatrixNow(App& app, DialogState& st)
+        {
+            app.RequestApplyMatrix(st.info.matrix);
+            st.infoRefreshedMs = NowMs();
+        }
+
+        void AssignSlot(App& app, DialogState& st, size_t slotIdx, std::wstring name)
+        {
+            name = std::wstring(mwb::Trim(name));
+            if (!name.empty())
+            {
+                for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
+                {
+                    if (i != slotIdx && mwb::EqualsIgnoreCase(st.info.matrix.slots.at(i), name))
+                    {
+                        st.info.matrix.slots.at(i).clear();
+                        st.info.slotState.at(i) = SlotState::Empty;
+                    }
+                }
+            }
+            st.info.matrix.slots.at(slotIdx) = name;
+            if (name.empty())
+            {
+                st.info.slotState.at(slotIdx) = SlotState::Empty;
+            }
+            else if (mwb::EqualsIgnoreCase(name, st.info.localName))
+            {
+                st.info.slotState.at(slotIdx) = SlotState::Local;
+            }
+            else
+            {
+                st.info.slotState.at(slotIdx) = SlotState::Offline;
+            }
+            ApplyMatrixNow(app, st);
+        }
+
+        void RenderMachineGrid(App& app, DialogState& st)
+        {
+            const float scale = st.dpiScale;
+            const size_t cols = st.info.matrix.oneRow ? 4 : 2;
+            const size_t rows = st.info.matrix.oneRow ? 1 : 2;
+            const float gap = 8.0f * scale;
+            const float availW = ImGui::GetContentRegionAvail().x;
+            const float tileW = std::max(60.0f * scale, (availW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
+            const float tileH = (st.info.matrix.oneRow ? 78.0f : 68.0f) * scale;
+            const float rounding = 6.0f * scale;
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+
+            std::optional<std::pair<size_t, size_t>> pendingSwap;
+
+            for (size_t r = 0; r < rows; ++r)
+            {
+                for (size_t c = 0; c < cols; ++c)
+                {
+                    const size_t idx = r * cols + c;
+                    if (c > 0)
+                    {
+                        ImGui::SameLine(0.0f, gap);
+                    }
+
+                    ImGui::PushID(static_cast<int>(idx));
+                    const ImVec2 tileMin = ImGui::GetCursorScreenPos();
+                    const ImVec2 tileMax(tileMin.x + tileW, tileMin.y + tileH);
+
+                    const bool clicked = ImGui::InvisibleButton("##tile", ImVec2(tileW, tileH));
+                    const bool hovered = ImGui::IsItemHovered();
+
+                    const SlotState state = st.info.slotState.at(idx);
+                    const TileColors col = ColorsForSlotState(state);
+                    const std::string nameUtf8 = ToUtf8(st.info.matrix.slots.at(idx));
+
+                    // Drag source (any occupied slot can be dragged to another slot).
+                    if (!nameUtf8.empty() && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
+                    {
+                        ImGui::SetDragDropPayload("MWB_SLOT", &idx, sizeof(idx));
+                        ImGui::TextUnformatted(nameUtf8.c_str());
+                        ImGui::EndDragDropSource();
+                    }
+
+                    bool isDropHover = false;
+                    if (ImGui::BeginDragDropTarget())
+                    {
+                        isDropHover = ImGui::GetDragDropPayload() != nullptr &&
+                                      ImGui::GetDragDropPayload()->IsDataType("MWB_SLOT");
+                        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("MWB_SLOT"))
+                        {
+                            if (payload->DataSize == sizeof(size_t))
+                            {
+                                const size_t srcIdx = *static_cast<const size_t*>(payload->Data);
+                                if (srcIdx < mwb::MAX_MACHINE && srcIdx != idx)
+                                {
+                                    pendingSwap = std::make_pair(srcIdx, idx);
+                                }
+                            }
+                        }
+                        ImGui::EndDragDropTarget();
+                    }
+
+                    // Draw tile background, top state bar, border, slot badge, indicator dot, and machine name.
+                    dl->AddRectFilled(tileMin, tileMax, hovered ? col.fillHovered : col.fill, rounding);
+                    if (state != SlotState::Empty)
+                    {
+                        const float barH = 4.0f * scale;
+                        dl->AddRectFilled(tileMin, ImVec2(tileMax.x, tileMin.y + barH), col.accent, rounding, ImDrawFlags_RoundCornersTop);
+                    }
+
+                    const ImU32 borderCol = isDropHover ? IM_COL32(255, 220, 90, 255) : col.border;
+                    const float borderThick = (isDropHover ? 2.5f : (state == SlotState::Empty ? 1.0f : 1.75f)) * scale;
+                    dl->AddRect(tileMin, tileMax, borderCol, rounding, 0, borderThick);
+
+                    // Top-left slot number badge (1..4, matching Ctrl+Alt+F1..F4).
+                    char badge[8]{};
+                    std::snprintf(badge, sizeof(badge), "%zu", idx + 1);
+                    dl->AddText(ImVec2(tileMin.x + 8.0f * scale, tileMin.y + 8.0f * scale), IM_COL32(190, 200, 214, 180), badge);
+
+                    // Top-right connection state dot (solid = local/connected, hollow ring = offline).
+                    if (state != SlotState::Empty)
+                    {
+                        const float dotR = 4.5f * scale;
+                        const ImVec2 dotCenter(tileMax.x - 11.0f * scale, tileMin.y + 15.0f * scale);
+                        if (col.solidIndicator)
+                        {
+                            dl->AddCircleFilled(dotCenter, dotR, col.accent);
+                        }
+                        else
+                        {
+                            dl->AddCircle(dotCenter, dotR, col.accent, 0, 1.75f * scale);
+                        }
+                    }
+
+                    // Center content: machine name or "+" for empty slot.
+                    const float padX = 8.0f * scale;
+                    dl->PushClipRect(ImVec2(tileMin.x + padX, tileMin.y), ImVec2(tileMax.x - padX, tileMax.y), true);
+                    if (nameUtf8.empty())
+                    {
+                        const ImVec2 center((tileMin.x + tileMax.x) * 0.5f, (tileMin.y + tileMax.y) * 0.5f + 2.0f * scale);
+                        const float arm = 7.0f * scale;
+                        dl->AddLine(ImVec2(center.x - arm, center.y), ImVec2(center.x + arm, center.y), col.text, 1.5f * scale);
+                        dl->AddLine(ImVec2(center.x, center.y - arm), ImVec2(center.x, center.y + arm), col.text, 1.5f * scale);
+                    }
+                    else
+                    {
+                        const ImVec2 ts = ImGui::CalcTextSize(nameUtf8.c_str());
+                        const float textX = ts.x <= (tileW - padX * 2.0f)
+                                                ? (tileMin.x + (tileW - ts.x) * 0.5f)
+                                                : (tileMin.x + padX);
+                        const float textY = tileMin.y + (tileH - ts.y) * 0.5f + 4.0f * scale;
+                        dl->AddText(ImVec2(std::floor(textX), std::floor(textY)), col.text, nameUtf8.c_str());
+                    }
+                    dl->PopClipRect();
+
+                    if (hovered && ImGui::GetDragDropPayload() == nullptr)
+                    {
+                        if (nameUtf8.empty())
+                        {
+                            ImGui::SetTooltip("Slot %zu — Empty\nClick to assign, or drop a machine here", idx + 1);
+                        }
+                        else
+                        {
+                            ImGui::SetTooltip("Slot %zu: %s (%s)\nDrag to rearrange, click to edit", idx + 1, nameUtf8.c_str(), TooltipStatusForSlotState(state));
+                        }
+                    }
+
+                    if (clicked)
+                    {
+                        SetBuffer(st.editSlotBuf, nameUtf8);
+                        ImGui::OpenPopup("##slot_edit_popup");
+                    }
+
+                    if (ImGui::BeginPopup("##slot_edit_popup"))
+                    {
+                        ImGui::Text("Slot %zu", idx + 1);
+                        ImGui::Separator();
+                        if (!st.info.poolNames.empty())
+                        {
+                            for (const auto& poolName : st.info.poolNames)
+                            {
+                                const std::string pn = ToUtf8(poolName);
+                                if (ImGui::Selectable(pn.c_str(), mwb::EqualsIgnoreCase(poolName, st.info.matrix.slots.at(idx))))
+                                {
+                                    AssignSlot(app, st, idx, poolName);
+                                    ImGui::CloseCurrentPopup();
+                                }
+                            }
+                            ImGui::Separator();
+                        }
+                        ImGui::SetNextItemWidth(180.0f * scale);
+                        const bool enterPressed = ImGui::InputText("##edit_name", st.editSlotBuf.data(), st.editSlotBuf.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+                        ImGui::SameLine();
+                        if (ImGui::Button("Set") || enterPressed)
+                        {
+                            AssignSlot(app, st, idx, FromUtf8(st.editSlotBuf.data()));
+                            ImGui::CloseCurrentPopup();
+                        }
+                        if (!st.info.matrix.slots.at(idx).empty())
+                        {
+                            if (ImGui::Button("Clear slot"))
+                            {
+                                AssignSlot(app, st, idx, L"");
+                                ImGui::CloseCurrentPopup();
+                            }
+                        }
+                        ImGui::EndPopup();
+                    }
+
+                    ImGui::PopID();
+                }
+                if (r + 1 < rows)
+                {
+                    ImGui::Dummy(ImVec2(0.0f, gap - ImGui::GetStyle().ItemSpacing.y));
+                }
+            }
+
+            if (pendingSwap)
+            {
+                const auto [src, dst] = *pendingSwap;
+                std::swap(st.info.matrix.slots.at(src), st.info.matrix.slots.at(dst));
+                std::swap(st.info.slotState.at(src), st.info.slotState.at(dst));
+                ApplyMatrixNow(app, st);
+            }
         }
 
         void RenderUi(App& app, DialogState& st)
@@ -187,16 +466,6 @@ namespace mwbrt
             {
                 st.info = app.GetPairingInfo();
                 st.infoRefreshedMs = now;
-                if (!st.matrixLoaded)
-                {
-                    for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
-                    {
-                        SetBuffer(st.slots.at(i), ToUtf8(st.info.matrix.slots.at(i)));
-                    }
-                    st.oneRow = st.info.matrix.oneRow;
-                    st.circle = st.info.matrix.circle;
-                    st.matrixLoaded = true;
-                }
             }
 
             const ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -249,71 +518,40 @@ namespace mwbrt
             if (ImGui::Button("Connect"))
             {
                 const std::wstring err = app.RequestConnect(FromUtf8(st.remoteName.data()), FromUtf8(st.remoteKey.data()));
-                st.messageIsError = !err.empty();
-                st.message = err.empty() ? std::string("Saved. Connecting...") : ToUtf8(err);
-                if (err.empty())
+                if (!err.empty())
                 {
+                    st.errorMessage = ToUtf8(err);
+                }
+                else
+                {
+                    st.errorMessage.clear();
                     st.remoteKey.fill('\0');
-                    st.matrixLoaded = false;
                     st.infoRefreshedMs = 0;
                 }
             }
 
-            // ---- Matrix ----
+            // ---- Machine layout ----
             ImGui::SeparatorText("Machine layout");
-            for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
+            RenderMachineGrid(app, st);
+
+            bool twoRows = !st.info.matrix.oneRow;
+            if (ImGui::Checkbox("Two rows", &twoRows))
             {
-                ImGui::PushID(static_cast<int>(i));
-                StatusDot(st.info.slotConnected.at(i));
-                ImGui::SameLine();
-                ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - ImGui::GetFrameHeight() * 4.0f);
-                ImGui::InputText("##slot", st.slots.at(i).data(), st.slots.at(i).size());
-                ImGui::SameLine();
-                if (ImGui::BeginCombo("##pool", nullptr, ImGuiComboFlags_NoPreview))
-                {
-                    if (ImGui::Selectable("(empty)"))
-                    {
-                        st.slots.at(i).fill('\0');
-                    }
-                    for (const auto& name : st.info.poolNames)
-                    {
-                        const std::string n = ToUtf8(name);
-                        if (ImGui::Selectable(n.c_str()))
-                        {
-                            SetBuffer(st.slots.at(i), n);
-                        }
-                    }
-                    ImGui::EndCombo();
-                }
-                ImGui::PopID();
-            }
-            int rows = st.oneRow ? 0 : 1;
-            ImGui::RadioButton("One row", &rows, 0);
-            ImGui::SameLine();
-            ImGui::RadioButton("Two rows", &rows, 1);
-            st.oneRow = rows == 0;
-            ImGui::SameLine();
-            ImGui::Checkbox("Wrap (circle)", &st.circle);
-            if (ImGui::Button("Apply"))
-            {
-                mwb::MachineMatrix m;
-                for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
-                {
-                    m.slots.at(i) = std::wstring(mwb::Trim(FromUtf8(st.slots.at(i).data())));
-                }
-                m.oneRow = st.oneRow;
-                m.circle = st.circle;
-                app.RequestApplyMatrix(m);
-                st.message = "Layout saved.";
-                st.messageIsError = false;
+                st.info.matrix.oneRow = !twoRows;
+                ApplyMatrixNow(app, st);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Reload"))
+            if (ImGui::Checkbox("Wrap around", &st.info.matrix.circle))
             {
-                st.matrixLoaded = false;
-                st.infoRefreshedMs = 0;
+                ApplyMatrixNow(app, st);
             }
-            ImGui::Text("%zu machine(s) connected", st.info.connected);
+            ImGui::SameLine();
+            bool easyMouse = st.info.easyMouseEnabled;
+            if (ImGui::Checkbox("Switch at screen edge", &easyMouse))
+            {
+                st.info.easyMouseEnabled = easyMouse;
+                app.RequestSetEasyMouse(easyMouse);
+            }
 
             // ---- Firewall ----
             ImGui::SeparatorText("Firewall");
@@ -323,10 +561,10 @@ namespace mwbrt
                 app.RequestFirewallRule();
             }
 
-            if (!st.message.empty())
+            if (!st.errorMessage.empty())
             {
                 ImGui::Separator();
-                ImGui::TextColored(st.messageIsError ? ImVec4(1.0f, 0.45f, 0.45f, 1.0f) : ImVec4(0.6f, 0.9f, 0.6f, 1.0f), "%s", st.message.c_str());
+                ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.45f, 1.0f), "%s", st.errorMessage.c_str());
             }
 
             ImGui::Separator();

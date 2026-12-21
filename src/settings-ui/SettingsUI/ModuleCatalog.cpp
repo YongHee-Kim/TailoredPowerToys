@@ -17,6 +17,13 @@ namespace SettingsGui
             { 2, L"Off" }
         } };
 
+        constexpr std::array<EnumOption, 4> kMwbEasyMouseOptions = { {
+            { 0, L"Disabled" },
+            { 1, L"Enabled" },
+            { 2, L"Enabled (hold Ctrl)" },
+            { 3, L"Enabled (hold Shift)" }
+        } };
+
         constexpr std::array<ModuleDescriptor, kModuleCount> kModules = { {
             {
                 L"AlwaysOnTop",
@@ -160,7 +167,7 @@ namespace SettingsGui
             }
         } };
 
-        constexpr std::array<ShortcutRowDescriptor, 28> kShortcutRows = { {
+        constexpr std::array<ShortcutRowDescriptor, 33> kShortcutRows = { {
             // AlwaysOnTop (3)
             {
                 L"AlwaysOnTop",
@@ -247,7 +254,50 @@ namespace SettingsGui
                 false,
                 { true, true, false, true, static_cast<uint32_t>('P') }
             },
-            // MouseWithoutBorders (4)
+            // MouseWithoutBorders (9)
+            {
+                L"MouseWithoutBorders",
+                L"EasyMouse",
+                L"Switch at screen edge",
+                ShortcutRowKind::Enum,
+                true,
+                {},
+                1,
+                kMwbEasyMouseOptions,
+                false
+            },
+            {
+                L"MouseWithoutBorders",
+                L"SwitchToMachine1Shortcut",
+                L"Switch to machine 1",
+                ShortcutRowKind::Chord,
+                false,
+                { false, true, true, false, 0x70U }
+            },
+            {
+                L"MouseWithoutBorders",
+                L"SwitchToMachine2Shortcut",
+                L"Switch to machine 2",
+                ShortcutRowKind::Chord,
+                false,
+                { false, true, true, false, 0x71U }
+            },
+            {
+                L"MouseWithoutBorders",
+                L"SwitchToMachine3Shortcut",
+                L"Switch to machine 3",
+                ShortcutRowKind::Chord,
+                false,
+                { false, true, true, false, 0x72U }
+            },
+            {
+                L"MouseWithoutBorders",
+                L"SwitchToMachine4Shortcut",
+                L"Switch to machine 4",
+                ShortcutRowKind::Chord,
+                false,
+                { false, true, true, false, 0x73U }
+            },
             {
                 L"MouseWithoutBorders",
                 L"ToggleEasyMouseShortcut",

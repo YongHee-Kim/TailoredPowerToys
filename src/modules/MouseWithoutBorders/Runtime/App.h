@@ -36,6 +36,15 @@ namespace mwbrt
         uint32_t localId = 0;
     };
 
+    // Connection state of a matrix slot, shown by colour in the Pair / Setup layout grid.
+    enum class SlotState : uint8_t
+    {
+        Empty,
+        Local,
+        Connected,
+        Offline,
+    };
+
     // Data shown by the Pair / Setup dialog.
     struct PairingInfo
     {
@@ -44,8 +53,8 @@ namespace mwbrt
         std::wstring keyStatus; // empty when the key is usable
         mwb::MachineMatrix matrix;
         std::vector<std::wstring> poolNames;
-        std::array<bool, mwb::MAX_MACHINE> slotConnected{};
-        size_t connected = 0;
+        std::array<SlotState, mwb::MAX_MACHINE> slotState{};
+        bool easyMouseEnabled = false;
     };
 
     class App final : public INetEvents, public IClipboardHost
@@ -65,6 +74,8 @@ namespace mwbrt
         // Returns an error message, or empty on success.
         std::wstring RequestConnect(const std::wstring& remoteName, const std::wstring& key);
         void RequestApplyMatrix(const mwb::MachineMatrix& matrix);
+        // Edge switching (Easy Mouse) on/off; keeps Ctrl/Shift modes when enabling from those.
+        void RequestSetEasyMouse(bool enabled);
         void RequestFirewallRule();
 
         // ---- INetEvents ------------------------------------------------------------------------

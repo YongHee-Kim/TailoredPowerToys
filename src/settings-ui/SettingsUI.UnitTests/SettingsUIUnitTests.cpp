@@ -136,10 +136,10 @@ namespace SettingsUIUnitTests
             Assert::AreEqual(0x38B6FFU, colorPicker->accent.colorOffRgb);
         }
 
-        TEST_METHOD(ShortcutLedgerHasExact28ValidConflictFreeRows)
+        TEST_METHOD(ShortcutLedgerHasExact33ValidConflictFreeRows)
         {
             const auto rows = GetShortcutRows();
-            Assert::AreEqual(static_cast<size_t>(28), rows.size());
+            Assert::AreEqual(static_cast<size_t>(33), rows.size());
 
             std::vector<HotkeyBindingEntry> entries;
             for (size_t i = 0; i < rows.size(); ++i)
@@ -186,7 +186,7 @@ namespace SettingsUIUnitTests
             Assert::AreEqual(static_cast<size_t>(1), GetShortcutRowIndicesForModule(L"ColorPicker").size());
             Assert::AreEqual(static_cast<size_t>(0), GetShortcutRowIndicesForModule(L"File Explorer").size());
             Assert::AreEqual(static_cast<size_t>(1), GetShortcutRowIndicesForModule(L"PowerDisplay").size());
-            Assert::AreEqual(static_cast<size_t>(4), GetShortcutRowIndicesForModule(L"MouseWithoutBorders").size());
+            Assert::AreEqual(static_cast<size_t>(9), GetShortcutRowIndicesForModule(L"MouseWithoutBorders").size());
             Assert::AreEqual(static_cast<size_t>(1), GetShortcutRowIndicesForModule(L"DisplayToggle").size());
             Assert::AreEqual(static_cast<size_t>(11), GetShortcutRowIndicesForModule(L"ZoomIt").size());
             Assert::AreEqual(static_cast<size_t>(2), GetShortcutRowIndicesForModule(L"AltWindowCycle").size());
@@ -205,12 +205,25 @@ namespace SettingsUIUnitTests
                     const bool expectedWrapped = (row.propertyKey == L"use_legacy_press_win_key_behavior");
                     Assert::AreEqual(expectedWrapped, row.wrappedInValue);
                 }
+                else if (row.moduleKey == L"MouseWithoutBorders")
+                {
+                    const bool expectedWrapped = (row.propertyKey == L"EasyMouse");
+                    Assert::AreEqual(expectedWrapped, row.wrappedInValue);
+                }
                 else
                 {
                     Assert::IsFalse(row.wrappedInValue);
                 }
             }
 
+            const auto& easyMouseRow = RequireRow(L"MouseWithoutBorders", L"EasyMouse");
+            Assert::IsTrue(easyMouseRow.kind == ShortcutRowKind::Enum);
+            Assert::AreEqual(1, easyMouseRow.defaultIntValue);
+            Assert::AreEqual(static_cast<size_t>(4), easyMouseRow.enumOptions.size());
+            Assert::AreEqual(std::string("CTRL+ALT+F1"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine1Shortcut").defaultChord));
+            Assert::AreEqual(std::string("CTRL+ALT+F2"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine2Shortcut").defaultChord));
+            Assert::AreEqual(std::string("CTRL+ALT+F3"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine3Shortcut").defaultChord));
+            Assert::AreEqual(std::string("CTRL+ALT+F4"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine4Shortcut").defaultChord));
             Assert::IsTrue(IsUnassigned(RequireRow(L"MouseWithoutBorders", L"Switch2AllPCShortcut").defaultChord));
             Assert::AreEqual(std::string("WIN+CTRL+T"), ToDisplayString(RequireRow(L"AlwaysOnTop", L"hotkey").defaultChord));
             Assert::AreEqual(std::string("WIN+CTRL+="), ToDisplayString(RequireRow(L"AlwaysOnTop", L"increase-opacity-hotkey").defaultChord));

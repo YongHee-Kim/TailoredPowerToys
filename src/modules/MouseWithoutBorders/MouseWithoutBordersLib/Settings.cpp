@@ -21,6 +21,34 @@ namespace mwb
         return h;
     }
 
+    HotkeySettings HotkeySettings::CtrlAlt(int code)
+    {
+        HotkeySettings h;
+        h.ctrl = true;
+        h.alt = true;
+        h.code = code;
+        return h;
+    }
+
+    SwitchMachineShortcuts DefaultSwitchMachineShortcuts(int firstVk)
+    {
+        SwitchMachineShortcuts out{};
+        if (firstVk <= 0 || firstVk + static_cast<int>(SwitchMachineShortcutCount) - 1 > 0xFF)
+        {
+            return out;
+        }
+        for (size_t i = 0; i < out.size(); ++i)
+        {
+            out[i] = HotkeySettings::CtrlAlt(firstVk + static_cast<int>(i));
+        }
+        return out;
+    }
+
+    std::string SwitchMachineShortcutKey(size_t index)
+    {
+        return "SwitchToMachine" + std::to_string(index + 1) + "Shortcut";
+    }
+
     HotkeySettings HotkeySettings::FromLegacyVk(int64_t vk)
     {
         HotkeySettings h;
@@ -218,6 +246,11 @@ namespace mwb
             s.lockMachineShortcut = ReadHotkey(props, "LockMachineShortcut", d.lockMachineShortcut);
             s.reconnectShortcut = ReadHotkey(props, "ReconnectShortcut", d.reconnectShortcut);
             s.switch2AllPCShortcut = ReadHotkey(props, "Switch2AllPCShortcut", d.switch2AllPCShortcut);
+            const auto switchDefaults = DefaultSwitchMachineShortcuts(s.hotKeySwitchMachine);
+            for (size_t i = 0; i < s.switchMachineShortcuts.size(); ++i)
+            {
+                s.switchMachineShortcuts[i] = ReadHotkey(props, SwitchMachineShortcutKey(i), switchDefaults[i]);
+            }
             s.tcpPort = ReadInt(props, "TCPPort", d.tcpPort);
             if (s.tcpPort <= 0 || s.tcpPort >= 65535)
                 s.tcpPort = d.tcpPort;
@@ -319,6 +352,10 @@ namespace mwb
         props.Set("LockMachineShortcut", HotkeyJson(s.lockMachineShortcut));
         props.Set("ReconnectShortcut", HotkeyJson(s.reconnectShortcut));
         props.Set("Switch2AllPCShortcut", HotkeyJson(s.switch2AllPCShortcut));
+        for (size_t i = 0; i < s.switchMachineShortcuts.size(); ++i)
+        {
+            props.Set(SwitchMachineShortcutKey(i), HotkeyJson(s.switchMachineShortcuts[i]));
+        }
         props.Set("TCPPort", Wrap(s.tcpPort));
         props.Set("DrawMouseEx", Wrap(s.drawMouseEx));
         props.Set("Name2IP", Wrap(U(s.name2IP)));

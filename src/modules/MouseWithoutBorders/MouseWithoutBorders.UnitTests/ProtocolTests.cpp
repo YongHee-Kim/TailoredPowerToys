@@ -976,6 +976,53 @@ public:
         Assert::IsFalse(s2.settings.lockMachineShortcut.win);
     }
 
+    TEST_METHOD(SwitchMachineShortcutsDefaultsFallbackAndRoundTrip)
+    {
+        // Defaults: Ctrl+Alt+F1..F4.
+        const MwbSettings defaults;
+        for (size_t i = 0; i < SwitchMachineShortcutCount; ++i)
+        {
+            const auto& hk = defaults.switchMachineShortcuts[i];
+            Assert::IsFalse(hk.win);
+            Assert::IsTrue(hk.ctrl);
+            Assert::IsTrue(hk.alt);
+            Assert::IsFalse(hk.shift);
+            Assert::AreEqual(0x70 + static_cast<int>(i), hk.code);
+        }
+
+        // Absent per-slot keys derive from legacy HotKeySwitchMachine.
+        auto fromLegacy = SettingsStore::LoadFromJson(R"({"properties":{"HotKeySwitchMachine":{"value":116}}})");
+        for (size_t i = 0; i < SwitchMachineShortcutCount; ++i)
+        {
+            Assert::AreEqual(116 + static_cast<int>(i), fromLegacy.settings.switchMachineShortcuts[i].code);
+            Assert::IsTrue(fromLegacy.settings.switchMachineShortcuts[i].ctrl && fromLegacy.settings.switchMachineShortcuts[i].alt);
+        }
+
+        // Legacy HotKeySwitchMachine <= 0 disables all when explicit keys are absent.
+        auto disabledLegacy = SettingsStore::LoadFromJson(R"({"properties":{"HotKeySwitchMachine":{"value":0}}})");
+        for (size_t i = 0; i < SwitchMachineShortcutCount; ++i)
+        {
+            Assert::IsTrue(disabledLegacy.settings.switchMachineShortcuts[i] == HotkeySettings::Unassigned());
+        }
+
+        // Explicit per-slot shortcuts override fallback and round-trip through JSON.
+        auto custom = SettingsStore::LoadFromJson(R"({"properties":{
+            "SwitchToMachine1Shortcut":{"win":true,"ctrl":false,"alt":true,"shift":false,"code":49,"key":"1"},
+            "SwitchToMachine2Shortcut":{"win":false,"ctrl":false,"alt":false,"shift":false,"code":0,"key":""}}})");
+        Assert::IsTrue(custom.settings.switchMachineShortcuts[0].win && custom.settings.switchMachineShortcuts[0].alt);
+        Assert::AreEqual(49, custom.settings.switchMachineShortcuts[0].code);
+        Assert::IsTrue(custom.settings.switchMachineShortcuts[1] == HotkeySettings::Unassigned());
+        Assert::AreEqual(0x72, custom.settings.switchMachineShortcuts[2].code);
+        Assert::AreEqual(0x73, custom.settings.switchMachineShortcuts[3].code);
+
+        const std::string jsonOut = custom.ToJson();
+        auto reloaded = SettingsStore::LoadFromJson(jsonOut);
+        Assert::IsTrue(reloaded.settings.switchMachineShortcuts == custom.settings.switchMachineShortcuts);
+        auto doc = json::Parse(jsonOut);
+        const json::Value* props = doc->Find("properties");
+        Assert::AreEqual(std::string("F3"), props->Find("SwitchToMachine3Shortcut")->Find("key")->AsString());
+    }
+
     TEST_METHOD(JsonParser)
     {
         auto v = json::Parse(R"( {"a":"\u00e9\ud83d\ude00\n","b":[true,false,null,-1.25e2,9007199254740993]} )");
