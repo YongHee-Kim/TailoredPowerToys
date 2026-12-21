@@ -75,6 +75,13 @@
     <Project Path="src/modules/powerdisplay/PowerDisplayModuleInterface/PowerDisplayModuleInterface.vcxproj" Id="d1234567-8901-2345-6789-abcdef012345" />
     <Project Path="src/modules/powerdisplay/PowerDisplay.UnitTests/PowerDisplay.UnitTests.vcxproj" Id="992a3b4c-5d6e-47f8-9a01-bcdef0123456" />
   </Folder>
+  <Folder Name="/modules/PowerRename/">
+    <Project Path="src/modules/powerrename/lib/PowerRenameLib.vcxproj" Id="51920f1f-c28c-4adf-8660-4238766796c2" />
+    <Project Path="src/modules/powerrename/dll/PowerRenameExt.vcxproj" Id="b25ac7a5-fb9f-4789-b392-d5c85e948670" />
+    <Project Path="src/modules/powerrename/PowerRenameContextMenu/PowerRenameContextMenu.vcxproj" Id="1dbbb112-4bb1-444b-8ebb-e66555c76ba6" />
+    <Project Path="src/modules/powerrename/PowerRenameUI/PowerRenameUI.vcxproj" Id="7c2e4a10-8b3d-4f5a-9e1c-102938475601" />
+    <Project Path="src/modules/powerrename/unittests/PowerRenameLibUnitTests.vcxproj" Id="2151f984-e006-4a9f-92ef-c6dde3dc8413" />
+  </Folder>
   <Folder Name="/modules/ShortcutGuide/">
     <Project Path="src/modules/ShortcutGuide/ShortcutGuide/ShortcutGuide.vcxproj" Id="2edb3eb4-fa92-4bff-b2d8-566584837231" />
     <Project Path="src/modules/ShortcutGuide/ShortcutGuideModuleInterface/ShortcutGuideModuleInterface.vcxproj" Id="2d604c07-51fc-46bb-9eb7-75aecc7f5e81" />

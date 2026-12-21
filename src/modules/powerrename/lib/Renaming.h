@@ -2,4 +2,4 @@
 
 #include <PowerRenameInterfaces.h>
 
-bool DoRename(CComPtr<IPowerRenameRegEx>& spRenameRegEx, unsigned long& itemEnumIndex, CComPtr<IPowerRenameItem>& spItem);
+bool DoRename(Microsoft::WRL::ComPtr<IPowerRenameRegEx>& spRenameRegEx, unsigned long& itemEnumIndex, Microsoft::WRL::ComPtr<IPowerRenameItem>& spItem);

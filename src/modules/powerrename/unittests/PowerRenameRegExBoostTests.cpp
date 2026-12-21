@@ -26,7 +26,7 @@ TEST_CLASS_CLEANUP(ClassCleanup)
 
 TEST_METHOD(VerifyMatchAllWildcardUseRegEx)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -65,7 +65,7 @@ TEST_METHOD(VerifyHandleCapturingGroups)
 {
     // This differs from the Standard Library: Boost does not recognize $123 as $1 and "23".
     // To use a capturing group followed by numbers as replacement curly braces are needed.
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions | CaseSensitive;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -112,7 +112,7 @@ TEST_METHOD(VerifyLookbehind)
         { L"(?<!E\\d\\d).+", L"Foo", L"AAE12BBB", L"Foo" },
     };
 
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     Assert::IsTrue(renameRegEx->PutFlags(UseRegularExpressions) == S_OK);
 
@@ -130,7 +130,7 @@ TEST_METHOD(VerifyLookbehind)
 
 TEST_METHOD (Verify12and24HourTimeFormats)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);

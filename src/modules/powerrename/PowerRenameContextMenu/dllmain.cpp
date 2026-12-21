@@ -1,8 +1,8 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 #include "pch.h"
 
-#include <atlfile.h>
-#include <atlstr.h>
+#include <algorithm>
+#include <limits>
 #include <shobjidl_core.h>
 #include <string>
 #include <filesystem>
@@ -16,7 +16,7 @@
 #include <wrl/implements.h>
 #include <wrl/client.h>
 
-#include "Generated Files/resource.h"
+#include "resource.h"
 
 #include <common/telemetry/EtwTrace/EtwTrace.h>
 #include <common/utils/context_menu_lifecycle.h>
@@ -53,13 +53,56 @@ namespace
         static const std::wstring caption = GET_RESOURCE_STRING_FALLBACK(IDS_POWERRENAME_CONTEXT_MENU_ENTRY, L"Rename with PowerRename");
         return caption;
     }
+
+    constexpr DWORD kPipeTimeoutMs = 10000;
+
+    bool WriteAllBytesOverlapped(HANDLE handle, const void* data, size_t byteCount, HANDLE ioEvent)
+    {
+        const auto* bytes = static_cast<const unsigned char*>(data);
+        size_t offset = 0;
+        while (offset < byteCount)
+        {
+            ResetEvent(ioEvent);
+            const size_t remaining = byteCount - offset;
+            const DWORD chunkSize = static_cast<DWORD>(std::min<size_t>(remaining, std::numeric_limits<DWORD>::max()));
+            OVERLAPPED ov{};
+            ov.hEvent = ioEvent;
+            DWORD written = 0;
+            const BOOL ok = WriteFile(handle, bytes + offset, chunkSize, &written, &ov);
+            if (!ok)
+            {
+                if (GetLastError() != ERROR_IO_PENDING)
+                {
+                    return false;
+                }
+                const DWORD waitRes = WaitForSingleObject(ioEvent, kPipeTimeoutMs);
+                if (waitRes != WAIT_OBJECT_0)
+                {
+                    CancelIoEx(handle, &ov);
+                    DWORD ignored = 0;
+                    GetOverlappedResult(handle, &ov, &ignored, TRUE);
+                    return false;
+                }
+                if (!GetOverlappedResult(handle, &ov, &written, FALSE))
+                {
+                    return false;
+                }
+            }
+            if (written == 0)
+            {
+                return false;
+            }
+            offset += written;
+        }
+        return true;
+    }
 }
 
 #define BUFSIZE 4096 * 4
 
 BOOL APIENTRY DllMain( HMODULE hModule,
                        DWORD  ul_reason_for_call,
-                       LPVOID lpReserved
+                       LPVOID /*lpReserved*/
                      )
 {
     switch (ul_reason_for_call)
@@ -80,10 +123,10 @@ class __declspec(uuid("1861E28B-A1F0-4EF4-A1FE-4C8CA88E2174")) PowerRenameContex
 public:
     virtual const wchar_t* Title() { return L"PowerRename"; }
     virtual const EXPCMDFLAGS Flags() { return ECF_DEFAULT; }
-    virtual const EXPCMDSTATE State(_In_opt_ IShellItemArray* selection) { return ECS_ENABLED; }
+    virtual const EXPCMDSTATE State(_In_opt_ IShellItemArray* /*selection*/) { return ECS_ENABLED; }
 
     // IExplorerCommand
-    IFACEMETHODIMP GetTitle(_In_opt_ IShellItemArray* items, _Outptr_result_nullonfailure_ PWSTR* name)
+    IFACEMETHODIMP GetTitle(_In_opt_ IShellItemArray* /*items*/, _Outptr_result_nullonfailure_ PWSTR* name)
     {
         return SHStrDup(get_context_menu_caption().c_str(), name);
     }
@@ -112,7 +155,7 @@ public:
         return S_OK;
     }
 
-    IFACEMETHODIMP GetState(_In_opt_ IShellItemArray* selection, _In_ BOOL okToBeSlow, _Out_ EXPCMDSTATE* cmdState)
+    IFACEMETHODIMP GetState(_In_opt_ IShellItemArray* selection, _In_ BOOL /*okToBeSlow*/, _Out_ EXPCMDSTATE* cmdState)
     {
         *cmdState = ECS_ENABLED;
 
@@ -186,65 +229,26 @@ protected:
     ComPtr<IUnknown> m_site;
 
 private:
-
-    HRESULT StartNamedPipeServerAndSendData(std::wstring pipe_name)
-    {
-        hPipe = CreateNamedPipe(
-            pipe_name.c_str(),
-            PIPE_ACCESS_DUPLEX |
-                WRITE_DAC,
-            PIPE_TYPE_MESSAGE |
-                PIPE_READMODE_MESSAGE |
-                PIPE_WAIT,
-            PIPE_UNLIMITED_INSTANCES,
-            BUFSIZE,
-            BUFSIZE,
-            0,
-            NULL);
-
-        if (hPipe == NULL || hPipe == INVALID_HANDLE_VALUE)
-        {
-            return E_FAIL;
-        }
-
-        // This call blocks until a client process connects to the pipe
-        BOOL connected = ConnectNamedPipe(hPipe, NULL);
-        if (!connected)
-        {
-            if (GetLastError() == ERROR_PIPE_CONNECTED)
-            {
-                return S_OK;
-            }
-            else
-            {
-                CloseHandle(hPipe);
-            }
-            return E_FAIL;
-        }
-
-        return S_OK;
-    }
-
     HRESULT RunPowerRename(IShellItemArray* psiItemArray)
     {
+        HRESULT hr = S_OK;
         if (CSettingsInstance().GetEnabled())
         {
             trace.UpdateState(true);
 
             Trace::Invoked();
-            // Set the application path based on the location of the dll
-            std::wstring path = get_module_folderpath(g_hInst);
-            path = path + L"\\PowerToys.PowerRename.exe";
+            const std::wstring moduleFolder = get_module_folderpath(g_hInst);
+            const std::wstring path = moduleFolder + L"\\PowerToys.PowerRename.exe";
 
             std::wstring pipe_name(L"\\\\.\\pipe\\powertoys_powerrenameinput_");
-            UUID temp_uuid;
+            UUID temp_uuid{};
             wchar_t* uuid_chars = nullptr;
             if (UuidCreate(&temp_uuid) == RPC_S_UUID_NO_ADDRESS)
             {
                 auto val = get_last_error_message(GetLastError());
                 Logger::warn(L"UuidCreate cannot create guid. {}", val.has_value() ? val.value() : L"");
             }
-            else if (UuidToString(&temp_uuid, reinterpret_cast<RPC_WSTR*>(& uuid_chars)) != RPC_S_OK)
+            else if (UuidToString(&temp_uuid, reinterpret_cast<RPC_WSTR*>(&uuid_chars)) != RPC_S_OK)
             {
                 auto val = get_last_error_message(GetLastError());
                 Logger::warn(L"UuidToString cannot convert to string. {}", val.has_value() ? val.value() : L"");
@@ -256,52 +260,152 @@ private:
                 RpcStringFree(reinterpret_cast<RPC_WSTR*>(&uuid_chars));
                 uuid_chars = nullptr;
             }
-            create_pipe_thread = std::thread(&PowerRenameContextMenuCommand::StartNamedPipeServerAndSendData, this, pipe_name);
-            RunNonElevatedEx(path.c_str(), pipe_name, get_module_folderpath(g_hInst));
-            create_pipe_thread.join();
 
-            if (hPipe != INVALID_HANDLE_VALUE)
+            wil::unique_handle pipe(CreateNamedPipeW(
+                pipe_name.c_str(),
+                PIPE_ACCESS_DUPLEX | WRITE_DAC | FILE_FLAG_OVERLAPPED,
+                PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
+                PIPE_UNLIMITED_INSTANCES,
+                BUFSIZE,
+                BUFSIZE,
+                0,
+                nullptr));
+
+            if (!pipe)
             {
-                CAtlFile writePipe(hPipe);
-
-                DWORD fileCount = 0;
-                // Gets the list of files currently selected using the IShellItemArray
-                if (SUCCEEDED(psiItemArray->GetCount(&fileCount)))
+                hr = HRESULT_FROM_WIN32(GetLastError());
+                Logger::error(L"CreateNamedPipeW failed for {}: {:#010x}", pipe_name, static_cast<uint32_t>(hr));
+            }
+            else
+            {
+                wil::unique_event stopEvent;
+                wil::unique_event connectEvent;
+                wil::unique_event writeEvent;
+                if (!stopEvent.try_create(wil::EventOptions::ManualReset, nullptr) ||
+                    !connectEvent.try_create(wil::EventOptions::ManualReset, nullptr) ||
+                    !writeEvent.try_create(wil::EventOptions::ManualReset, nullptr))
                 {
-                    // Iterate over the list of files
-                    for (DWORD i = 0; i < fileCount; i++)
-                    {
-                        ComPtr<IShellItem> shellItem;
-                        if (SUCCEEDED(psiItemArray->GetItemAt(i, &shellItem)) && shellItem)
+                    hr = HRESULT_FROM_WIN32(GetLastError());
+                }
+
+                if (SUCCEEDED(hr))
+                {
+                    HRESULT connectHr = E_FAIL;
+                    std::thread connectThread([pipeHandle = pipe.get(), stopHandle = stopEvent.get(), ovHandle = connectEvent.get(), &connectHr]() {
+                        OVERLAPPED ov{};
+                        ov.hEvent = ovHandle;
+                        const BOOL connected = ConnectNamedPipe(pipeHandle, &ov);
+                        if (connected)
                         {
-                            LPWSTR itemName = nullptr;
-                            // Retrieves the entire file system path of the file from its shell item
-                            if (SUCCEEDED(shellItem->GetDisplayName(SIGDN_FILESYSPATH, &itemName)) && itemName)
-                            {
-                                CString fileName(itemName);
-                                CoTaskMemFree(itemName);
-                                // File name can't contain '?'
-                                fileName.Append(_T("?"));
-                                // Write the file path into the input stream for PowerRename
-                                writePipe.Write(fileName, fileName.GetLength() * sizeof(TCHAR));
-                            }
+                            connectHr = S_OK;
+                            return;
+                        }
+
+                        const DWORD err = GetLastError();
+                        if (err == ERROR_PIPE_CONNECTED)
+                        {
+                            connectHr = S_OK;
+                            return;
+                        }
+
+                        if (err != ERROR_IO_PENDING)
+                        {
+                            connectHr = HRESULT_FROM_WIN32(err);
+                            return;
+                        }
+
+                        HANDLE waitHandles[2] = { stopHandle, ovHandle };
+                        const DWORD waitRes = WaitForMultipleObjects(2, waitHandles, FALSE, kPipeTimeoutMs);
+                        if (waitRes == WAIT_OBJECT_0 + 1)
+                        {
+                            DWORD transferred = 0;
+                            connectHr = GetOverlappedResult(pipeHandle, &ov, &transferred, FALSE)
+                                ? S_OK
+                                : HRESULT_FROM_WIN32(GetLastError());
+                        }
+                        else
+                        {
+                            CancelIoEx(pipeHandle, &ov);
+                            DWORD transferred = 0;
+                            GetOverlappedResult(pipeHandle, &ov, &transferred, TRUE);
+                            connectHr = (waitRes == WAIT_TIMEOUT)
+                                ? HRESULT_FROM_WIN32(ERROR_TIMEOUT)
+                                : E_ABORT;
+                        }
+                    });
+
+                    auto ensureJoined = wil::scope_exit([&] {
+                        stopEvent.SetEvent();
+                        if (connectThread.joinable())
+                        {
+                            connectThread.join();
+                        }
+                    });
+
+                    const bool launched = RunNonElevatedEx(path, pipe_name, moduleFolder);
+                    if (!launched)
+                    {
+                        Logger::error(L"RunNonElevatedEx failed for {}", path);
+                        hr = E_FAIL;
+                        stopEvent.SetEvent();
+                        connectThread.join();
+                        pipe.reset();
+                    }
+                    else
+                    {
+                        connectThread.join();
+                        hr = connectHr;
+                        if (FAILED(hr))
+                        {
+                            Logger::error(L"Named pipe connection failed for {}: {:#010x}", pipe_name, static_cast<uint32_t>(hr));
+                            pipe.reset();
                         }
                     }
+
+                    if (SUCCEEDED(hr) && pipe)
+                    {
+                        DWORD fileCount = 0;
+                        // Gets the list of files currently selected using the IShellItemArray
+                        if (SUCCEEDED(psiItemArray->GetCount(&fileCount)))
+                        {
+                            // Iterate over the list of files
+                            for (DWORD i = 0; i < fileCount; i++)
+                            {
+                                ComPtr<IShellItem> shellItem;
+                                if (SUCCEEDED(psiItemArray->GetItemAt(i, &shellItem)) && shellItem)
+                                {
+                                    LPWSTR itemName = nullptr;
+                                    // Retrieves the entire file system path of the file from its shell item
+                                    if (SUCCEEDED(shellItem->GetDisplayName(SIGDN_FILESYSPATH, &itemName)) && itemName)
+                                    {
+                                        std::wstring fileName(itemName);
+                                        CoTaskMemFree(itemName);
+                                        // File name can't contain '?'
+                                        fileName.push_back(L'?');
+                                        // Write the file path into the input stream for PowerRename
+                                        if (!WriteAllBytesOverlapped(pipe.get(), fileName.data(), fileName.size() * sizeof(wchar_t), writeEvent.get()))
+                                        {
+                                            hr = HRESULT_FROM_WIN32(GetLastError());
+                                            Logger::warn(L"Failed writing item path to PowerRename pipe: {:#010x}", static_cast<uint32_t>(hr));
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        pipe.reset();
+                    }
                 }
-                writePipe.Close();
             }
+
+            Trace::InvokedRet(hr);
+
+            trace.Flush();
+            trace.UpdateState(false);
         }
-        Trace::InvokedRet(S_OK);
 
-        trace.Flush();
-        trace.UpdateState(false);
-
-        return S_OK;
+        return hr;
     }
-
-
-    std::thread create_pipe_thread;
-    HANDLE hPipe = INVALID_HANDLE_VALUE;
 };
 
 CoCreatableClass(PowerRenameContextMenuCommand)

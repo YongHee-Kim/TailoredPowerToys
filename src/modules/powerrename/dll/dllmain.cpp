@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "Generated Files/resource.h"
+#include "resource.h"
 #include "PowerRenameConstants.h"
 #include "PowerRenameExt.h"
 

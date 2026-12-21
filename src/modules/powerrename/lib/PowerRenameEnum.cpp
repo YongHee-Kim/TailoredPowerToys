@@ -88,8 +88,8 @@ HRESULT CPowerRenameEnum::_ParseEnumItems(_In_ IEnumShellItems* pesi, _In_ int d
         hr = S_OK;
 
         ULONG celtFetched;
-        CComPtr<IShellItem> spsi;
-        std::vector<CComPtr<IShellItem>> items;
+        Microsoft::WRL::ComPtr<IShellItem> spsi;
+        std::vector<Microsoft::WRL::ComPtr<IShellItem>> items;
 
         while ((S_OK == pesi->Next(1, &spsi, &celtFetched)))
         {
@@ -97,9 +97,9 @@ HRESULT CPowerRenameEnum::_ParseEnumItems(_In_ IEnumShellItems* pesi, _In_ int d
             spsi = nullptr;
         }
 
-        auto cmpShellItems = [](const CComPtr<IShellItem>& l, const CComPtr<IShellItem>& r) {
+        auto cmpShellItems = [](const Microsoft::WRL::ComPtr<IShellItem>& l, const Microsoft::WRL::ComPtr<IShellItem>& r) {
             int res = 0;
-            l->Compare(r, SICHINT_DISPLAY, &res);
+            l->Compare(r.Get(), SICHINT_DISPLAY, &res);
             return res < 0;
         };
 
@@ -114,30 +114,30 @@ HRESULT CPowerRenameEnum::_ParseEnumItems(_In_ IEnumShellItems* pesi, _In_ int d
                 return E_ABORT;
             }
 
-            CComPtr<IPowerRenameItemFactory> spFactory;
+            Microsoft::WRL::ComPtr<IPowerRenameItemFactory> spFactory;
             hr = m_spsrm->GetRenameItemFactory(&spFactory);
             if (SUCCEEDED(hr))
             {
-                CComPtr<IPowerRenameItem> spNewItem;
+                Microsoft::WRL::ComPtr<IPowerRenameItem> spNewItem;
                 // Failure may be valid if we come across a shell item that does
                 // not support a file system path.  In that case we simply ignore
                 // the item.
-                if (SUCCEEDED(spFactory->Create(item, &spNewItem)))
+                if (SUCCEEDED(spFactory->Create(item.Get(), &spNewItem)))
                 {
                     spNewItem->PutDepth(depth);
-                    hr = m_spsrm->AddItem(spNewItem);
+                    hr = m_spsrm->AddItem(spNewItem.Get());
                     if (SUCCEEDED(hr))
                     {
                         bool isFolder = false;
                         if (SUCCEEDED(spNewItem->GetIsFolder(&isFolder)) && isFolder)
                         {
                             // Bind to the IShellItem for the IEnumShellItems interface
-                            CComPtr<IEnumShellItems> spesiNext;
+                            Microsoft::WRL::ComPtr<IEnumShellItems> spesiNext;
                             hr = item->BindToHandler(nullptr, BHID_EnumItems, IID_PPV_ARGS(&spesiNext));
                             if (SUCCEEDED(hr))
                             {
                                 // Parse the folder contents recursively
-                                hr = _ParseEnumItems(spesiNext, depth + 1);
+                                hr = _ParseEnumItems(spesiNext.Get(), depth + 1);
                             }
                         }
                     }

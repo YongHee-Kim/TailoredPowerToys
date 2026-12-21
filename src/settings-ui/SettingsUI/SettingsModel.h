@@ -17,7 +17,7 @@ namespace SettingsGui
     constexpr int kGridRows = 5;
     constexpr int kGridCols = 5;
     constexpr int kGridSlotCount = 25;
-    constexpr int kModuleCount = 9;
+    constexpr int kModuleCount = 10;
 
     constexpr wchar_t kSettingsWindowClassName[] = L"PowerToys_ImGui_SettingsWindow";
     constexpr wchar_t kRunnerTrayWindowClassName[] = L"PToyTrayIconWindow";

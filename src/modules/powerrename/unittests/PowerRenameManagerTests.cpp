@@ -4,7 +4,7 @@
 #include <PowerRenameRegEx.h>
 #include <PowerRenameItem.h>
 #include <Settings.h>
-#include <boost/scope/scope_exit.hpp>
+#include <wil/resource.h>
 #include "MockPowerRenameItem.h"
 #include "MockPowerRenameManagerEvents.h"
 #include "TestFileHelper.h"
@@ -63,17 +63,17 @@ namespace PowerRenameManagerTests
                 }
             }
 
-            CComPtr<IPowerRenameManager> mgr;
+            Microsoft::WRL::ComPtr<IPowerRenameManager> mgr;
             Assert::IsTrue(CPowerRenameManager::s_CreateInstance(&mgr) == S_OK);
             CMockPowerRenameManagerEvents* mockMgrEvents = new CMockPowerRenameManagerEvents();
-            CComPtr<IPowerRenameManagerEvents> mgrEvents;
+            Microsoft::WRL::ComPtr<IPowerRenameManagerEvents> mgrEvents;
             Assert::IsTrue(mockMgrEvents->QueryInterface(IID_PPV_ARGS(&mgrEvents)) == S_OK);
             DWORD cookie = 0;
-            Assert::IsTrue(mgr->Advise(mgrEvents, &cookie) == S_OK);
+            Assert::IsTrue(mgr->Advise(mgrEvents.Get(), &cookie) == S_OK);
 
             for (int i = 0; i < numPairs; i++)
             {
-                CComPtr<IPowerRenameItem> item;
+                Microsoft::WRL::ComPtr<IPowerRenameItem> item;
                 CMockPowerRenameItem::CreateInstance(testFileHelper.GetFullPath(renamePairs[i].originalName).c_str(),
                                                      renamePairs[i].originalName.c_str(),
                                                      renamePairs[i].depth,
@@ -83,11 +83,11 @@ namespace PowerRenameManagerTests
 
                 int itemId = 0;
                 Assert::IsTrue(item->GetId(&itemId) == S_OK);
-                mgr->AddItem(item);
+                mgr->AddItem(item.Get());
             }
 
             // TODO: Setup match and replace parameters
-            CComPtr<IPowerRenameRegEx> renRegEx;
+            Microsoft::WRL::ComPtr<IPowerRenameRegEx> renRegEx;
             Assert::IsTrue(mgr->GetRenameRegEx(&renRegEx) == S_OK);
             renRegEx->PutFlags(flags);
             renRegEx->PutSearchTerm(searchTerm.c_str());
@@ -124,41 +124,41 @@ namespace PowerRenameManagerTests
         }
         TEST_METHOD (CreateTest)
         {
-            CComPtr<IPowerRenameManager> mgr;
+            Microsoft::WRL::ComPtr<IPowerRenameManager> mgr;
             Assert::IsTrue(CPowerRenameManager::s_CreateInstance(&mgr) == S_OK);
         }
 
         TEST_METHOD (CreateAndShutdownTest)
         {
-            CComPtr<IPowerRenameManager> mgr;
+            Microsoft::WRL::ComPtr<IPowerRenameManager> mgr;
             Assert::IsTrue(CPowerRenameManager::s_CreateInstance(&mgr) == S_OK);
             Assert::IsTrue(mgr->Shutdown() == S_OK);
         }
 
         TEST_METHOD (AddItemTest)
         {
-            CComPtr<IPowerRenameManager> mgr;
+            Microsoft::WRL::ComPtr<IPowerRenameManager> mgr;
             Assert::IsTrue(CPowerRenameManager::s_CreateInstance(&mgr) == S_OK);
-            CComPtr<IPowerRenameItem> item;
+            Microsoft::WRL::ComPtr<IPowerRenameItem> item;
             CMockPowerRenameItem::CreateInstance(L"foo", L"foo", 0, false, SYSTEMTIME{ 0 }, &item);
-            mgr->AddItem(item);
+            mgr->AddItem(item.Get());
             Assert::IsTrue(mgr->Shutdown() == S_OK);
         }
 
         TEST_METHOD (VerifyRenameManagerEvents)
         {
-            CComPtr<IPowerRenameManager> mgr;
+            Microsoft::WRL::ComPtr<IPowerRenameManager> mgr;
             Assert::IsTrue(CPowerRenameManager::s_CreateInstance(&mgr) == S_OK);
             CMockPowerRenameManagerEvents* mockMgrEvents = new CMockPowerRenameManagerEvents();
-            CComPtr<IPowerRenameManagerEvents> mgrEvents;
+            Microsoft::WRL::ComPtr<IPowerRenameManagerEvents> mgrEvents;
             Assert::IsTrue(mockMgrEvents->QueryInterface(IID_PPV_ARGS(&mgrEvents)) == S_OK);
             DWORD cookie = 0;
-            Assert::IsTrue(mgr->Advise(mgrEvents, &cookie) == S_OK);
-            CComPtr<IPowerRenameItem> item;
+            Assert::IsTrue(mgr->Advise(mgrEvents.Get(), &cookie) == S_OK);
+            Microsoft::WRL::ComPtr<IPowerRenameItem> item;
             CMockPowerRenameItem::CreateInstance(L"foo", L"foo", 0, false, SYSTEMTIME{ 0 }, &item);
             int itemId = 0;
             Assert::IsTrue(item->GetId(&itemId) == S_OK);
-            mgr->AddItem(item);
+            mgr->AddItem(item.Get());
 
             Assert::IsTrue(mgr->Shutdown() == S_OK);
 
@@ -178,7 +178,7 @@ namespace PowerRenameManagerTests
         TEST_METHOD (InvalidRegexClearsPreviewAndBlocksApply)
         {
             const bool originalBoost = CSettingsInstance().GetUseBoostLib();
-            auto restoreSetting = boost::scope::make_scope_exit([&] { CSettingsInstance().SetUseBoostLib(originalBoost); });
+            auto restoreSetting = wil::scope_exit([&] { CSettingsInstance().SetUseBoostLib(originalBoost); });
 
             for (bool useBoost : { false, true })
             {
@@ -189,34 +189,35 @@ namespace PowerRenameManagerTests
                     Assert::IsTrue(files.AddFile(L"foo1.txt"));
                     Assert::IsTrue(files.AddFile(L"foo2.txt"));
 
-                    CComPtr<IPowerRenameManager> manager;
+                    Microsoft::WRL::ComPtr<IPowerRenameManager> manager;
                     Assert::IsTrue(SUCCEEDED(CPowerRenameManager::s_CreateInstance(&manager)));
-                    auto shutdown = boost::scope::make_scope_exit([&] { manager->Shutdown(); });
+                    auto shutdown = wil::scope_exit([&] { manager->Shutdown(); });
 
                     // Drive one batch at a time through the real worker, without the
                     // regex's automatic callbacks posting additional completion messages.
-                    CComPtr<IPowerRenameRegEx> regex;
+                    Microsoft::WRL::ComPtr<IPowerRenameRegEx> regex;
                     Assert::IsTrue(SUCCEEDED(CPowerRenameRegEx::s_CreateInstance(&regex)));
                     Assert::IsTrue(SUCCEEDED(regex->PutFlags(flags)));
                     Assert::IsTrue(SUCCEEDED(regex->PutSearchTerm(L"foo")));
                     Assert::IsTrue(SUCCEEDED(regex->PutReplaceTerm(L"bar")));
-                    Assert::IsTrue(SUCCEEDED(manager->PutRenameRegEx(regex)));
+                    Assert::IsTrue(SUCCEEDED(manager->PutRenameRegEx(regex.Get())));
 
-                    std::vector<CComPtr<IPowerRenameItem>> items;
+                    std::vector<Microsoft::WRL::ComPtr<IPowerRenameItem>> items;
                     for (const auto* name : { L"foo1.txt", L"foo2.txt" })
                     {
-                        CComPtr<IPowerRenameItem> item;
+                        Microsoft::WRL::ComPtr<IPowerRenameItem> item;
                         Assert::IsTrue(SUCCEEDED(CMockPowerRenameItem::CreateInstance(files.GetFullPath(name).c_str(), name, 0, false, SYSTEMTIME{}, &item)));
-                        Assert::IsTrue(SUCCEEDED(manager->AddItem(item)));
+                        Assert::IsTrue(SUCCEEDED(manager->AddItem(item.Get())));
                         items.push_back(item);
                     }
 
-                    CComPtr<CMockPowerRenameManagerEvents> events;
+                    Microsoft::WRL::ComPtr<CMockPowerRenameManagerEvents> events;
                     events.Attach(new CMockPowerRenameManagerEvents());
                     DWORD cookie = 0;
-                    Assert::IsTrue(SUCCEEDED(manager->Advise(events, &cookie)));
-                    CComQIPtr<IPowerRenameRegExEvents> regexEvents(manager);
-                    Assert::IsNotNull(regexEvents.p);
+                    Assert::IsTrue(SUCCEEDED(manager->Advise(events.Get(), &cookie)));
+                    Microsoft::WRL::ComPtr<IPowerRenameRegExEvents> regexEvents;
+                    Assert::IsTrue(SUCCEEDED(manager.As(&regexEvents)));
+                    Assert::IsNotNull(regexEvents.Get());
 
                     auto preview = [&] {
                         events->m_regExCompleted = false;
@@ -385,13 +386,13 @@ namespace PowerRenameManagerTests
             {
                 for (const auto errorStatus : errorStatuses)
                 {
-                    CComPtr<IPowerRenameRegEx> renRegEx;
+                    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renRegEx;
                     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renRegEx) == S_OK);
                     Assert::IsTrue(renRegEx->PutFlags(testCase.flags) == S_OK);
                     Assert::IsTrue(renRegEx->PutSearchTerm(L"foo") == S_OK);
                     Assert::IsTrue(renRegEx->PutReplaceTerm(L"bar") == S_OK);
 
-                    CComPtr<IPowerRenameItem> item;
+                    Microsoft::WRL::ComPtr<IPowerRenameItem> item;
                     Assert::IsTrue(SUCCEEDED(CMockPowerRenameItem::CreateInstance(testCase.name,
                         testCase.name,
                         testCase.isSubFolderContent ? 1u : 0u,
@@ -670,33 +671,34 @@ namespace PowerRenameManagerTests
             Assert::IsFalse(GetVolumePathNameW(unavailableVolume.c_str(), volumePath, ARRAYSIZE(volumePath)) != 0);
             Assert::IsFalse(GetVolumeInformationW(unavailableDrive.c_str(), nullptr, 0, nullptr, nullptr, nullptr, nullptr, 0) != 0);
 
-            CComPtr<IPowerRenameManager> manager;
+            Microsoft::WRL::ComPtr<IPowerRenameManager> manager;
             Assert::IsTrue(SUCCEEDED(CPowerRenameManager::s_CreateInstance(&manager)));
 
             // Configure an unattached regex so only the batch being tested posts completion.
-            CComPtr<IPowerRenameRegEx> regex;
+            Microsoft::WRL::ComPtr<IPowerRenameRegEx> regex;
             Assert::IsTrue(SUCCEEDED(CPowerRenameRegEx::s_CreateInstance(&regex)));
             Assert::IsTrue(SUCCEEDED(regex->PutSearchTerm(L"foo")));
             Assert::IsTrue(SUCCEEDED(regex->PutReplaceTerm(L"bar")));
-            Assert::IsTrue(SUCCEEDED(manager->PutRenameRegEx(regex)));
+            Assert::IsTrue(SUCCEEDED(manager->PutRenameRegEx(regex.Get())));
 
-            std::vector<CComPtr<IPowerRenameItem>> items;
+            std::vector<Microsoft::WRL::ComPtr<IPowerRenameItem>> items;
             for (const auto& parent : { unavailableVolume, unavailableDrive, std::wstring(directory) + L"\\" })
             {
-                CComPtr<IPowerRenameItem> item;
+                Microsoft::WRL::ComPtr<IPowerRenameItem> item;
                 Assert::IsTrue(SUCCEEDED(CMockPowerRenameItem::CreateInstance((parent + L"foo.txt").c_str(), L"foo.txt", 0, false, SYSTEMTIME{}, &item)));
                 Assert::IsTrue(SUCCEEDED(item->PutNewName(L"stale.txt")));
-                Assert::IsTrue(SUCCEEDED(manager->AddItem(item)));
+                Assert::IsTrue(SUCCEEDED(manager->AddItem(item.Get())));
                 items.push_back(item);
             }
 
-            CComPtr<CMockPowerRenameManagerEvents> events;
+            Microsoft::WRL::ComPtr<CMockPowerRenameManagerEvents> events;
             events.Attach(new CMockPowerRenameManagerEvents());
             DWORD cookie = 0;
-            Assert::IsTrue(SUCCEEDED(manager->Advise(events, &cookie)));
+            Assert::IsTrue(SUCCEEDED(manager->Advise(events.Get(), &cookie)));
 
-            CComQIPtr<IPowerRenameRegExEvents> regexEvents(manager);
-            Assert::IsNotNull(regexEvents.p);
+            Microsoft::WRL::ComPtr<IPowerRenameRegExEvents> regexEvents;
+            Assert::IsTrue(SUCCEEDED(manager.As(&regexEvents)));
+            Assert::IsNotNull(regexEvents.Get());
             Assert::IsTrue(SUCCEEDED(regexEvents->OnReplaceTermChanged(L"bar")));
 
             const ULONGLONG deadline = GetTickCount64() + 5000;
@@ -755,13 +757,13 @@ namespace PowerRenameManagerTests
                 const std::wstring path = std::wstring(volumePath) + original;
                 Assert::IsTrue(path.size() + 1 <= MAX_PATH, L"The expanded target path must fit so component validation is exercised.");
 
-                CComPtr<IPowerRenameRegEx> regex;
+                Microsoft::WRL::ComPtr<IPowerRenameRegEx> regex;
                 Assert::IsTrue(SUCCEEDED(CPowerRenameRegEx::s_CreateInstance(&regex)));
                 Assert::IsTrue(SUCCEEDED(regex->PutFlags(SentenceCase)));
                 Assert::IsTrue(SUCCEEDED(regex->PutSearchTerm(L"")));
                 Assert::IsTrue(SUCCEEDED(regex->PutReplaceTerm(L"")));
 
-                CComPtr<IPowerRenameItem> item;
+                Microsoft::WRL::ComPtr<IPowerRenameItem> item;
                 Assert::IsTrue(SUCCEEDED(CMockPowerRenameItem::CreateInstance(path.c_str(), original.c_str(), 0, false, SYSTEMTIME{}, &item)));
                 unsigned long index = 0;
                 const bool expectedRename = originalLength < maximumComponentLength;

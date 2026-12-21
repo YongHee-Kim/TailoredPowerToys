@@ -764,6 +764,7 @@ namespace SettingsGui
         slots[6] = { true, L"Power Display", L"PowerDisplay", L"PowerToys.PowerDisplayModuleInterface.dll", true, false };
         slots[7] = { true, L"Mouse Without Borders", L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll", false, false, false };
         slots[8] = { true, L"Display Toggle", L"DisplayToggle", L"PowerToys.DisplayToggleModuleInterface.dll", true, false, true };
+        slots[9] = { true, L"PowerRename", L"PowerRename", L"PowerToys.PowerRenameExt.dll", true, false, true };
 
         return slots;
     }

@@ -47,7 +47,7 @@ namespace SettingsUIUnitTests
             Assert::AreEqual(5, kGridRows);
             Assert::AreEqual(5, kGridCols);
             Assert::AreEqual(25, kGridSlotCount);
-            Assert::AreEqual(9, kModuleCount);
+            Assert::AreEqual(10, kModuleCount);
         }
 
         TEST_METHOD(DefaultCatalogMatchesExact25Slots)
@@ -61,7 +61,7 @@ namespace SettingsUIUnitTests
                 const wchar_t* dllFileName;
             };
 
-            constexpr std::array<ExpectedSlot, 9> expected = { {
+            constexpr std::array<ExpectedSlot, 10> expected = { {
                 { L"Always On Top", L"AlwaysOnTop", L"PowerToys.AlwaysOnTopModuleInterface.dll" },
                 { L"Grab And Move", L"GrabAndMove", L"PowerToys.GrabAndMoveModuleInterface.dll" },
                 { L"Shortcut Guide", L"Shortcut Guide", L"PowerToys.ShortcutGuideModuleInterface.dll" },
@@ -70,7 +70,8 @@ namespace SettingsUIUnitTests
                 { L"File Explorer Add-ons", L"File Explorer", L"PowerToys.powerpreview.dll" },
                 { L"Power Display", L"PowerDisplay", L"PowerToys.PowerDisplayModuleInterface.dll" },
                 { L"Mouse Without Borders", L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll" },
-                { L"Display Toggle", L"DisplayToggle", L"PowerToys.DisplayToggleModuleInterface.dll" }
+                { L"Display Toggle", L"DisplayToggle", L"PowerToys.DisplayToggleModuleInterface.dll" },
+                { L"PowerRename", L"PowerRename", L"PowerToys.PowerRenameExt.dll" }
             } };
 
             for (size_t i = 0; i < expected.size(); ++i)
@@ -117,7 +118,7 @@ namespace SettingsUIUnitTests
 
                 ApplyEnabledStatesFromJson(slots, input);
 
-                for (size_t i = 0; i < 9; ++i)
+                for (size_t i = 0; i < 10; ++i)
                 {
                     if (i == 7)
                     {
@@ -291,6 +292,7 @@ namespace SettingsUIUnitTests
             Assert::IsFalse(slots[6].built);
             Assert::IsFalse(slots[7].built);
             Assert::IsFalse(slots[8].built);
+            Assert::IsFalse(slots[9].built);
             Assert::AreEqual(3, CountBuiltModules(slots));
         }
 

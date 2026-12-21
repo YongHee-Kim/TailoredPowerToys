@@ -37,18 +37,18 @@ namespace WICMetadataExtractorTests
     // Generate an original one-pixel image so sequence tests need no new binary fixtures.
     void WriteJpegWithCreators(const std::wstring& filePath, const std::vector<std::wstring>& creators)
     {
-        CComPtr<IWICImagingFactory> factory;
-        Assert::IsTrue(SUCCEEDED(factory.CoCreateInstance(CLSID_WICImagingFactory)));
+        Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
+        Assert::IsTrue(SUCCEEDED(::CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))));
 
-        CComPtr<IWICStream> stream;
+        Microsoft::WRL::ComPtr<IWICStream> stream;
         Assert::IsTrue(SUCCEEDED(factory->CreateStream(&stream)));
         Assert::IsTrue(SUCCEEDED(stream->InitializeFromFilename(filePath.c_str(), GENERIC_WRITE)));
 
-        CComPtr<IWICBitmapEncoder> encoder;
+        Microsoft::WRL::ComPtr<IWICBitmapEncoder> encoder;
         Assert::IsTrue(SUCCEEDED(factory->CreateEncoder(GUID_ContainerFormatJpeg, nullptr, &encoder)));
-        Assert::IsTrue(SUCCEEDED(encoder->Initialize(stream, WICBitmapEncoderNoCache)));
+        Assert::IsTrue(SUCCEEDED(encoder->Initialize(stream.Get(), WICBitmapEncoderNoCache)));
 
-        CComPtr<IWICBitmapFrameEncode> frame;
+        Microsoft::WRL::ComPtr<IWICBitmapFrameEncode> frame;
         Assert::IsTrue(SUCCEEDED(encoder->CreateNewFrame(&frame, nullptr)));
         Assert::IsTrue(SUCCEEDED(frame->Initialize(nullptr)));
         Assert::IsTrue(SUCCEEDED(frame->SetSize(1, 1)));
@@ -56,7 +56,7 @@ namespace WICMetadataExtractorTests
         Assert::IsTrue(SUCCEEDED(frame->SetPixelFormat(&pixelFormat)));
         Assert::IsTrue(IsEqualGUID(GUID_WICPixelFormat24bppBGR, pixelFormat));
 
-        CComPtr<IWICMetadataQueryWriter> sequenceWriter;
+        Microsoft::WRL::ComPtr<IWICMetadataQueryWriter> sequenceWriter;
         Assert::IsTrue(SUCCEEDED(factory->CreateQueryWriter(GUID_MetadataFormatXMPSeq, nullptr, &sequenceWriter)));
         for (size_t i = 0; i < creators.size(); ++i)
         {
@@ -68,18 +68,18 @@ namespace WICMetadataExtractorTests
             Assert::IsTrue(SUCCEEDED(sequenceWriter->SetMetadataByName(path.c_str(), &creator)));
         }
 
-        CComPtr<IWICMetadataQueryWriter> xmpWriter;
+        Microsoft::WRL::ComPtr<IWICMetadataQueryWriter> xmpWriter;
         Assert::IsTrue(SUCCEEDED(factory->CreateQueryWriter(GUID_MetadataFormatXMP, nullptr, &xmpWriter)));
         PROPVARIANT sequence{};
         sequence.vt = VT_UNKNOWN;
-        sequence.punkVal = sequenceWriter;
+        sequence.punkVal = sequenceWriter.Get();
         Assert::IsTrue(SUCCEEDED(xmpWriter->SetMetadataByName(L"/dc:creator", &sequence)));
 
-        CComPtr<IWICMetadataQueryWriter> frameWriter;
+        Microsoft::WRL::ComPtr<IWICMetadataQueryWriter> frameWriter;
         Assert::IsTrue(SUCCEEDED(frame->GetMetadataQueryWriter(&frameWriter)));
         PROPVARIANT xmp{};
         xmp.vt = VT_UNKNOWN;
-        xmp.punkVal = xmpWriter;
+        xmp.punkVal = xmpWriter.Get();
         Assert::IsTrue(SUCCEEDED(frameWriter->SetMetadataByName(L"/", &xmp)));
 
         BYTE pixel[3]{};

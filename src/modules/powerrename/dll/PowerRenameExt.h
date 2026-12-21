@@ -70,7 +70,7 @@ private:
 
     std::atomic<long> m_refCount = 1;
     HBITMAP m_hbmpIcon = nullptr;
-    CComPtr<IDataObject> m_spdo;
+    Microsoft::WRL::ComPtr<IDataObject> m_spdo;
 
     Shared::Trace::ETWTrace m_etwTrace{ L"PowerRenameExt" };
 };

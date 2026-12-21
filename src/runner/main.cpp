@@ -72,6 +72,7 @@ namespace
         { L"PowerDisplay", L"PowerToys.PowerDisplayModuleInterface.dll", DefaultEnabled::Yes, powertoys_gpo::getConfiguredPowerDisplayEnabledValue },
         { L"MouseWithoutBorders", L"PowerToys.MouseWithoutBordersModuleInterface.dll", DefaultEnabled::No, powertoys_gpo::getConfiguredMouseWithoutBordersEnabledValue },
         { L"DisplayToggle", L"PowerToys.DisplayToggleModuleInterface.dll", DefaultEnabled::Yes },
+        { L"PowerRename", L"PowerToys.PowerRenameExt.dll", DefaultEnabled::Yes, powertoys_gpo::getConfiguredPowerRenameEnabledValue },
     };
 
     const wchar_t PT_URI_PROTOCOL_SCHEME[] = L"powertoys://";

@@ -13,7 +13,8 @@
 #include <malloc.h>
 #include <memory.h>
 #include <cwchar>
-#include <atlbase.h>
+#include <wrl/client.h>
+#include <wil/resource.h>
 #include <strsafe.h>
 #include <pathcch.h>
 #include <shobjidl.h>

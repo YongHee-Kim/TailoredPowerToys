@@ -20,7 +20,7 @@ TEST_CLASS_INITIALIZE(ClassInitialize)
 
 TEST_METHOD(VerifyMatchAllWildcardUseRegEx)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -52,7 +52,7 @@ TEST_METHOD(VerifyReplaceFirstWildCardUseRegexMatchAllOccurrences)
 
 TEST_METHOD(VerifyHandleCapturingGroups)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions | CaseSensitive;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -84,7 +84,7 @@ TEST_METHOD(VerifyHandleCapturingGroups)
 
 TEST_METHOD (VerifyFileAttributesNoPadding)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions ;
     SYSTEMTIME fileTime = SYSTEMTIME{ 2020, 7, 3, 22, 15, 6, 42, 453 };
@@ -110,7 +110,7 @@ TEST_METHOD (VerifyFileAttributesNoPadding)
 
 TEST_METHOD (VerifyFileAttributesPadding)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -135,7 +135,7 @@ TEST_METHOD (VerifyFileAttributesPadding)
 
 TEST_METHOD (VerifyFileAttributesMonthAndDayNames)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -191,7 +191,7 @@ TEST_METHOD(VerifyLookbehindFails)
         { L"(?<!E12).*", L"Foo", L"AAAAAA", nullptr },
     };
 
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     Assert::IsTrue(renameRegEx->PutFlags(UseRegularExpressions) == S_OK);
 
@@ -209,7 +209,7 @@ TEST_METHOD(VerifyLookbehindFails)
 
 TEST_METHOD (Verify12and24HourTimeFormats)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);

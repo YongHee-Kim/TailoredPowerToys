@@ -3,7 +3,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <boost/scope/scope_exit.hpp>
+#include <wil/resource.h>
 
 #include "Renaming.h"
 #include <Helpers.h>
@@ -33,7 +33,7 @@ static bool IsSameName(_In_ PCWSTR first, _In_ PCWSTR second)
     return normalize(first) == normalize(second);
 }
 
-bool DoRename(CComPtr<IPowerRenameRegEx>& spRenameRegEx, unsigned long& itemEnumIndex, CComPtr<IPowerRenameItem>& spItem)
+bool DoRename(Microsoft::WRL::ComPtr<IPowerRenameRegEx>& spRenameRegEx, unsigned long& itemEnumIndex, Microsoft::WRL::ComPtr<IPowerRenameItem>& spItem)
 {
     constexpr DWORD casingFlags = Uppercase | Lowercase | TitleCase | SentenceCase | Capitalized;
     bool searchTermValid = false;
@@ -106,11 +106,11 @@ bool DoRename(CComPtr<IPowerRenameRegEx>& spRenameRegEx, unsigned long& itemEnum
     }
 
     PWSTR originalName = nullptr;
-    auto freeOriginalName = boost::scope::make_scope_exit([&] { CoTaskMemFree(originalName); });
+    auto freeOriginalName = wil::scope_exit([&] { CoTaskMemFree(originalName); });
     winrt::check_hresult(spItem->GetOriginalName(&originalName));
 
     PWSTR currentNewName = nullptr;
-    auto freeCurrentNewName = boost::scope::make_scope_exit([&] { CoTaskMemFree(currentNewName); });
+    auto freeCurrentNewName = wil::scope_exit([&] { CoTaskMemFree(currentNewName); });
     winrt::check_hresult(spItem->GetNewName(&currentNewName));
 
     wchar_t sourceName[MAX_PATH] = { 0 };
@@ -154,8 +154,7 @@ bool DoRename(CComPtr<IPowerRenameRegEx>& spRenameRegEx, unsigned long& itemEnum
         // Note: filePathStr was already obtained and saved earlier for reuse
 
         // Get metadata type using the interface method
-        PowerRenameLib::MetadataType metadataType;
-        HRESULT hr = spRenameRegEx->GetMetadataType(&metadataType);
+        hr = spRenameRegEx->GetMetadataType(&metadataType);
         if (FAILED(hr))
         {
             // Fallback to default metadata type if call fails
@@ -196,7 +195,7 @@ bool DoRename(CComPtr<IPowerRenameRegEx>& spRenameRegEx, unsigned long& itemEnum
     }
 
     PWSTR newName = nullptr;
-    auto freeNewName = boost::scope::make_scope_exit([&] { CoTaskMemFree(newName); });
+    auto freeNewName = wil::scope_exit([&] { CoTaskMemFree(newName); });
 
     const HRESULT replaceResult = spRenameRegEx->Replace(sourceName, &newName, itemEnumIndex);
 

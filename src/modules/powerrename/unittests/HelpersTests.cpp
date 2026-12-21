@@ -3,7 +3,6 @@
 #include "Settings.h"
 #include "MetadataPatternExtractor.h"
 #include "MetadataTypes.h"
-#include "..\PowerRenameUILib\PowerRenameXAML\ExplorerItemState.h"
 
 #include <atomic>
 #include <filesystem>
@@ -839,58 +838,6 @@ namespace HelpersTests
         }
     };
 
-    // Tests ExplorerItem's visual-state selection without constructing a UI.
-    TEST_CLASS (ExplorerItemStateTests)
-    {
-    public:
-        TEST_METHOD (NormalStatusesDoNotHighlight)
-        {
-            // Preserve the existing Normal mapping for the currently unused AlreadyExists
-            // status.
-            for (auto status : { PowerRenameItemRenameStatus::Init, PowerRenameItemRenameStatus::ItemNameAlreadyExists })
-            {
-                for (bool hasRenameCandidate : { false, true })
-                {
-                    const auto state = PowerRenameItemRenameStatusToString(status, hasRenameCandidate);
-                    Assert::AreEqual(L"Normal", state.c_str());
-                }
-            }
-        }
-
-        TEST_METHOD (ShouldRenameRequiresCandidateToHighlight)
-        {
-            const auto withoutCandidate = PowerRenameItemRenameStatusToString(PowerRenameItemRenameStatus::ShouldRename, false);
-            Assert::AreEqual(L"Normal", withoutCandidate.c_str());
-            const auto withCandidate = PowerRenameItemRenameStatusToString(PowerRenameItemRenameStatus::ShouldRename, true);
-            Assert::AreEqual(L"Highlight", withCandidate.c_str());
-        }
-
-        TEST_METHOD (ErrorsRemainVisibleWithOrWithoutCandidate)
-        {
-            for (auto status : {
-                     PowerRenameItemRenameStatus::ItemNameInvalidChar,
-                     PowerRenameItemRenameStatus::ItemNameTooLong,
-                     PowerRenameItemRenameStatus::ItemUnavailable })
-            {
-                for (bool hasRenameCandidate : { false, true })
-                {
-                    const auto state = PowerRenameItemRenameStatusToString(status, hasRenameCandidate);
-                    Assert::AreEqual(L"Error", state.c_str());
-                }
-            }
-        }
-
-        TEST_METHOD (InvalidStatusIsRejected)
-        {
-            for (bool hasRenameCandidate : { false, true })
-            {
-                Assert::ExpectException<std::invalid_argument>([hasRenameCandidate] {
-                    PowerRenameItemRenameStatusToString(static_cast<PowerRenameItemRenameStatus>(-1), hasRenameCandidate);
-                });
-            }
-        }
-    };
-
     namespace
     {
         struct ComTrackingCounters
@@ -1181,10 +1128,10 @@ namespace HelpersTests
         TEST_METHOD(ShellItemArray_FirstItemRenamable_ReturnsTrueAndZeroLeaks)
         {
             ComTrackingCounters counters;
-            CComPtr<IShellItemArray> arr;
+            Microsoft::WRL::ComPtr<IShellItemArray> arr;
             arr.Attach(new TrackingShellItemArray({ SFGAO_CANRENAME, 0, SFGAO_CANRENAME }, counters));
 
-            Assert::IsTrue(ShellItemArrayContainsRenamableItem(arr));
+            Assert::IsTrue(ShellItemArrayContainsRenamableItem(arr.Get()));
             Assert::AreEqual(1, counters.enumsCreated.load());
             Assert::AreEqual(1, counters.enumsDestroyed.load());
             Assert::AreEqual(0, counters.enumOutstandingRefs.load());
@@ -1196,10 +1143,10 @@ namespace HelpersTests
         TEST_METHOD(ShellItemArray_LaterItemRenamable_ReturnsTrueAndZeroLeaks)
         {
             ComTrackingCounters counters;
-            CComPtr<IShellItemArray> arr;
+            Microsoft::WRL::ComPtr<IShellItemArray> arr;
             arr.Attach(new TrackingShellItemArray({ 0, SFGAO_READONLY, SFGAO_CANRENAME, 0 }, counters));
 
-            Assert::IsTrue(ShellItemArrayContainsRenamableItem(arr));
+            Assert::IsTrue(ShellItemArrayContainsRenamableItem(arr.Get()));
             Assert::AreEqual(1, counters.enumsCreated.load());
             Assert::AreEqual(1, counters.enumsDestroyed.load());
             Assert::AreEqual(0, counters.enumOutstandingRefs.load());
@@ -1211,10 +1158,10 @@ namespace HelpersTests
         TEST_METHOD(ShellItemArray_NoItemRenamable_ReturnsFalseAndZeroLeaks)
         {
             ComTrackingCounters counters;
-            CComPtr<IShellItemArray> arr;
+            Microsoft::WRL::ComPtr<IShellItemArray> arr;
             arr.Attach(new TrackingShellItemArray({ 0, SFGAO_READONLY, SFGAO_FOLDER }, counters));
 
-            Assert::IsFalse(ShellItemArrayContainsRenamableItem(arr));
+            Assert::IsFalse(ShellItemArrayContainsRenamableItem(arr.Get()));
             Assert::AreEqual(1, counters.enumsCreated.load());
             Assert::AreEqual(1, counters.enumsDestroyed.load());
             Assert::AreEqual(0, counters.enumOutstandingRefs.load());
@@ -1228,10 +1175,10 @@ namespace HelpersTests
             Assert::IsFalse(ShellItemArrayContainsRenamableItem(nullptr));
 
             ComTrackingCounters counters;
-            CComPtr<IShellItemArray> arr;
+            Microsoft::WRL::ComPtr<IShellItemArray> arr;
             arr.Attach(new TrackingShellItemArray({}, counters));
 
-            Assert::IsFalse(ShellItemArrayContainsRenamableItem(arr));
+            Assert::IsFalse(ShellItemArrayContainsRenamableItem(arr.Get()));
             Assert::AreEqual(1, counters.enumsCreated.load());
             Assert::AreEqual(1, counters.enumsDestroyed.load());
             Assert::AreEqual(0, counters.enumOutstandingRefs.load());
@@ -1243,10 +1190,10 @@ namespace HelpersTests
         TEST_METHOD(DataObjectContainsRenamableItem_MultipleItems_ZeroLeaks)
         {
             ComTrackingCounters counters;
-            CComPtr<IShellItemArray> arr;
+            Microsoft::WRL::ComPtr<IShellItemArray> arr;
             arr.Attach(new TrackingShellItemArray({ 0, SFGAO_READONLY, SFGAO_CANRENAME }, counters));
 
-            Assert::IsTrue(DataObjectContainsRenamableItem(arr));
+            Assert::IsTrue(DataObjectContainsRenamableItem(arr.Get()));
             Assert::AreEqual(1, counters.enumsCreated.load());
             Assert::AreEqual(1, counters.enumsDestroyed.load());
             Assert::AreEqual(0, counters.enumOutstandingRefs.load());
@@ -1255,10 +1202,10 @@ namespace HelpersTests
             Assert::AreEqual(0, counters.itemOutstandingRefs.load());
 
             ComTrackingCounters noMatchCounters;
-            CComPtr<IShellItemArray> nonRenamableArr;
+            Microsoft::WRL::ComPtr<IShellItemArray> nonRenamableArr;
             nonRenamableArr.Attach(new TrackingShellItemArray({ 0, SFGAO_READONLY }, noMatchCounters));
 
-            Assert::IsFalse(DataObjectContainsRenamableItem(nonRenamableArr));
+            Assert::IsFalse(DataObjectContainsRenamableItem(nonRenamableArr.Get()));
             Assert::AreEqual(1, noMatchCounters.enumsCreated.load());
             Assert::AreEqual(1, noMatchCounters.enumsDestroyed.load());
             Assert::AreEqual(0, noMatchCounters.enumOutstandingRefs.load());

@@ -32,8 +32,8 @@ public:
     {
     }
 
-    CComPtr<IPowerRenameItem> m_itemRenamed;
-    CComPtr<IPowerRenameItem> m_itemError;
+    Microsoft::WRL::ComPtr<IPowerRenameItem> m_itemRenamed;
+    Microsoft::WRL::ComPtr<IPowerRenameItem> m_itemError;
     bool m_regExStarted = false;
     bool m_regExCanceled = false;
     bool m_regExCompleted = false;

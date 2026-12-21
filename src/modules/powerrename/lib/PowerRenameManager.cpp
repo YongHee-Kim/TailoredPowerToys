@@ -1,5 +1,5 @@
 #include "pch.h"
-#include <boost/scope/scope_exit.hpp>
+#include <wil/resource.h>
 #include <common/logger/logger.h>
 #include "PowerRenameManager.h"
 #include "PowerRenameRegEx.h" // Default RegEx handler
@@ -416,7 +416,7 @@ IFACEMETHODIMP CPowerRenameManager::GetRenameRegEx(_COM_Outptr_ IPowerRenameRegE
     HRESULT hr = _EnsureRegEx();
     if (SUCCEEDED(hr))
     {
-        *ppRegEx = m_spRegEx;
+        *ppRegEx = m_spRegEx.Get();
         (*ppRegEx)->AddRef();
     }
     return hr;
@@ -436,7 +436,7 @@ IFACEMETHODIMP CPowerRenameManager::GetRenameItemFactory(_COM_Outptr_ IPowerRena
     if (m_spItemFactory)
     {
         hr = S_OK;
-        *ppItemFactory = m_spItemFactory;
+        *ppItemFactory = m_spItemFactory.Get();
         (*ppItemFactory)->AddRef();
     }
     return hr;
@@ -537,7 +537,7 @@ struct WorkerThreadData
     HANDLE startEvent = nullptr;
     HANDLE cancelEvent = nullptr;
     HWND hwndParent = nullptr;
-    CComPtr<IPowerRenameManager> spsrm;
+    Microsoft::WRL::ComPtr<IPowerRenameManager> spsrm;
 };
 
 // Msg-only worker window proc for communication from our worker threads
@@ -579,10 +579,10 @@ LRESULT CPowerRenameManager::_WndProc(_In_ HWND hwnd, _In_ UINT msg, _In_ WPARAM
     case SRM_REGEX_ITEM_RENAMED_KEEP_UI:
     {
         int id = static_cast<int>(lParam);
-        CComPtr<IPowerRenameItem> spItem;
+        Microsoft::WRL::ComPtr<IPowerRenameItem> spItem;
         if (SUCCEEDED(GetItemById(id, &spItem)))
         {
-            _OnRename(spItem);
+            _OnRename(spItem.Get());
         }
         break;
     }
@@ -624,7 +624,7 @@ void CPowerRenameManager::_LogOperationTelemetry()
     std::map<std::wstring, int> extensionsMap;
     for (UINT i = 0; i < totalItemCount; i++)
     {
-        CComPtr<IPowerRenameItem> spItem;
+        Microsoft::WRL::ComPtr<IPowerRenameItem> spItem;
         if (SUCCEEDED(GetItemByIndex(i, &spItem)))
         {
             PWSTR originalName;
@@ -765,11 +765,11 @@ DWORD WINAPI CPowerRenameManager::s_fileOpWorkerThread(_In_ void* pv)
             // Wait to be told we can begin
             if (WaitForSingleObject(pwtd->startEvent, INFINITE) == WAIT_OBJECT_0)
             {
-                CComPtr<IPowerRenameRegEx> spRenameRegEx;
+                Microsoft::WRL::ComPtr<IPowerRenameRegEx> spRenameRegEx;
                 if (SUCCEEDED(pwtd->spsrm->GetRenameRegEx(&spRenameRegEx)))
                 {
                     // Create IFileOperation interface
-                    CComPtr<IFileOperation> spFileOp;
+                    Microsoft::WRL::ComPtr<IFileOperation> spFileOp;
                     if (SUCCEEDED(CoCreateInstance(CLSID_FileOperation, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&spFileOp))))
                     {
                         DWORD flags = 0;
@@ -785,7 +785,7 @@ DWORD WINAPI CPowerRenameManager::s_fileOpWorkerThread(_In_ void* pv)
                         UINT maxDepth = 0;
                         for (UINT u = 0; u < itemCount; u++)
                         {
-                            CComPtr<IPowerRenameItem> spItem;
+                            Microsoft::WRL::ComPtr<IPowerRenameItem> spItem;
                             if (SUCCEEDED(pwtd->spsrm->GetItemByIndex(u, &spItem)))
                             {
                                 UINT depth = 0;
@@ -804,7 +804,7 @@ DWORD WINAPI CPowerRenameManager::s_fileOpWorkerThread(_In_ void* pv)
 
                         for (UINT u = 0; u < itemCount; u++)
                         {
-                            CComPtr<IPowerRenameItem> spItem;
+                            Microsoft::WRL::ComPtr<IPowerRenameItem> spItem;
                             if (SUCCEEDED(pwtd->spsrm->GetItemByIndex(u, &spItem)))
                             {
                                 UINT depth = 0;
@@ -818,7 +818,7 @@ DWORD WINAPI CPowerRenameManager::s_fileOpWorkerThread(_In_ void* pv)
                         {
                             for (auto it : matrix[v])
                             {
-                                CComPtr<IPowerRenameItem> spItem;
+                                Microsoft::WRL::ComPtr<IPowerRenameItem> spItem;
                                 if (SUCCEEDED(pwtd->spsrm->GetItemByIndex(it, &spItem)))
                                 {
                                     bool shouldRename = false;
@@ -827,10 +827,10 @@ DWORD WINAPI CPowerRenameManager::s_fileOpWorkerThread(_In_ void* pv)
                                         PWSTR newName = nullptr;
                                         if (SUCCEEDED(spItem->GetNewName(&newName)))
                                         {
-                                            CComPtr<IShellItem> spShellItem;
+                                            Microsoft::WRL::ComPtr<IShellItem> spShellItem;
                                             if (SUCCEEDED(spItem->GetShellItem(&spShellItem)))
                                             {
-                                                spFileOp->RenameItem(spShellItem, newName, nullptr);
+                                                spFileOp->RenameItem(spShellItem.Get(), newName, nullptr);
                                                 if (!closeUIWindowAfterRenaming)
                                                 {
                                                     // Update item data
@@ -963,9 +963,9 @@ DWORD WINAPI CPowerRenameManager::s_regexWorkerThread(_In_ void* pv)
     try
     {
         winrt::check_hresult(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE));
-        auto uninitialize = boost::scope::make_scope_exit([] { CoUninitialize(); });
+        auto uninitialize = wil::scope_exit([] { CoUninitialize(); });
         // Release WorkerThreadData (which holds a COM pointer) before CoUninitialize().
-        auto releaseThreadData = boost::scope::make_scope_exit([&] { pwtd.reset(); });
+        auto releaseThreadData = wil::scope_exit([&] { pwtd.reset(); });
         if (pwtd)
         {
             PostMessage(pwtd->hwndManager, SRM_REGEX_STARTED, GetCurrentThreadId(), 0);
@@ -973,7 +973,7 @@ DWORD WINAPI CPowerRenameManager::s_regexWorkerThread(_In_ void* pv)
             // Wait to be told we can begin
             if (WaitForSingleObject(pwtd->startEvent, INFINITE) == WAIT_OBJECT_0)
             {
-                CComPtr<IPowerRenameRegEx> spRenameRegEx;
+                Microsoft::WRL::ComPtr<IPowerRenameRegEx> spRenameRegEx;
 
                 winrt::check_hresult(pwtd->spsrm->GetRenameRegEx(&spRenameRegEx));
 
@@ -992,7 +992,7 @@ DWORD WINAPI CPowerRenameManager::s_regexWorkerThread(_In_ void* pv)
                         break;
                     }
 
-                    CComPtr<IPowerRenameItem> spItem;
+                    Microsoft::WRL::ComPtr<IPowerRenameItem> spItem;
                     winrt::check_hresult(pwtd->spsrm->GetItemByIndex(u, &spItem));
 
                     DoRename(spRenameRegEx, itemEnumIndex, spItem);

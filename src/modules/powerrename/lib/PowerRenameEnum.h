@@ -27,8 +27,8 @@ protected:
     HRESULT _Init(_In_ IUnknown* pdo, _In_ IPowerRenameManager* pManager);
     HRESULT _ParseEnumItems(_In_ IEnumShellItems* pesi, _In_ int depth = 0);
 
-    CComPtr<IPowerRenameManager> m_spsrm;
-    CComPtr<IUnknown> m_spdo;
+    Microsoft::WRL::ComPtr<IPowerRenameManager> m_spsrm;
+    Microsoft::WRL::ComPtr<IUnknown> m_spdo;
     bool m_canceled = false;
     long m_refCount = 0;
 };

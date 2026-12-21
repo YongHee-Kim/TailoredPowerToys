@@ -777,11 +777,11 @@ HRESULT GetMetadataFileName(_Out_ PWSTR result, UINT cchMax, _In_ PCWSTR source,
 HRESULT GetShellItemArrayFromDataObject(_In_ IUnknown* dataSource, _COM_Outptr_ IShellItemArray** items)
 {
     *items = nullptr;
-    CComPtr<IDataObject> dataObj;
+    Microsoft::WRL::ComPtr<IDataObject> dataObj;
     HRESULT hr;
     if (SUCCEEDED(dataSource->QueryInterface(IID_PPV_ARGS(&dataObj))))
     {
-        hr = SHCreateShellItemArrayFromDataObject(dataObj, IID_PPV_ARGS(items));
+        hr = SHCreateShellItemArrayFromDataObject(dataObj.Get(), IID_PPV_ARGS(items));
     }
     else
     {
@@ -963,13 +963,13 @@ bool ShellItemArrayContainsRenamableItem(_In_ IShellItemArray* shellItemArray)
         return false;
     }
 
-    CComPtr<IEnumShellItems> spesi;
+    Microsoft::WRL::ComPtr<IEnumShellItems> spesi;
     if (SUCCEEDED(shellItemArray->EnumItems(&spesi)) && spesi)
     {
         while (true)
         {
             ULONG celtFetched = 0;
-            CComPtr<IShellItem> spsi;
+            Microsoft::WRL::ComPtr<IShellItem> spsi;
             if (S_OK != spesi->Next(1, &spsi, &celtFetched))
             {
                 break;
@@ -991,10 +991,10 @@ bool ShellItemArrayContainsRenamableItem(_In_ IShellItemArray* shellItemArray)
 // We do not enumerate child items - only items the user selected.
 bool DataObjectContainsRenamableItem(_In_ IUnknown* dataSource)
 {
-    CComPtr<IShellItemArray> spsia;
+    Microsoft::WRL::ComPtr<IShellItemArray> spsia;
     if (dataSource && SUCCEEDED(GetShellItemArrayFromDataObject(dataSource, &spsia)) && spsia)
     {
-        return ShellItemArrayContainsRenamableItem(spsia);
+        return ShellItemArrayContainsRenamableItem(spsia.Get());
     }
     return false;
 }

@@ -3,5 +3,6 @@
 #define NOMINMAX
 #include "targetver.h"
 
-#include <atlbase.h>
+#include <wrl/client.h>
+#include <wil/resource.h>
 #include "CppUnitTestInclude.h"

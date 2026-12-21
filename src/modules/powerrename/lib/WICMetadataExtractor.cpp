@@ -407,13 +407,13 @@ WICMetadataExtractor::WICMetadataExtractor() = default;
 
 WICMetadataExtractor::~WICMetadataExtractor() = default;
 
-CComPtr<IWICImagingFactory> WICMetadataExtractor::GetWICFactory()
+Microsoft::WRL::ComPtr<IWICImagingFactory> WICMetadataExtractor::GetWICFactory()
 {
     // The caller owns COM initialization. Cached extractors can be static,
     // so keep factories operation-local: releasing WIC at DLL detach can invoke
     // Media Foundation shutdown under the loader lock.
-    CComPtr<IWICImagingFactory> factory;
-    if (FAILED(factory.CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER)))
+    Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
+    if (FAILED(::CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))))
     {
         return nullptr;
     }
@@ -433,7 +433,7 @@ bool WICMetadataExtractor::LoadEXIFMetadata(
     const std::wstring& filePath,
     EXIFMetadata& outMetadata)
 {
-    CComPtr<IWICMetadataQueryReader> reader;
+    Microsoft::WRL::ComPtr<IWICMetadataQueryReader> reader;
 
     if (!PathFileExistsW(filePath.c_str()))
     {
@@ -454,7 +454,7 @@ bool WICMetadataExtractor::LoadEXIFMetadata(
         return false;
     }
 
-    CComPtr<IWICBitmapFrameDecode> frame;
+    Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
     if (FAILED(decoder->GetFrame(0, &frame)))
     {
 #ifdef _DEBUG
@@ -464,7 +464,7 @@ bool WICMetadataExtractor::LoadEXIFMetadata(
         return false;
     }
 
-    reader = GetMetadataReader(decoder);
+    reader = GetMetadataReader(decoder.Get());
     if (!reader)
     {
         // No metadata is not necessarily an error - just means the file has no EXIF data
@@ -472,10 +472,10 @@ bool WICMetadataExtractor::LoadEXIFMetadata(
     }
 
     // Detect container format to determine correct metadata paths
-    MetadataPathFormat pathFormat = GetMetadataPathFormatFromDecoder(decoder);
+    MetadataPathFormat pathFormat = GetMetadataPathFormatFromDecoder(decoder.Get());
 
-    ExtractAllEXIFFields(reader, outMetadata, pathFormat);
-    ExtractGPSData(reader, outMetadata, pathFormat);
+    ExtractAllEXIFFields(reader.Get(), outMetadata, pathFormat);
+    ExtractGPSData(reader.Get(), outMetadata, pathFormat);
 
     return true;
 }
@@ -485,7 +485,7 @@ void WICMetadataExtractor::ClearCache()
     cache.ClearAll();
 }
 
-CComPtr<IWICBitmapDecoder> WICMetadataExtractor::CreateDecoder(const std::wstring& filePath)
+Microsoft::WRL::ComPtr<IWICBitmapDecoder> WICMetadataExtractor::CreateDecoder(const std::wstring& filePath)
 {
     auto factory = GetWICFactory();
     if (!factory)
@@ -493,7 +493,7 @@ CComPtr<IWICBitmapDecoder> WICMetadataExtractor::CreateDecoder(const std::wstrin
         return nullptr;
     }
     
-    CComPtr<IWICBitmapDecoder> decoder;
+    Microsoft::WRL::ComPtr<IWICBitmapDecoder> decoder;
     HRESULT hr = factory->CreateDecoderFromFilename(
         filePath.c_str(),
         nullptr,
@@ -510,20 +510,20 @@ CComPtr<IWICBitmapDecoder> WICMetadataExtractor::CreateDecoder(const std::wstrin
     return decoder;
 }
 
-CComPtr<IWICMetadataQueryReader> WICMetadataExtractor::GetMetadataReader(IWICBitmapDecoder* decoder)
+Microsoft::WRL::ComPtr<IWICMetadataQueryReader> WICMetadataExtractor::GetMetadataReader(IWICBitmapDecoder* decoder)
 {
     if (!decoder)
     {
         return nullptr;
     }
 
-    CComPtr<IWICBitmapFrameDecode> frame;
+    Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
     if (FAILED(decoder->GetFrame(0, &frame)))
     {
         return nullptr;
     }
 
-    CComPtr<IWICMetadataQueryReader> reader;
+    Microsoft::WRL::ComPtr<IWICMetadataQueryReader> reader;
     frame->GetMetadataQueryReader(&reader);
 
     return reader;
@@ -1010,7 +1010,7 @@ bool WICMetadataExtractor::LoadXMPMetadata(
         return false;
     }
 
-    CComPtr<IWICBitmapFrameDecode> frame;
+    Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
     if (FAILED(decoder->GetFrame(0, &frame)))
     {
 #ifdef _DEBUG
@@ -1020,14 +1020,14 @@ bool WICMetadataExtractor::LoadXMPMetadata(
         return false;
     }
 
-    CComPtr<IWICMetadataQueryReader> rootReader;
+    Microsoft::WRL::ComPtr<IWICMetadataQueryReader> rootReader;
     if (FAILED(frame->GetMetadataQueryReader(&rootReader)))
     {
         // No metadata is not necessarily an error - just means the file has no XMP data
         return false;
     }
 
-    ExtractAllXMPFields(rootReader, outMetadata);
+    ExtractAllXMPFields(rootReader.Get(), outMetadata);
 
     return true;
 }

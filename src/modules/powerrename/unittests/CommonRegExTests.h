@@ -23,7 +23,7 @@ struct SearchReplaceExpected
 
 TEST_METHOD (GeneralReplaceTest)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     PWSTR result = nullptr;
     Assert::IsTrue(renameRegEx->PutSearchTerm(L"foo") == S_OK);
@@ -36,7 +36,7 @@ TEST_METHOD (GeneralReplaceTest)
 
 TEST_METHOD (ReplaceNoMatch)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     PWSTR result = nullptr;
     Assert::IsTrue(renameRegEx->PutSearchTerm(L"notfound") == S_OK);
@@ -49,7 +49,7 @@ TEST_METHOD (ReplaceNoMatch)
 
 TEST_METHOD (InvalidExpressionIsValidationFailure)
 {
-    CComPtr<IPowerRenameRegEx> regex;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> regex;
     Assert::IsTrue(SUCCEEDED(CPowerRenameRegEx::s_CreateInstance(&regex)));
     Assert::IsTrue(SUCCEEDED(regex->PutReplaceTerm(L"bar")));
     Assert::IsTrue(SUCCEEDED(regex->PutFlags(UseRegularExpressions)));
@@ -82,7 +82,7 @@ TEST_METHOD (InvalidExpressionIsValidationFailure)
 
 TEST_METHOD (RegexValidationUsesSelectedEngine)
 {
-    CComPtr<IPowerRenameRegEx> regex;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> regex;
     Assert::IsTrue(SUCCEEDED(CPowerRenameRegEx::s_CreateInstance(&regex)));
     Assert::IsTrue(SUCCEEDED(regex->PutFlags(UseRegularExpressions)));
     Assert::IsTrue(SUCCEEDED(regex->PutSearchTerm(L"(?<=foo)bar")));
@@ -96,7 +96,7 @@ TEST_METHOD (RegexValidationUsesSelectedEngine)
 
 TEST_METHOD (RegexValidationTracksModeAndEmptySearch)
 {
-    CComPtr<IPowerRenameRegEx> regex;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> regex;
     Assert::IsTrue(SUCCEEDED(CPowerRenameRegEx::s_CreateInstance(&regex)));
     Assert::IsTrue(SUCCEEDED(regex->PutSearchTerm(L"(")));
     bool valid = false;
@@ -118,7 +118,7 @@ TEST_METHOD (RegexValidationTracksModeAndEmptySearch)
 
 TEST_METHOD (ReplaceNoSearchOrReplaceTerm)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     PWSTR result = nullptr;
     unsigned long index = {};
@@ -129,7 +129,7 @@ TEST_METHOD (ReplaceNoSearchOrReplaceTerm)
 
 TEST_METHOD (ReplaceNoReplaceTerm)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     PWSTR result = nullptr;
     Assert::IsTrue(renameRegEx->PutSearchTerm(L"foo") == S_OK);
@@ -141,7 +141,7 @@ TEST_METHOD (ReplaceNoReplaceTerm)
 
 TEST_METHOD (ReplaceEmptyStringReplaceTerm)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     PWSTR result = nullptr;
     Assert::IsTrue(renameRegEx->PutSearchTerm(L"foo") == S_OK);
@@ -154,7 +154,7 @@ TEST_METHOD (ReplaceEmptyStringReplaceTerm)
 
 TEST_METHOD (VerifyDefaultFlags)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = 0;
     Assert::IsTrue(renameRegEx->GetFlags(&flags) == S_OK);
@@ -163,7 +163,7 @@ TEST_METHOD (VerifyDefaultFlags)
 
 TEST_METHOD (VerifyCaseSensitiveSearch)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = CaseSensitive;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -189,7 +189,7 @@ TEST_METHOD (VerifyCaseSensitiveSearch)
 
 TEST_METHOD (VerifyReplaceFirstOnly)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = 0;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -214,7 +214,7 @@ TEST_METHOD (VerifyReplaceFirstOnly)
 
 TEST_METHOD (VerifyReplaceAll)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -239,7 +239,7 @@ TEST_METHOD (VerifyReplaceAll)
 
 TEST_METHOD (VerifyReplaceAllCaseInsensitive)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | CaseSensitive;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -265,7 +265,7 @@ TEST_METHOD (VerifyReplaceAllCaseInsensitive)
 
 TEST_METHOD (VerifyReplaceFirstOnlyUseRegEx)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -290,7 +290,7 @@ TEST_METHOD (VerifyReplaceFirstOnlyUseRegEx)
 
 TEST_METHOD (VerifyReplaceAllUseRegEx)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -315,7 +315,7 @@ TEST_METHOD (VerifyReplaceAllUseRegEx)
 
 TEST_METHOD (VerifyReplaceAllUseRegExCaseSensitive)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions | CaseSensitive;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -340,7 +340,7 @@ TEST_METHOD (VerifyReplaceAllUseRegExCaseSensitive)
 
 void VerifyReplaceFirstWildcard(SearchReplaceExpected sreTable[], int tableSize, DWORD flags)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
 
@@ -388,13 +388,13 @@ TEST_METHOD (VerifyReplaceFirstWildNoFlags)
 
 TEST_METHOD (VerifyEventsFire)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     CMockPowerRenameRegExEvents* mockEvents = new CMockPowerRenameRegExEvents();
-    CComPtr<IPowerRenameRegExEvents> regExEvents;
+    Microsoft::WRL::ComPtr<IPowerRenameRegExEvents> regExEvents;
     Assert::IsTrue(mockEvents->QueryInterface(IID_PPV_ARGS(&regExEvents)) == S_OK);
     DWORD cookie = 0;
-    Assert::IsTrue(renameRegEx->Advise(regExEvents, &cookie) == S_OK);
+    Assert::IsTrue(renameRegEx->Advise(regExEvents.Get(), &cookie) == S_OK);
     DWORD flags = MatchAllOccurrences | UseRegularExpressions | CaseSensitive;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
     Assert::IsTrue(renameRegEx->PutSearchTerm(L"FOO") == S_OK);
@@ -410,7 +410,7 @@ TEST_METHOD (VerifyEventsFire)
 
 TEST_METHOD (VerifySimpleCounterNoRegex)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -426,7 +426,7 @@ TEST_METHOD (VerifySimpleCounterNoRegex)
 
 TEST_METHOD (VerifySimpleCounterNoEnum)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -442,7 +442,7 @@ TEST_METHOD (VerifySimpleCounterNoEnum)
 
 TEST_METHOD (VerifySimpleCounter)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -458,7 +458,7 @@ TEST_METHOD (VerifySimpleCounter)
 
 TEST_METHOD (VerifyMultipleCounters)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -473,7 +473,7 @@ TEST_METHOD (VerifyMultipleCounters)
 
 TEST_METHOD (VerifyCounterIncrementCustomization)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -492,7 +492,7 @@ TEST_METHOD (VerifyCounterIncrementCustomization)
 
 TEST_METHOD (VerifyCounterStartCustomization)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -507,7 +507,7 @@ TEST_METHOD (VerifyCounterStartCustomization)
 
 TEST_METHOD (VerifyCounterPaddingCustomization)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -522,7 +522,7 @@ TEST_METHOD (VerifyCounterPaddingCustomization)
 
 TEST_METHOD (VerifyCounterAllCustomizations)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -537,7 +537,7 @@ TEST_METHOD (VerifyCounterAllCustomizations)
 
 TEST_METHOD (VerifyRandomizerDefaultFlags)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = 0;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -552,7 +552,7 @@ TEST_METHOD (VerifyRandomizerDefaultFlags)
 
 TEST_METHOD (VerifyRandomizerNoRegex)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = RandomizeItems;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -567,7 +567,7 @@ TEST_METHOD (VerifyRandomizerNoRegex)
 
 TEST_METHOD (VerifyRandomizerNoRandomizerRegEx)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -582,7 +582,7 @@ TEST_METHOD (VerifyRandomizerNoRandomizerRegEx)
 
 TEST_METHOD (VerifyRandomizerRegEx)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = RandomizeItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -599,7 +599,7 @@ TEST_METHOD (VerifyRandomizerRegEx)
 
 TEST_METHOD (VerifyRandomizerRegExZeroValue)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = RandomizeItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -614,7 +614,7 @@ TEST_METHOD (VerifyRandomizerRegExZeroValue)
 
 TEST_METHOD (VerifyRandomizerRegExChar)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = RandomizeItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -631,7 +631,7 @@ TEST_METHOD (VerifyRandomizerRegExChar)
 
 TEST_METHOD (VerifyRandomizerRegExNum)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = RandomizeItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -648,7 +648,7 @@ TEST_METHOD (VerifyRandomizerRegExNum)
 
 TEST_METHOD (VerifyRandomizerRegExUuid)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = RandomizeItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -665,7 +665,7 @@ TEST_METHOD (VerifyRandomizerRegExUuid)
 
 TEST_METHOD (VerifyRandomizerRegExAllBackToBack)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = RandomizeItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -682,7 +682,7 @@ TEST_METHOD (VerifyRandomizerRegExAllBackToBack)
 
 TEST_METHOD(VerifyCounterIncrementsWhenResultIsUnchanged)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = EnumerateItems | UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -719,7 +719,7 @@ TEST_METHOD(VerifyCounterIncrementsWhenResultIsUnchanged)
 // Helper function to verify normalization behavior.
 void VerifyNormalizationHelper(DWORD flags)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
 
@@ -766,7 +766,7 @@ TEST_METHOD(VerifyUnicodeAndWhitespaceNormalizationRegex)
 
 TEST_METHOD(VerifyRegexMetacharacterDollarSign)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -782,7 +782,7 @@ TEST_METHOD(VerifyRegexMetacharacterDollarSign)
 
 TEST_METHOD(VerifyRegexMetacharacterCaret)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
     DWORD flags = UseRegularExpressions;
     Assert::IsTrue(renameRegEx->PutFlags(flags) == S_OK);
@@ -798,7 +798,7 @@ TEST_METHOD(VerifyRegexMetacharacterCaret)
 
 TEST_METHOD (VerifyTermChangeBetweenLinguisticallyEqualTerms)
 {
-    CComPtr<IPowerRenameRegEx> renameRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> renameRegEx;
     Assert::IsTrue(CPowerRenameRegEx::s_CreateInstance(&renameRegEx) == S_OK);
 
     // "ss" and "ß" compare equal linguistically, so changing one into the other must still be applied.

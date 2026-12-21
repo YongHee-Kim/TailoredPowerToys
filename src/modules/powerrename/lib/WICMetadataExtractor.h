@@ -7,7 +7,7 @@
 #include "MetadataResultCache.h"
 #include "PropVariantValue.h"
 #include <wincodec.h>
-#include <atlbase.h>
+#include <wrl/client.h>
 
 // Forward declarations for unit test friend classes
 namespace WICMetadataExtractorTests
@@ -54,11 +54,11 @@ namespace PowerRenameLib
 
     private:
         // WIC factory management
-        static CComPtr<IWICImagingFactory> GetWICFactory();
+        static Microsoft::WRL::ComPtr<IWICImagingFactory> GetWICFactory();
 
         // WIC operations
-        CComPtr<IWICBitmapDecoder> CreateDecoder(const std::wstring& filePath);
-        CComPtr<IWICMetadataQueryReader> GetMetadataReader(IWICBitmapDecoder* decoder);
+        Microsoft::WRL::ComPtr<IWICBitmapDecoder> CreateDecoder(const std::wstring& filePath);
+        Microsoft::WRL::ComPtr<IWICMetadataQueryReader> GetMetadataReader(IWICBitmapDecoder* decoder);
 
         bool LoadEXIFMetadata(const std::wstring& filePath, EXIFMetadata& outMetadata);
         bool LoadXMPMetadata(const std::wstring& filePath, XMPMetadata& outMetadata);

@@ -10,10 +10,8 @@
 #include <windows.h>
 #include <Unknwn.h>
 #include <shlwapi.h>
-#include <atlbase.h>
-#include <atlcom.h>
-#include <atlfile.h>
-#include <atlstr.h>
+#include <wrl/client.h>
+#include <wil/resource.h>
 #include <Shobjidl.h>
 #include <Shlobj.h>
 #include "CLSID.h"

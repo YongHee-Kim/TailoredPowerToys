@@ -4,8 +4,12 @@
 #include <Helpers.h>
 #include <common/themes/icon_helpers.h>
 #include <Settings.h>
-#include "Generated Files/resource.h"
+#include "resource.h"
 
+#include <algorithm>
+#include <format>
+#include <limits>
+#include <common/logger/logger.h>
 #include <common/utils/HDropIterator.h>
 #include <common/utils/resources.h>
 #include <common/utils/package.h>
@@ -19,6 +23,24 @@ namespace
     {
         static const std::wstring caption = GET_RESOURCE_STRING_FALLBACK(IDS_POWERRENAME_CONTEXT_MENU_ENTRY, L"Rename with PowerRename");
         return caption;
+    }
+
+    bool WriteAllBytes(HANDLE handle, const void* data, size_t byteCount)
+    {
+        const auto* bytes = static_cast<const unsigned char*>(data);
+        size_t offset = 0;
+        while (offset < byteCount)
+        {
+            const size_t remaining = byteCount - offset;
+            const DWORD chunkSize = static_cast<DWORD>(std::min<size_t>(remaining, std::numeric_limits<DWORD>::max()));
+            DWORD written = 0;
+            if (!WriteFile(handle, bytes + offset, chunkSize, &written, nullptr) || written == 0)
+            {
+                return false;
+            }
+            offset += written;
+        }
+        return true;
     }
 }
 
@@ -65,10 +87,10 @@ HRESULT CPowerRenameMenu::Initialize(_In_opt_ PCIDLIST_ABSOLUTE idlist, _In_ IDa
     m_spdo = nullptr;
     if (idlist != NULL)
     {
-        CComPtr<IShellItemArray> spsia;
+        Microsoft::WRL::ComPtr<IShellItemArray> spsia;
         if (SUCCEEDED(SHCreateShellItemArrayFromIDLists(1, &idlist, &spsia)) && spsia != NULL)
         {
-            spsia->BindToHandler(NULL, BHID_DataObject, IID_IDataObject, reinterpret_cast<void**>(&m_spdo));
+            spsia->BindToHandler(nullptr, BHID_DataObject, IID_PPV_ARGS(&m_spdo));
         }
     }
     else
@@ -96,7 +118,7 @@ HRESULT CPowerRenameMenu::QueryContextMenu(HMENU hMenu, UINT index, UINT uIDFirs
         return E_FAIL;
 
     // Check if at least one of the selected items is actually renamable.
-    if (!DataObjectContainsRenamableItem(m_spdo))
+    if (!DataObjectContainsRenamableItem(m_spdo.Get()))
         return E_FAIL;
 
     wchar_t menuName[128] = { 0 };
@@ -154,66 +176,69 @@ HRESULT CPowerRenameMenu::RunPowerRename(CMINVOKECOMMANDINFO* pici, IShellItemAr
         Trace::Invoked();
         // Set the application path based on the location of the dll
         std::wstring path = get_module_folderpath(g_hInst);
-        path = path + L"\\PowerToys.PowerRename.exe";
-        LPTSTR lpApplicationName = path.data();
+        path += L"\\PowerToys.PowerRename.exe";
+
         // Create an anonymous pipe to stream filenames
-        SECURITY_ATTRIBUTES sa;
-        HANDLE hReadPipe;
-        HANDLE hWritePipe;
+        SECURITY_ATTRIBUTES sa{};
         sa.nLength = sizeof(SECURITY_ATTRIBUTES);
-        sa.lpSecurityDescriptor = NULL;
+        sa.lpSecurityDescriptor = nullptr;
         sa.bInheritHandle = TRUE;
-        if (!CreatePipe(&hReadPipe, &hWritePipe, &sa, 0))
+
+        HANDLE rawReadPipe = nullptr;
+        HANDLE rawWritePipe = nullptr;
+        if (!CreatePipe(&rawReadPipe, &rawWritePipe, &sa, 0))
         {
             hr = HRESULT_FROM_WIN32(GetLastError());
+            Logger::error(L"CreatePipe failed for PowerRename launch: {:#010x}", static_cast<uint32_t>(hr));
             return hr;
         }
-        if (!SetHandleInformation(hWritePipe, HANDLE_FLAG_INHERIT, 0))
+        wil::unique_handle readPipe(rawReadPipe);
+        wil::unique_handle writePipe(rawWritePipe);
+
+        if (!SetHandleInformation(writePipe.get(), HANDLE_FLAG_INHERIT, 0))
         {
             hr = HRESULT_FROM_WIN32(GetLastError());
+            Logger::error(L"SetHandleInformation failed for PowerRename pipe: {:#010x}", static_cast<uint32_t>(hr));
             return hr;
         }
-        CAtlFile writePipe(hWritePipe);
 
-        CString commandLine;
-        commandLine.Format(_T("\"%s\""), lpApplicationName);
+        std::wstring commandLine = std::format(L"\"{}\"", path);
 
-        int nSize = commandLine.GetLength() + 1;
-        LPTSTR lpszCommandLine = new TCHAR[nSize];
-        _tcscpy_s(lpszCommandLine, nSize, commandLine);
-
-        STARTUPINFO startupInfo;
-        ZeroMemory(&startupInfo, sizeof(STARTUPINFO));
-        startupInfo.cb = sizeof(STARTUPINFO);
-        startupInfo.hStdInput = hReadPipe;
+        STARTUPINFOW startupInfo{};
+        startupInfo.cb = sizeof(STARTUPINFOW);
+        startupInfo.hStdInput = readPipe.get();
         startupInfo.dwFlags = STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES;
         startupInfo.wShowWindow = static_cast<WORD>(pici->nShow);
 
-        PROCESS_INFORMATION processInformation;
-
-        // Start the resizer
-        CreateProcess(
-            NULL,
-            lpszCommandLine,
-            NULL,
-            NULL,
+        PROCESS_INFORMATION processInformation{};
+        const BOOL created = CreateProcessW(
+            nullptr,
+            commandLine.data(),
+            nullptr,
+            nullptr,
             TRUE,
             0,
-            NULL,
-            NULL,
+            nullptr,
+            nullptr,
             &startupInfo,
             &processInformation);
-        delete[] lpszCommandLine;
-        if (!CloseHandle(processInformation.hProcess))
+
+        // Close the read end in the parent immediately after CreateProcessW (whether it succeeded or failed).
+        readPipe.reset();
+
+        if (!created)
         {
             hr = HRESULT_FROM_WIN32(GetLastError());
+            Logger::error(L"CreateProcessW failed for {}: {:#010x}", path, static_cast<uint32_t>(hr));
+            Trace::InvokedRet(hr);
+            m_etwTrace.Flush();
+            m_etwTrace.UpdateState(false);
             return hr;
         }
-        if (!CloseHandle(processInformation.hThread))
-        {
-            hr = HRESULT_FROM_WIN32(GetLastError());
-            return hr;
-        }
+
+        wil::unique_handle processHandle(processInformation.hProcess);
+        wil::unique_handle threadHandle(processInformation.hThread);
+        hr = S_OK;
 
         // psiItemArray is NULL if called from InvokeCommand. This part is used for the MSI installer. It is not NULL if it is called from Invoke (MSIX).
         if (!psiItemArray)
@@ -221,20 +246,25 @@ HRESULT CPowerRenameMenu::RunPowerRename(CMINVOKECOMMANDINFO* pici, IShellItemAr
             if (m_spdo)
             {
                 // Stream the input files
-                HDropIterator i(m_spdo);
+                HDropIterator i(m_spdo.Get());
                 for (i.First(); !i.IsDone(); i.Next())
                 {
-                    CString fileName(i.CurrentItem());
+                    std::wstring fileName(i.CurrentItem());
                     // File name can't contain '?'
-                    fileName.Append(_T("?"));
+                    fileName.push_back(L'?');
 
-                    writePipe.Write(fileName, fileName.GetLength() * sizeof(TCHAR));
+                    if (!WriteAllBytes(writePipe.get(), fileName.data(), fileName.size() * sizeof(wchar_t)))
+                    {
+                        hr = HRESULT_FROM_WIN32(GetLastError());
+                        Logger::warn(L"Failed writing item path to PowerRename pipe: {:#010x}", static_cast<uint32_t>(hr));
+                        break;
+                    }
                 }
             }
         }
         else
         {
-            //m_pdtobj will be NULL when invoked from the MSIX build as Initialize is never called (IShellExtInit functions aren't called in case of MSIX).
+            // m_spdo will be NULL when invoked from the MSIX build as Initialize is never called (IShellExtInit functions aren't called in case of MSIX).
             DWORD fileCount = 0;
             // Gets the list of files currently selected using the IShellItemArray
             if (SUCCEEDED(psiItemArray->GetCount(&fileCount)))
@@ -242,26 +272,31 @@ HRESULT CPowerRenameMenu::RunPowerRename(CMINVOKECOMMANDINFO* pici, IShellItemAr
                 // Iterate over the list of files
                 for (DWORD i = 0; i < fileCount; i++)
                 {
-                    CComPtr<IShellItem> shellItem;
+                    Microsoft::WRL::ComPtr<IShellItem> shellItem;
                     if (SUCCEEDED(psiItemArray->GetItemAt(i, &shellItem)) && shellItem)
                     {
                         LPWSTR itemName = nullptr;
                         // Retrieves the entire file system path of the file from its shell item
                         if (SUCCEEDED(shellItem->GetDisplayName(SIGDN_FILESYSPATH, &itemName)) && itemName)
                         {
-                            CString fileName(itemName);
+                            std::wstring fileName(itemName);
                             CoTaskMemFree(itemName);
                             // File name can't contain '?'
-                            fileName.Append(_T("?"));
+                            fileName.push_back(L'?');
                             // Write the file path into the input stream for PowerRename
-                            writePipe.Write(fileName, fileName.GetLength() * sizeof(TCHAR));
+                            if (!WriteAllBytes(writePipe.get(), fileName.data(), fileName.size() * sizeof(wchar_t)))
+                            {
+                                hr = HRESULT_FROM_WIN32(GetLastError());
+                                Logger::warn(L"Failed writing item path to PowerRename pipe: {:#010x}", static_cast<uint32_t>(hr));
+                                break;
+                            }
                         }
                     }
                 }
             }
         }
 
-        writePipe.Close();
+        writePipe.reset();
     }
     Trace::InvokedRet(hr);
 

@@ -119,8 +119,8 @@ protected:
         DWORD cookie;
     };
 
-    CComPtr<IPowerRenameItemFactory> m_spItemFactory;
-    CComPtr<IPowerRenameRegEx> m_spRegEx;
+    Microsoft::WRL::ComPtr<IPowerRenameItemFactory> m_spItemFactory;
+    Microsoft::WRL::ComPtr<IPowerRenameRegEx> m_spRegEx;
 
     _Guarded_by_(m_lockEvents) std::vector<RENAME_MGR_EVENT> m_powerRenameManagerEvents;
     _Guarded_by_(m_lockItems) std::map<int, IPowerRenameItem*> m_renameItems;

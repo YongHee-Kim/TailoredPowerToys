@@ -1,0 +1,70 @@
+#include <windows.h>
+#include "resource.h"
+#include "../../../common/version/version.h"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+1 VERSIONINFO
+FILEVERSION FILE_VERSION
+PRODUCTVERSION PRODUCT_VERSION
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+FILEFLAGS VS_FF_DEBUG
+#else
+FILEFLAGS 0x0L
+#endif
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0" // US English (0x0409), Unicode (0x04B0) charset
+        BEGIN
+            VALUE "CompanyName", COMPANY_NAME
+            VALUE "FileDescription", FILE_DESCRIPTION
+            VALUE "FileVersion", FILE_VERSION_STRING
+            VALUE "InternalName", INTERNAL_NAME
+            VALUE "LegalCopyright", COPYRIGHT_NOTE
+            VALUE "OriginalFilename", ORIGINAL_FILENAME
+            VALUE "ProductName", PRODUCT_NAME
+            VALUE "ProductVersion", PRODUCT_VERSION_STRING
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200 // US English (0x0409), Unicode (1200) charset
+    END
+END
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "winres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_RENAME ICON "..\\PowerRenameUI\\PowerRenameUI.ico"
+
+STRINGTABLE
+BEGIN
+    IDS_POWERRENAME                    L"Po&werRename"
+    IDS_POWERRENAME_APP_NAME           L"PowerRename"
+    IDS_POWERRENAME_CONTEXT_MENU_ENTRY L"Rename with Pow&erRename"
+    IDS_SETTINGS_DESCRIPTION           L"A Windows Shell extension for more advanced bulk renaming using search and replace or regular expressions."
+    IDS_RESTORE_SEARCH                 L"Restore search, replace and flags values on launch from previous run."
+    IDS_ENABLE_AUTO                    L"Enable autocomplete and autosuggest of recently used inputs for search and replace values."
+    IDS_MAX_ITEMS                      L"Maximum number of items to show in recently used list for autocomplete dropdown."
+    IDS_ICON_CONTEXT_MENU              L"Show icon on context menu."
+    IDS_EXTENDED_MENU_INFO             L"Only show the PowerRename menu item on the extended context menu (Shift + Right-click)."
+    IDS_USE_BOOST_LIB                  L"Use Boost library (provides extended features but may use different regex syntax)."
+    IDS_OVERVIEW_LINK                  L"https://aka.ms/PowerToysOverview_PowerRename"
+END

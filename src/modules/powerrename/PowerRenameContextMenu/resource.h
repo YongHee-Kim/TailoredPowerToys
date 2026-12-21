@@ -2,12 +2,9 @@
 // Microsoft Visual C++ generated include file.
 // Used by PowerRenameContextMenu.rc
 
-//////////////////////////////
-// Non-localizable
-
 #define FILE_DESCRIPTION "PowerToys Rename Context Menu"
 #define INTERNAL_NAME "PowerToys.PowerRenameContextMenu"
 #define ORIGINAL_FILENAME "PowerToys.PowerRenameContextMenu.dll"
 
-// Non-localizable
-//////////////////////////////
+#define IDS_POWERRENAME_APP_NAME           101
+#define IDS_POWERRENAME_CONTEXT_MENU_ENTRY 102
