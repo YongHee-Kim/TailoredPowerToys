@@ -6,13 +6,14 @@ param(
     [string]$Configuration = 'Release'
 )
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+Set-Location $repoRoot
 
 if ($Pull) { git pull --ff-only; if ($LASTEXITCODE) { throw 'git pull failed' } }
-if ($Clean -and (Test-Path "..\..\ARM64\$Configuration")) { Remove-Item "..\..\ARM64\$Configuration" -Recurse -Force }
+if ($Clean -and (Test-Path "$repoRoot\ARM64\$Configuration")) { Remove-Item "$repoRoot\ARM64\$Configuration" -Recurse -Force }
 
 $sw = [Diagnostics.Stopwatch]::StartNew()
-& .\tools\build\build.ps1 -Platform arm64 -Configuration $Configuration
+& (Join-Path $PSScriptRoot 'build.ps1') -Platform arm64 -Configuration $Configuration
 if ($LASTEXITCODE) { throw "Build failed (exit $LASTEXITCODE). See artifacts\logs\PowerToys\build.$($Configuration.ToLower()).arm64.errors.log" }
 
-Write-Host ("Build OK in {0:mm\:ss}. Output: {1}\ARM64\{2}\PowerToys.exe" -f $sw.Elapsed, $PSScriptRoot, $Configuration)
+Write-Host ("Build OK in {0:mm\:ss}. Output: {1}\ARM64\{2}\PowerToys.exe" -f $sw.Elapsed, $repoRoot, $Configuration)
