@@ -21,9 +21,9 @@
     <PropertyGroup>
       <_LongPathsEnabled>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem', 'LongPathsEnabled', null, RegistryView.Registry64))</_LongPathsEnabled>
     </PropertyGroup>
-    <Error Condition="'$(_LongPathsEnabled)' != '1'"
+    <Error Condition="'$(_LongPathsEnabled)' != '1' and $([System.String]::new('$(MSBuildThisFileDirectory)').Length) &gt; 65"
            Code="PTLONGPATH"
-           Text="Windows long path support is not enabled. PowerToys source paths exceed the 260-character MAX_PATH limit, so the build will fail with cryptic 'path too long' errors. Fix it by running (from an elevated PowerShell): .\tools\build\setup-dev-environment.ps1 -- or set HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1 (DWORD) and restart Windows. To bypass this check, build with /p:SkipLongPathsCheck=true." />
+           Text="Windows long path support is not enabled and this repository path is too deep (exceeds 65 chars), which risks hitting the 260-character MAX_PATH limit. Fix it by running (from an elevated PowerShell): .\tools\build\setup-dev-environment.ps1 -- or set HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1 (DWORD) and restart Windows. To bypass this check, build with /p:SkipLongPathsCheck=true." />
   </Target>
 
   <!-- Override ManifestTool to the x64 host tool under WindowsSdkDir for all projects once the SDK path is known. -->
