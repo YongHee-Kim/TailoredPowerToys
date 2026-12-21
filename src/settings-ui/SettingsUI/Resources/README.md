@@ -82,6 +82,9 @@ Optional review outputs (write outside the repo so scratch images aren't committ
 python src\settings-ui\SettingsUI\Resources\build_icons.py --qa <contact_sheet.png> --orca-html <review.html>
 ```
 
-## Remaining `TS.5` Items
+## Embedded Fonts (`TS.5` Complete)
 
-- Embed SIL OFL 1.1 fonts: `ShareTechMono-Regular.ttf` and `VT323-Regular.ttf` + `NOTICE.md` entries.
+| File | Size | Purpose | License |
+| --- | --- | --- | --- |
+| `ShareTechMono-Regular.ttf` | `43,272` B | Primary monospace UI font (`RCDATA` embedded; `FontDataOwnedByAtlas = false`) | SIL OFL 1.1 (see `NOTICE.md`) |
+| `VT323-Regular.ttf` | `153,116` B | Display/header font (`RCDATA` embedded; `FontDataOwnedByAtlas = false`) | SIL OFL 1.1 (see `NOTICE.md`) |

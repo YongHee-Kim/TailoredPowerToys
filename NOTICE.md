@@ -2669,3 +2669,21 @@ SOFTWARE.
 - Repository: https://github.com/YongHee-Kim/DisplayToggle
 - Copyright (c) 2026 Yonghee Kim
 - License: MIT License (https://github.com/YongHee-Kim/DisplayToggle/blob/main/LICENSE)
+
+---
+
+## Share Tech Mono (Tailored PowerToys Settings GUI Embedded Font)
+
+- Repository: https://github.com/google/fonts/tree/main/ofl/sharetechmono
+- File: `src/settings-ui/SettingsUI/Resources/ShareTechMono-Regular.ttf`
+- Copyright (c) 2012 Carrois Corporate & Ralph du Carrois (post@carrois.com)
+- License: SIL Open Font License, Version 1.1 (https://openfontlicense.org)
+
+---
+
+## VT323 (Tailored PowerToys Settings GUI Embedded Font)
+
+- Repository: https://github.com/google/fonts/tree/main/ofl/vt323
+- File: `src/settings-ui/SettingsUI/Resources/VT323-Regular.ttf`
+- Copyright (c) 2011 Peter Hull (peterhull90@gmail.com)
+- License: SIL Open Font License, Version 1.1 (https://openfontlicense.org)
