@@ -52,6 +52,7 @@ void cancel_settings_window_startup();
 void close_settings_window();
 void start_settings_cli_server();
 void stop_settings_cli_server();
+void receive_json_send_to_main_thread(const std::wstring& msg);
 
 bool open_oobe_window();
 void open_scoobe_window();

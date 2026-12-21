@@ -50,9 +50,11 @@
     <ClCompile Include="SettingsWindowStartupTests.cpp" />
     <ClCompile Include="GeneralSettingsReaderTests.cpp" />
     <ClCompile Include="SettingsCliTests.cpp" />
+    <ClCompile Include="SettingsCopyDataTests.cpp" />
     <ClCompile Include="ModuleLoadingTests.cpp" />
     <ClCompile Include="..\hotkey_conflict_detector.cpp" />
     <ClCompile Include="..\powertoy_module.cpp" />
+    <ClCompile Include="..\settings_ipc_copydata.cpp" />
     <ClCompile Include="..\sparse_package_reconcile.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -62,6 +64,7 @@
     <ClInclude Include="..\general_settings_reader.h" />
     <ClInclude Include="..\general_settings_writer.h" />
     <ClInclude Include="..\settings_cli_request.h" />
+    <ClInclude Include="..\settings_ipc_copydata.h" />
     <ClInclude Include="..\module_registration.h" />
     <ClInclude Include="..\powertoy_module.h" />
     <ClInclude Include="..\sparse_package_reconcile.h" />

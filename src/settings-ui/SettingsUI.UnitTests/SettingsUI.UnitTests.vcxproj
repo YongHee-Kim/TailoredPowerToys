@@ -46,12 +46,28 @@
       <PrecompiledHeader Condition="'$(UsePrecompiledHeaders)' != 'false'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SettingsUIUnitTests.cpp" />
+    <ClCompile Include="..\SettingsUI\GridLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\SettingsUI\Hotkey.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\SettingsUI\JsonDoc.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\SettingsUI\ModuleCatalog.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\SettingsUI\SettingsModel.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
+    <ClInclude Include="..\SettingsUI\GridLayout.h" />
+    <ClInclude Include="..\SettingsUI\Hotkey.h" />
+    <ClInclude Include="..\SettingsUI\JsonDoc.h" />
+    <ClInclude Include="..\SettingsUI\ModuleCatalog.h" />
     <ClInclude Include="..\SettingsUI\SettingsModel.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

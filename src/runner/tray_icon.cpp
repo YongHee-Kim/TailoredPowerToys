@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Generated files/resource.h"
 #include "settings_window.h"
+#include "settings_ipc_copydata.h"
 #include "tray_icon.h"
 #include "general_settings.h"
 #include "centralized_hotkeys.h"
@@ -180,6 +181,23 @@ LRESULT __stdcall tray_icon_window_proc(HWND window, UINT message, WPARAM wparam
 
     switch (message)
     {
+    case WM_COPYDATA:
+    {
+        const HWND senderHwnd = reinterpret_cast<HWND>(wparam);
+        const auto* cds = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
+        std::wstring payload;
+        if (!SettingsIpcCopyData::TryExtractCopyDataPayload(cds, payload))
+        {
+            return FALSE;
+        }
+        if (!SettingsIpcCopyData::IsAuthorizedSettingsSender(senderHwnd, get_module_folderpath()))
+        {
+            Logger::warn(L"Rejected WM_COPYDATA from unauthorized sender");
+            return FALSE;
+        }
+        receive_json_send_to_main_thread(payload);
+        return TRUE;
+    }
     case WM_HOTKEY:
     {
         // We use the tray icon WndProc to avoid creating a dedicated window just for this message.

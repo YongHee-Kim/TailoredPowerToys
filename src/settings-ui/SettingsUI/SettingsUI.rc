@@ -2,6 +2,11 @@
 #include "resource.h"
 #include "../../common/version/version.h"
 
+IDI_SETTINGS_APP         ICON   "Resources\\PowerToys.Settings.ico"
+IDR_ICONS_ATLAS_2X       RCDATA "Resources\\icons@2x.png"
+IDR_FONT_SHARE_TECH_MONO RCDATA "Resources\\ShareTechMono-Regular.ttf"
+IDR_FONT_VT323           RCDATA "Resources\\VT323-Regular.ttf"
+
 1 VERSIONINFO
 FILEVERSION FILE_VERSION
 PRODUCTVERSION PRODUCT_VERSION
