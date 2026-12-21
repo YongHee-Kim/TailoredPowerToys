@@ -1,19 +1,22 @@
 """Build Settings GUI v2 icon atlases and multi-res app icon from source SVGs.
 
-Source of truth: ./svg/*.svg (never overwritten by this script).
+Source of truth: ./svg/*.svg and ./upstream/PowerToys_2160x2160.png (never overwritten by this script).
 Outputs in this folder:
   - icons@2x.png          (512x256 RGBA white-on-transparent 8x4 atlas, 64x64 cells — primary)
   - icons@1x.png          (256x128 RGBA white-on-transparent 8x4 atlas, 32x32 cells)
   - icons.json            (manifest: indices, grid coords, smoothAlpha=true, optional accent layer)
-  - app_icon.png          (256x256 Overseer full-color icon)
+  - app_icon.png          (256x256 app icon: upstream PowerToys icon at 80%, centred, with the
+                           svg/app_icon_tape.svg tape-measure overlay drawn on top)
   - PowerToys.Settings.ico (16, 20, 24, 32, 40, 48, 64, 96, 128, 256 px)
 
-Optional flags (output outside the repo for review):
-  --qa <path.png>         Write an Overseer visual QA contact sheet
+Optional flags:
+  --app-only              Rebuild only app_icon.png and PowerToys.Settings.ico (atlases untouched)
+  --qa <path.png>         Write an Overseer visual QA contact sheet (output outside the repo)
   --orca-html <path.html> Write a self-contained inline Orca review gallery (< 480 KB)
 
 Usage:
   python build_icons.py
+  python build_icons.py --app-only
   python build_icons.py --qa contact_sheet.png --orca-html review.html
 
 Requires: Pillow (pip install pillow) and Google Chrome or Microsoft Edge.
@@ -47,6 +50,16 @@ BROWSER_CANDIDATES = [
 ]
 
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
+
+# App icon composition. The base is the unmodified upstream PowerToys icon from
+# https://github.com/microsoft/PowerToys/tree/main/doc/images/icons/PowerToys%20icon/PNG
+# (2160x2160.png), cropped to its visible artwork, scaled to APP_ICON_BASE_FRACTION of the
+# canvas and centred. The tape-measure overlay SVG is drawn over it: the hook catches the base
+# icon's top-left corner and the case overlaps its bottom-right corner.
+UPSTREAM_APP_ICON = HERE / "upstream" / "PowerToys_2160x2160.png"
+APP_ICON_OVERLAY_SVG = SVG_DIR / "app_icon_tape.svg"
+APP_ICON_BASE_FRACTION = 0.80
+APP_ICON_MASTER_SIZE = 512
 
 # Overseer colour scheme tokens (settings-gui-v2-plan.md §2.2)
 OVERSEER = {
@@ -849,11 +862,66 @@ renderAll();
         raise RuntimeError(f"HTML size {size_bytes} exceeds 480 KB safety target!")
 
 
+def build_app_icon(tmp_path: Path) -> Image.Image:
+    """Compose the app icon master and write app_icon.png + PowerToys.Settings.ico.
+
+    Returns the 256x256 RGBA app icon.
+    """
+    for required in (UPSTREAM_APP_ICON, APP_ICON_OVERLAY_SVG):
+        if not required.exists():
+            raise FileNotFoundError(f"Missing app icon source: {required}")
+
+    size = APP_ICON_MASTER_SIZE
+
+    # Base layer: upstream PowerToys icon, cropped to its artwork, 80% of the canvas, centred.
+    upstream = Image.open(UPSTREAM_APP_ICON).convert("RGBA")
+    bbox = upstream.split()[3].getbbox()
+    if bbox is None:
+        raise RuntimeError(f"Upstream app icon has no visible pixels: {UPSTREAM_APP_ICON}")
+    base_px = round(size * APP_ICON_BASE_FRACTION)
+    base = upstream.crop(bbox).resize((base_px, base_px), Image.Resampling.LANCZOS)
+    master = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    offset = (size - base_px) // 2
+    master.alpha_composite(base, (offset, offset))
+
+    # Overlay layer: tape measure, rasterized from SVG and drawn over the base.
+    overlay_html = tmp_path / "app_icon_overlay.html"
+    overlay_html.write_text(
+        "<!DOCTYPE html><html><body style='margin:0;background:transparent;overflow:hidden'>"
+        f"<img src='{APP_ICON_OVERLAY_SVG.as_uri()}' width='{size}' height='{size}' style='display:block'>"
+        "</body></html>",
+        encoding="utf-8",
+    )
+    overlay = run_browser_capture(overlay_html, tmp_path / "app_overlay_raw.png", size, size)
+    master.alpha_composite(overlay)
+
+    app256 = master.resize((256, 256), Image.Resampling.LANCZOS)
+    app256.save(HERE / "app_icon.png", format="PNG")
+
+    frames = [master.resize((s, s), Image.Resampling.LANCZOS) for s in ICO_SIZES]
+    frames[-1].save(
+        HERE / "PowerToys.Settings.ico",
+        format="ICO",
+        sizes=[(s, s) for s in ICO_SIZES],
+        append_images=frames[:-1],
+    )
+    print(f"Wrote app_icon.png and PowerToys.Settings.ico ({', '.join(map(str, ICO_SIZES))} px)")
+    return app256
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build Settings GUI v2 icon atlases and app icon from ./svg/*.svg")
+    parser.add_argument("--app-only", action="store_true", help="Rebuild only app_icon.png and PowerToys.Settings.ico")
     parser.add_argument("--qa", type=Path, default=None, help="Optional output path for QA contact sheet PNG")
     parser.add_argument("--orca-html", type=Path, default=None, help="Optional output path for inline Orca HTML review board")
     args = parser.parse_args()
+
+    if args.app_only:
+        if args.qa is not None or args.orca_html is not None:
+            parser.error("--qa and --orca-html need the atlas build; drop --app-only")
+        with tempfile.TemporaryDirectory() as tmp:
+            build_app_icon(Path(tmp))
+        return
 
     all_ids = [s[0] for s in MODULE_SPECS] + [s[0] for s in UI_GLYPH_SPECS]
     assert len(all_ids) == 25
@@ -891,10 +959,6 @@ def main() -> None:
         slot_items.append((extra_id, base_xml))
 
     assert len(slot_items) <= 32, f"Too many atlas slots ({len(slot_items)} > 32)"
-
-    app_svg_path = SVG_DIR / "app_icon.svg"
-    if not app_svg_path.exists():
-        raise FileNotFoundError(f"Missing source SVG: {app_svg_path}")
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
@@ -975,26 +1039,7 @@ def main() -> None:
         (HERE / "icons.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote icons@2x.png, icons@1x.png, icons.json ({len(slot_items)} slots)")
 
-        # App icon
-        app_html = tmp_path / "app_icon.html"
-        app_html.write_text(
-            "<!DOCTYPE html><html><body style='margin:0;background:transparent;overflow:hidden'>"
-            f"<img src='{app_svg_path.as_uri()}' width='512' height='512' style='display:block'>"
-            "</body></html>",
-            encoding="utf-8",
-        )
-        app512 = run_browser_capture(app_html, tmp_path / "app_raw.png", 512, 512)
-        app256 = app512.resize((256, 256), Image.Resampling.LANCZOS)
-        app256.save(HERE / "app_icon.png", format="PNG")
-
-        frames = [app512.resize((s, s), Image.Resampling.LANCZOS) for s in ICO_SIZES]
-        frames[-1].save(
-            HERE / "PowerToys.Settings.ico",
-            format="ICO",
-            sizes=[(s, s) for s in ICO_SIZES],
-            append_images=frames[:-1],
-        )
-        print(f"Wrote app_icon.png and PowerToys.Settings.ico ({', '.join(map(str, ICO_SIZES))} px)")
+        app256 = build_app_icon(tmp_path)
 
     if args.qa is not None:
         build_contact_sheet(masks64, masks32, manifest_icons, app256, args.qa)
