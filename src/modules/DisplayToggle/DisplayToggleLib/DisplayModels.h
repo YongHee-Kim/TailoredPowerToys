@@ -49,6 +49,9 @@ namespace DisplayToggleCore
     struct DisplaySnapshot
     {
         std::vector<ActiveDisplay> displays;
+        // Windows' own topology (what Win+P reports). Preferred over guessing from
+        // output technology, which fails on desktops with no built-in panel.
+        std::optional<DisplayMode> topology;
     };
 
     std::wstring_view ModeTitle(DisplayMode mode) noexcept;
@@ -116,6 +119,7 @@ namespace DisplayToggleCore
     std::optional<DisplayMode> ReadConfirmedMode(const std::filesystem::path& path = GetStateFilePath());
     bool RecordConfirmedMode(DisplayMode mode, const std::filesystem::path& path = GetStateFilePath());
 
+    std::optional<DisplayMode> QueryCurrentTopology();
     DisplayMode ChooseTargetMode(TogglePair pair);
     bool LaunchDisplaySwitch(DisplayMode target);
 }

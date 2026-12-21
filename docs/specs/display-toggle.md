@@ -39,12 +39,14 @@ Port the owner's MIT-licensed Rust utility **`YongHee-Kim/DisplayToggle`** to pu
     - `PartnerMode(TogglePair)` → `SecondScreen` / `Extend` / `Duplicate`.
     - `ChooseTargetFromCurrent(TogglePair pair, DisplayMode current)`: returns `PartnerMode(pair)` when `current == PcScreen`, else `PcScreen`.
   - `struct ActiveDisplay { std::wstring name; bool internal = false; uint32_t sourceLow = 0; int32_t sourceHigh = 0; uint32_t sourceId = 0; };`
-  - `struct DisplaySnapshot { std::vector<ActiveDisplay> displays; };`
+  - `struct DisplaySnapshot { std::vector<ActiveDisplay> displays; std::optional<DisplayMode> topology; };`
     - `ClassifyMode(const DisplaySnapshot&)` → `std::optional<DisplayMode>`:
       - No displays → `std::nullopt`
-      - Internal only → `PcScreen`
-      - External only → `SecondScreen`
-      - Both internal & external: if any two displays share the same `(sourceLow, sourceHigh, sourceId)` → `Duplicate`, else `Extend`.
+      - `topology` set → `topology` (Windows' own Win+P topology; authoritative, and required on desktops with no built-in panel, where every monitor is external)
+      - Otherwise fall back to output-technology heuristics:
+        - Internal only → `PcScreen`
+        - External only → `SecondScreen`
+        - Both internal & external: if any two displays share the same `(sourceLow, sourceHigh, sourceId)` → `Duplicate`, else `Extend`.
     - `Summary(const DisplaySnapshot&)` → `ModeTitle` or `L"No Display"`.
     - `FormatMonitorNames(const DisplaySnapshot&)` → comma-separated names, or `L"No active monitor detected"` when empty.
   - **Pure verification state machine (`VerifyStateMachine`):**
@@ -58,7 +60,8 @@ Port the owner's MIT-licensed Rust utility **`YongHee-Kim/DisplayToggle`** to pu
       - Else: reset `matchStreak = 0`. If `elapsedMs >= 10000`, transition to `Failed`, if `latestSnapshot.mode` exists set `shouldRecordMode=true, modeToRecord=*actual`, `shouldPlayFailureSound=true`, `stopTimer=true`. Else if `retries < 2 && elapsedMs >= kRetryAtMs[retries]`, increment `retries`, `shouldRetrySwitch=true`.
   - **Platform helpers (in `DisplayLogic.cpp`):**
     - `IsInternalOutputTech(DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY)` (`INTERNAL`, `DISPLAYPORT_EMBEDDED`, `UDI_EMBEDDED`, `LVDS`).
-    - `QueryDisplaySnapshot()` → `std::optional<DisplaySnapshot>` using `GetDisplayConfigBufferSizes` / `QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, ...)` / `DisplayConfigGetDeviceInfo(DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME)`. Fallback names: `L"Built-in Display"` / `L"External Display"`.
+    - `QueryCurrentTopology()` → `std::optional<DisplayMode>` from `QueryDisplayConfig(QDC_DATABASE_CURRENT, ..., &topologyId)` (`DISPLAYCONFIG_TOPOLOGY_INTERNAL|EXTERNAL|EXTEND|CLONE` → `PcScreen|SecondScreen|Extend|Duplicate`).
+    - `QueryDisplaySnapshot()` → `std::optional<DisplaySnapshot>` (sets `topology = QueryCurrentTopology()`) using `GetDisplayConfigBufferSizes` / `QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, ...)` / `DisplayConfigGetDeviceInfo(DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME)`. Fallback names: `L"Built-in Display"` / `L"External Display"`.
     - `GetStateFilePath()` → `%TEMP%\display_mode.txt`. `ReadConfirmedMode()` / `RecordConfirmedMode(DisplayMode)`.
     - `ChooseTargetMode(TogglePair pair)` → uses `ClassifyMode(QueryDisplaySnapshot())`, falls back to `ReadConfirmedMode()`, falls back to `PartnerMode(pair)`.
     - `LaunchDisplaySwitch(DisplayMode target)` → `CreateProcessW` launching `DisplaySwitch.exe /internal|/external|/extend|/clone` with `CREATE_NO_WINDOW` (pass writable command line buffer, close process/thread handles cleanly, return `true` iff launched).

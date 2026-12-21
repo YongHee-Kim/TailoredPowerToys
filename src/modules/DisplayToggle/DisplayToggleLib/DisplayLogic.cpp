@@ -277,6 +277,11 @@ namespace DisplayToggleCore
             return std::nullopt;
         }
 
+        if (snapshot.topology.has_value())
+        {
+            return snapshot.topology;
+        }
+
         bool hasInternal = false;
         bool hasExternal = false;
         for (const auto& display : snapshot.displays)
@@ -433,6 +438,47 @@ namespace DisplayToggleCore
         }
     }
 
+    std::optional<DisplayMode> QueryCurrentTopology()
+    {
+        std::vector<DISPLAYCONFIG_PATH_INFO> paths;
+        std::vector<DISPLAYCONFIG_MODE_INFO> modes;
+        DISPLAYCONFIG_TOPOLOGY_ID topologyId{};
+
+        LONG status = ERROR_INSUFFICIENT_BUFFER;
+        for (int attempt = 0; attempt < kMaxDisplayConfigRetries && status == ERROR_INSUFFICIENT_BUFFER; ++attempt)
+        {
+            UINT32 pathCount = 0;
+            UINT32 modeCount = 0;
+            status = GetDisplayConfigBufferSizes(QDC_DATABASE_CURRENT, &pathCount, &modeCount);
+            if (status != ERROR_SUCCESS)
+            {
+                return std::nullopt;
+            }
+            paths.resize(pathCount);
+            modes.resize(modeCount);
+            status = QueryDisplayConfig(QDC_DATABASE_CURRENT, &pathCount, paths.data(), &modeCount, modes.data(), &topologyId);
+        }
+
+        if (status != ERROR_SUCCESS)
+        {
+            return std::nullopt;
+        }
+
+        switch (topologyId)
+        {
+        case DISPLAYCONFIG_TOPOLOGY_INTERNAL:
+            return DisplayMode::PcScreen;
+        case DISPLAYCONFIG_TOPOLOGY_EXTERNAL:
+            return DisplayMode::SecondScreen;
+        case DISPLAYCONFIG_TOPOLOGY_EXTEND:
+            return DisplayMode::Extend;
+        case DISPLAYCONFIG_TOPOLOGY_CLONE:
+            return DisplayMode::Duplicate;
+        default:
+            return std::nullopt;
+        }
+    }
+
     std::optional<DisplaySnapshot> QueryDisplaySnapshot()
     {
         std::vector<DISPLAYCONFIG_PATH_INFO> paths;
@@ -518,6 +564,7 @@ namespace DisplayToggleCore
             });
         }
 
+        snapshot.topology = QueryCurrentTopology();
         return snapshot;
     }
 
