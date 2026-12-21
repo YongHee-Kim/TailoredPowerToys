@@ -31,7 +31,8 @@ namespace
     constexpr wchar_t MODULE_DESC[] = L"Quickly switch between PC Screen, Second Screen, Extend, or Duplicate display modes with an overlay and chime.";
     constexpr char LOGGER_NAME[] = "displaytoggle";
     constexpr wchar_t OVERLAY_EXE_NAME[] = L"PowerToys.DisplayToggle.exe";
-    constexpr int HOTKEY_ID = 1;
+    // The runner calls on_hotkey() with the index into the get_hotkeys() array, not Hotkey::id.
+    constexpr int HOTKEY_ID = 0;
 
     std::string WideToUtf8(std::wstring_view wide)
     {
