@@ -341,7 +341,26 @@ try {
         $binaryFiles += Get-ChildItem -Path $releaseBinDir -File -Filter 'PowerToys*.exe'
         $binaryFiles += Get-ChildItem -Path $releaseBinDir -File -Filter 'PowerToys*.dll'
 
-        foreach ($extraName in @('RestartAgent.exe', 'WebView2Loader.dll')) {
+        foreach ($requiredRuntime in @(
+            'Microsoft.WindowsAppRuntime.dll',
+            'Microsoft.Internal.FrameworkUdk.dll'
+        )) {
+            $reqPath = Join-Path $releaseBinDir $requiredRuntime
+            if (-not (Test-Path $reqPath)) {
+                throw "Required Windows App Runtime dependency missing: $reqPath"
+            }
+            $binaryFiles += Get-Item $reqPath
+        }
+
+        foreach ($extraName in @(
+            'Microsoft.WindowsAppRuntime.Bootstrap.dll',
+            'Microsoft.WindowsAppRuntime.pri',
+            'MRM.dll',
+            'PushNotificationsLongRunningTask.ProxyStub.dll',
+            'SessionHandleIPCProxyStub.dll',
+            'RestartAgent.exe',
+            'WebView2Loader.dll'
+        )) {
             $extraPath = Join-Path $releaseBinDir $extraName
             if (Test-Path $extraPath) {
                 $binaryFiles += Get-Item $extraPath
@@ -373,6 +392,20 @@ try {
             Invoke-SignBinaries -SignToolPath $signTool -Cert $cert -FilePaths $toSign
         }
 
+        # Verify required files are present in staged payload
+        foreach ($mustHave in @(
+            'PowerToys.exe',
+            'PowerToys.Settings.exe',
+            'Microsoft.WindowsAppRuntime.dll',
+            'Microsoft.Internal.FrameworkUdk.dll',
+            'Assets\SettingsUI\i18n\en-US.json',
+            'Assets\SettingsUI\i18n\ko-KR.json'
+        )) {
+            if (-not (Test-Path (Join-Path $stagingDir $mustHave))) {
+                throw "Staged $plat payload is missing required file: $mustHave"
+            }
+        }
+
         $zipName = "TailoredPowerToys-$tagName-$plat.zip"
         $zipPath = Join-Path $releaseOutDir $zipName
         $shaPath = "$zipPath.sha256"
@@ -387,6 +420,29 @@ try {
         Write-Host "[PACKAGE] SHA-256: $hash"
 
         Remove-Item -Path $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
+
+        # Startup smoke test on host architecture: extract zip into clean temp dir and verify PowerToys.exe stays alive.
+        $hostArch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'ARM64' } else { 'x64' }
+        if ($plat -eq $hostArch) {
+            $smokeDir = Join-Path $releaseOutDir "smoke-$plat"
+            Write-Host "[SMOKE] Verifying $zipName extracts and launches cleanly..." -ForegroundColor Cyan
+            Expand-Archive -Path $zipPath -DestinationPath $smokeDir -Force
+            $smokeExe = Join-Path $smokeDir 'PowerToys.exe'
+            $proc = Start-Process -FilePath $smokeExe -ArgumentList '--dont-elevate' -WorkingDirectory $smokeDir -PassThru
+            try {
+                Start-Sleep -Seconds 3
+                if ($proc.HasExited) {
+                    throw "Smoke test FAILED: $smokeExe exited prematurely with code $($proc.ExitCode)"
+                }
+                Write-Host "[SMOKE] PowerToys.exe ($plat) stayed running cleanly (PID $($proc.Id))." -ForegroundColor Green
+            } finally {
+                Get-Process -Name 'PowerToys*' -ErrorAction SilentlyContinue | Where-Object {
+                    try { $_.MainModule.FileName -like "$smokeDir\*" } catch { $false }
+                } | Stop-Process -Force -ErrorAction SilentlyContinue
+                Start-Sleep -Milliseconds 400
+                Remove-Item -Path $smokeDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
 
         $assets += $zipPath
         $assets += $shaPath

@@ -6,6 +6,7 @@ IDI_SETTINGS_APP         ICON   "Resources\\PowerToys.Settings.ico"
 IDR_ICONS_ATLAS_2X       RCDATA "Resources\\icons@2x.png"
 IDR_FONT_SHARE_TECH_MONO RCDATA "Resources\\ShareTechMono-Regular.ttf"
 IDR_FONT_VT323           RCDATA "Resources\\VT323-Regular.ttf"
+IDR_I18N_EN_US           RCDATA "Resources\\i18n\\en-US.json"
 
 1 VERSIONINFO
 FILEVERSION FILE_VERSION

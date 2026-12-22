@@ -159,7 +159,9 @@ namespace SettingsGui::Views
             const std::string nameUpper = ToUpperAscii(state.displayNamesUtf8[static_cast<size_t>(slotIndex)]);
             const ImVec2 nameSize = font->CalcTextSizeA(nameFontSize, innerW, innerW, nameUpper.c_str());
 
-            const char* statusText = isInstalled ? (isOn ? "[ ONLINE ]" : "[ OFFLINE ]") : "[ NOT INSTALLED ]";
+            const char* statusText = isInstalled
+                ? (isOn ? state.Tr("grid.status_online") : state.Tr("grid.status_offline"))
+                : state.Tr("grid.status_not_installed");
             const ImVec2 statusSize = font->CalcTextSizeA(statusFontSize, FLT_MAX, 0.0f, statusText);
 
             const float gap1 = 6.0f * scale;
@@ -228,13 +230,15 @@ namespace SettingsGui::Views
             const float scale = state.GetDpiScale();
             const bool isInstalled = slot.built;
 
-            const char* toggleLabel = slot.enabled ? "Turn off" : "Turn on";
-            if (ImGui::MenuItem(toggleLabel, nullptr, false, isInstalled))
+            const std::string toggleLabel = slot.enabled
+                ? state.i18n.Label("grid.ctx_turn_off", "ToggleTile")
+                : state.i18n.Label("grid.ctx_turn_on", "ToggleTile");
+            if (ImGui::MenuItem(toggleLabel.c_str(), nullptr, false, isInstalled))
             {
                 App::ToggleModuleSlot(state, slotIndex);
             }
 
-            if (ImGui::MenuItem("Show shortcuts"))
+            if (ImGui::MenuItem(state.i18n.Label("grid.ctx_show_shortcuts", "ShowShortcuts").c_str()))
             {
                 state.ledgerModuleFilter = slot.settingsKey;
                 state.scrollToModuleKey = slot.settingsKey;
@@ -244,7 +248,7 @@ namespace SettingsGui::Views
 
             ImGui::Separator();
 
-            if (ImGui::BeginMenu("Move to"))
+            if (ImGui::BeginMenu(state.i18n.Label("grid.ctx_move_to", "MoveTo").c_str()))
             {
                 const float cellPx = 28.0f * scale;
                 for (int r = 0; r < kGridRows; ++r)
@@ -278,31 +282,32 @@ namespace SettingsGui::Views
                         if (ImGui::IsItemHovered())
                         {
                             const auto& tgt = state.slots[static_cast<size_t>(targetSlot)];
-                            ImGui::SetTooltip(
-                                "Slot %d: %s",
-                                targetSlot + 1,
-                                tgt.occupied ? state.displayNamesUtf8[static_cast<size_t>(targetSlot)].c_str() : "(Empty)");
+                            const std::string slotNum = std::to_string(targetSlot + 1);
+                            const std::string_view slotName = tgt.occupied
+                                ? std::string_view(state.displayNamesUtf8[static_cast<size_t>(targetSlot)])
+                                : std::string_view(state.Tr("grid.ctx_slot_empty"));
+                            ImGui::SetTooltip("%s", state.i18n.Format("grid.ctx_slot_tooltip", { slotNum, slotName }).c_str());
                         }
                     }
                 }
                 ImGui::EndMenu();
             }
 
-            if (ImGui::MenuItem("Reset position"))
+            if (ImGui::MenuItem(state.i18n.Label("grid.ctx_reset_position", "ResetPos").c_str()))
             {
                 App::ResetModuleSlotToDefault(state, slot.settingsKey);
             }
 
             ImGui::Separator();
 
-            if (ImGui::MenuItem("Open module settings.json"))
+            if (ImGui::MenuItem(state.i18n.Label("grid.ctx_open_module_settings", "OpenModJson").c_str()))
             {
                 App::OpenModuleSettingsJson(state, slot.settingsKey);
             }
 
             if (App::DoesModuleLogFolderExist(slot.settingsKey))
             {
-                if (ImGui::MenuItem("Open module log folder"))
+                if (ImGui::MenuItem(state.i18n.Label("grid.ctx_open_module_logs", "OpenModLogs").c_str()))
                 {
                     App::OpenModuleLogFolder(state, slot.settingsKey);
                 }
@@ -320,17 +325,18 @@ namespace SettingsGui::Views
         // Header: STATUS + <built> / 14 INSTALLED.
         ImGui::PushFont(state.fonts.Display());
         ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
-        ImGui::TextUnformatted("STATUS");
+        ImGui::TextUnformatted(state.Tr("grid.header"));
         ImGui::PopStyleColor();
         ImGui::PopFont();
 
         const int builtCount = CountBuiltModules(state.slots);
-        char summaryBuf[64]{};
-        std::snprintf(summaryBuf, sizeof(summaryBuf), "%d / %d INSTALLED", builtCount, kModuleCount);
-        const ImVec2 summarySize = ImGui::CalcTextSize(summaryBuf);
+        const std::string builtStr = std::to_string(builtCount);
+        const std::string totalStr = std::to_string(kModuleCount);
+        const std::string summaryStr = state.i18n.Format("grid.installed_summary", { builtStr, totalStr });
+        const ImVec2 summarySize = ImGui::CalcTextSize(summaryStr.c_str());
         ImGui::SameLine(std::max(120.0f * scale, ImGui::GetWindowWidth() - summarySize.x - 16.0f * scale));
         ImGui::PushStyleColor(ImGuiCol_Text, p.fgMid);
-        ImGui::TextUnformatted(summaryBuf);
+        ImGui::TextUnformatted(summaryStr.c_str());
         ImGui::PopStyleColor();
 
         ImGui::Separator();
@@ -496,14 +502,17 @@ namespace SettingsGui::Views
 
                     ImGui::Spacing();
                     ImGui::PushStyleColor(ImGuiCol_Text, p.fgMid);
-                    ImGui::Text("Shortcuts: %s", state.shortcutSummariesUtf8[static_cast<size_t>(i)].c_str());
-                    ImGui::Text("Status: %s", slot.built ? (slot.enabled ? "ONLINE" : "OFFLINE") : "NOT INSTALLED");
+                    ImGui::TextUnformatted(state.i18n.Format("grid.tooltip_shortcuts", { state.shortcutSummariesUtf8[static_cast<size_t>(i)] }).c_str());
+                    const char* statusWord = slot.built
+                        ? (slot.enabled ? state.Tr("grid.tooltip_online") : state.Tr("grid.tooltip_offline"))
+                        : state.Tr("grid.tooltip_not_installed");
+                    ImGui::TextUnformatted(state.i18n.Format("grid.tooltip_status", { statusWord }).c_str());
                     ImGui::PopStyleColor();
 
                     if (state.slotWriteError[static_cast<size_t>(i)])
                     {
                         ImGui::PushStyleColor(ImGuiCol_Text, p.stateError);
-                        ImGui::TextWrapped("Error: %s", state.slotWriteErrorMsg[static_cast<size_t>(i)].c_str());
+                        ImGui::TextWrapped("%s", state.i18n.Format("grid.tooltip_error", { state.slotWriteErrorMsg[static_cast<size_t>(i)] }).c_str());
                         ImGui::PopStyleColor();
                     }
                     ImGui::EndTooltip();
@@ -659,25 +668,25 @@ namespace SettingsGui::Views
 
         ImFont* disp = state.fonts.Display();
         const float titleSize = AppFonts::kDisplayBaseSize * scale * 1.4f;
-        constexpr const char* kTitle = "TAILOR-TEC INDUSTRIES";
-        const ImVec2 titleSz = disp->CalcTextSizeA(titleSize, FLT_MAX, 0.0f, kTitle);
+        const char* titleText = state.Tr("splash.title");
+        const ImVec2 titleSz = disp->CalcTextSizeA(titleSize, FLT_MAX, 0.0f, titleText);
         fg->AddText(
             disp,
             titleSize,
             ImVec2(std::floor(center.x - titleSz.x * 0.5f), std::floor(center.y - 36.0f * scale)),
             Theme::ToU32(p.fgPrimary, fadeOut),
-            kTitle);
+            titleText);
 
         ImFont* body = state.fonts.Body();
         const float subSize = ImGui::GetFontSize();
-        constexpr const char* kSub = "INITIALIZING UTILITY TERMINAL...";
-        const ImVec2 subSz = body->CalcTextSizeA(subSize, FLT_MAX, 0.0f, kSub);
+        const char* subText = state.Tr("splash.subtitle");
+        const ImVec2 subSz = body->CalcTextSizeA(subSize, FLT_MAX, 0.0f, subText);
         fg->AddText(
             body,
             subSize,
             ImVec2(std::floor(center.x - subSz.x * 0.5f), std::floor(center.y + 4.0f * scale)),
             Theme::ToU32(p.fgMid, fadeOut),
-            kSub);
+            subText);
 
         const float barW = 280.0f * scale;
         const float barH = 6.0f * scale;

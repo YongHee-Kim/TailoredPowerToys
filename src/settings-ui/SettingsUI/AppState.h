@@ -5,6 +5,7 @@
 #include "Hotkey.h"
 #include "HotkeyCapture.h"
 #include "IconAtlas.h"
+#include "Localization.h"
 #include "ModuleCatalog.h"
 #include "SettingsModel.h"
 #include "Updater.h"
@@ -55,6 +56,10 @@ namespace SettingsGui
         std::wstring uiStatePath;
         std::wstring exeDirectory;
         std::string productVersionUtf8;
+
+        // Localization (uses %LOCALAPPDATA%\Microsoft\PowerToys\language.json).
+        std::string preferredLanguage;
+        LocalizationTable i18n;
 
         UiState uiState{};
         bool uiStateDirty = false;
@@ -123,6 +128,11 @@ namespace SettingsGui
         float GetDpiScale() const noexcept
         {
             return static_cast<float>(dpi) / 96.0f;
+        }
+
+        const char* Tr(std::string_view key, const char* fallback = nullptr) const noexcept
+        {
+            return i18n.Get(key, fallback);
         }
     };
 }

@@ -28,6 +28,12 @@ namespace SettingsGui::App
     void RebuildShortcutSummaries(AppState& state);
     void RebuildSlotsFromUiState(AppState& state);
 
+    void ApplyLanguagePreference(AppState& state, std::string_view preferredLangTag, bool persist = true);
+    const char* LocalizedModuleName(const AppState& state, std::wstring_view settingsKey, const char* fallbackUtf8 = nullptr);
+    const char* LocalizedModuleDesc(const AppState& state, std::wstring_view settingsKey, const char* fallbackUtf8 = nullptr);
+    const char* LocalizedShortcutLabel(const AppState& state, const ShortcutRowDescriptor& desc);
+    const char* LocalizedEnumOption(const AppState& state, const ShortcutRowDescriptor& desc, int value);
+
     const ModuleSlotInfo* FindSlotByModuleKey(const AppState& state, std::wstring_view moduleKey) noexcept;
     bool IsModuleInstalled(const AppState& state, std::wstring_view moduleKey) noexcept;
     bool IsModuleEnabled(const AppState& state, std::wstring_view moduleKey) noexcept;

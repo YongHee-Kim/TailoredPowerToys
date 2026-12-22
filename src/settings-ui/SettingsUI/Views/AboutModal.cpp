@@ -11,10 +11,12 @@ namespace SettingsGui::Views
         const ImGuiViewport* viewport = ImGui::GetMainViewport();
         const auto& p = Theme::GetOverseerPalette();
         const float scale = state.GetDpiScale();
+        const auto& i18n = state.i18n;
+        const std::string modalId = i18n.Label("about.modal_title", "AboutModal");
 
         if (state.requestOpenAbout)
         {
-            ImGui::OpenPopup("About Tailored PowerToys");
+            ImGui::OpenPopup(modalId.c_str());
             state.requestOpenAbout = false;
             state.RequestFrames();
         }
@@ -28,7 +30,7 @@ namespace SettingsGui::Views
             ImGuiWindowFlags_NoSavedSettings |
             ImGuiWindowFlags_NoCollapse;
 
-        const bool open = ImGui::BeginPopupModal("About Tailored PowerToys", nullptr, kModalFlags);
+        const bool open = ImGui::BeginPopupModal(modalId.c_str(), nullptr, kModalFlags);
         state.aboutOpen = open;
         if (!open)
         {
@@ -38,12 +40,12 @@ namespace SettingsGui::Views
         // Brand header in VT323 display font.
         ImGui::PushFont(state.fonts.Display());
         ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
-        ImGui::TextUnformatted("TAILOR-TEC INDUSTRIES");
+        ImGui::TextUnformatted(i18n.Get("about.brand"));
         ImGui::PopStyleColor();
         ImGui::PopFont();
 
         ImGui::PushStyleColor(ImGuiCol_Text, p.fgMid);
-        ImGui::TextUnformatted("UNIFIED UTILITY TERMINAL — OVERSEER EDITION");
+        ImGui::TextUnformatted(i18n.Get("about.subtitle"));
         ImGui::PopStyleColor();
 
         ImGui::Spacing();
@@ -51,11 +53,13 @@ namespace SettingsGui::Views
         ImGui::Spacing();
 
         const int builtCount = CountBuiltModules(state.slots);
+        const std::string builtStr = std::to_string(builtCount);
+        const std::string totalStr = std::to_string(kModuleCount);
 
         ImGui::PushStyleColor(ImGuiCol_Text, p.fgHot);
-        ImGui::Text("VERSION:   %s", state.productVersionUtf8.c_str());
-        ImGui::Text("TARGET:    Windows 11 (x64 / ARM64) — Pure Native C++23");
-        ImGui::Text("MODULES:   %d / %d INSTALLED", builtCount, kModuleCount);
+        ImGui::TextUnformatted(i18n.Format("about.version", { state.productVersionUtf8 }).c_str());
+        ImGui::TextUnformatted(i18n.Get("about.target"));
+        ImGui::TextUnformatted(i18n.Format("about.modules", { builtStr, totalStr }).c_str());
         ImGui::PopStyleColor();
 
         ImGui::Spacing();
@@ -63,9 +67,9 @@ namespace SettingsGui::Views
         ImGui::Spacing();
 
         ImGui::PushStyleColor(ImGuiCol_Text, p.fgMid);
-        ImGui::TextWrapped("UI: Dear ImGui %s (MIT License)", ImGui::GetVersion());
-        ImGui::TextWrapped("Fonts: Share Tech Mono & VT323 — SIL Open Font License 1.1");
-        ImGui::TextWrapped("Audio: Shared XAudio2 procedural synthesizer (zero audio asset files)");
+        ImGui::TextWrapped("%s", i18n.Format("about.credit_ui", { ImGui::GetVersion() }).c_str());
+        ImGui::TextWrapped("%s", i18n.Get("about.credit_fonts"));
+        ImGui::TextWrapped("%s", i18n.Get("about.credit_audio"));
         ImGui::PopStyleColor();
 
         ImGui::Spacing();
@@ -83,7 +87,7 @@ namespace SettingsGui::Views
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, p.fgHot);
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, p.fgPrimary);
         ImGui::PushStyleColor(ImGuiCol_Text, p.bgVoid);
-        if (ImGui::Button("[ CLOSE ]", ImVec2(buttonW, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+        if (ImGui::Button(i18n.Label("about.close_btn", "AboutClose").c_str(), ImVec2(buttonW, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
         {
             ImGui::CloseCurrentPopup();
             state.aboutOpen = false;

@@ -33,6 +33,7 @@ namespace SettingsGui::Views
         }
 
         bool RowMatchesFilter(
+            const AppState& state,
             const ShortcutRowDescriptor& desc,
             const ShortcutRowState& rowState,
             std::string_view moduleDisplayUtf8,
@@ -53,9 +54,11 @@ namespace SettingsGui::Views
                 return true;
             }
 
-            const std::string actionUtf8 = WideToUtf8(desc.actionLabel);
+            const std::string actionUtf8 = App::LocalizedShortcutLabel(state, desc);
+            const std::string rawActionUtf8 = WideToUtf8(desc.actionLabel);
             if (ContainsCaseInsensitive(moduleDisplayUtf8, needleLower) ||
-                ContainsCaseInsensitive(actionUtf8, needleLower))
+                ContainsCaseInsensitive(actionUtf8, needleLower) ||
+                ContainsCaseInsensitive(rawActionUtf8, needleLower))
             {
                 return true;
             }
@@ -70,13 +73,14 @@ namespace SettingsGui::Views
         }
 
         std::string FormatConflictTooltip(
+            const AppState& state,
             const ShortcutRowState& rowState,
             std::span<const ShortcutRowDescriptor> allRows)
         {
             std::string text;
             if (!rowState.internalConflictRows.empty())
             {
-                text += "Conflicts with:\n";
+                text += state.Tr("ledger.conflicts_with");
                 for (const size_t otherIdx : rowState.internalConflictRows)
                 {
                     if (otherIdx >= allRows.size())
@@ -84,9 +88,9 @@ namespace SettingsGui::Views
                         continue;
                     }
                     const auto& other = allRows[otherIdx];
-                    const ModuleDescriptor* otherMod = FindModuleDescriptor(other.moduleKey);
-                    const std::string modName = otherMod ? WideToUtf8(otherMod->displayName) : WideToUtf8(other.moduleKey);
-                    text += "  - " + modName + " — " + WideToUtf8(other.actionLabel) + "\n";
+                    const std::string modName = App::LocalizedModuleName(state, other.moduleKey);
+                    const std::string actName = App::LocalizedShortcutLabel(state, other);
+                    text += "  - " + modName + " — " + actName + "\n";
                 }
             }
             if (rowState.systemConflict)
@@ -95,7 +99,7 @@ namespace SettingsGui::Views
                 {
                     text += "\n";
                 }
-                text += "Already registered by Windows or a running app.";
+                text += state.Tr("ledger.system_conflict");
             }
             return text;
         }
@@ -161,7 +165,7 @@ namespace SettingsGui::Views
                 const int64_t nowMs = App::SteadyNowMs();
                 const bool blinkOn = (nowMs >= state.captureCursorBlinkStopMs) || ((nowMs / 450) % 2 == 0);
                 const HotkeyChord held = state.hotkeyCapture.GetHeldModifiers();
-                std::string prompt = "> PRESS NEW SHORTCUT";
+                std::string prompt = state.Tr("ledger.capture_prompt");
                 if (HasAnyModifier(held))
                 {
                     prompt = "> ";
@@ -198,14 +202,14 @@ namespace SettingsGui::Views
 
             if (chips.empty())
             {
-                constexpr const char* kUnassigned = "\xE2\x80\x94 UNASSIGNED \xE2\x80\x94";
-                const ImVec2 ts = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, kUnassigned);
+                const char* unassigned = state.Tr("ledger.unassigned");
+                const ImVec2 ts = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, unassigned);
                 dl->AddText(
                     font,
                     fontSize,
                     ImVec2(std::floor(boxMin.x + padX), std::floor(centerY - ts.y * 0.5f)),
                     Theme::ToU32(p.fgMid, 0.65f),
-                    kUnassigned);
+                    unassigned);
                 return;
             }
 
@@ -275,7 +279,7 @@ namespace SettingsGui::Views
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + headerIconSize + 8.0f * scale);
         ImGui::PushFont(state.fonts.Display());
         ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
-        ImGui::TextUnformatted("SHORTCUT LEDGER");
+        ImGui::TextUnformatted(state.Tr("ledger.header"));
         ImGui::PopStyleColor();
         ImGui::PopFont();
 
@@ -288,7 +292,7 @@ namespace SettingsGui::Views
             state.requestFocusFilter = false;
         }
         ImGui::SetNextItemWidth(-1.0f);
-        if (ImGui::InputTextWithHint("##LedgerFilter", "Filter modules, actions, keys... (Ctrl+F)", state.ledgerFilterBuf.data(), state.ledgerFilterBuf.size()))
+        if (ImGui::InputTextWithHint("##LedgerFilter", state.Tr("ledger.filter_hint"), state.ledgerFilterBuf.data(), state.ledgerFilterBuf.size()))
         {
             state.RequestFrames();
         }
@@ -300,8 +304,8 @@ namespace SettingsGui::Views
         {
             if (showConflictPill)
             {
-                char pillLabel[64]{};
-                std::snprintf(pillLabel, sizeof(pillLabel), "  %zu CONFLICTS##ConflictToggle", state.internalConflictCount);
+                const std::string countStr = std::to_string(state.internalConflictCount);
+                const std::string pillLabel = state.i18n.Format("ledger.conflicts_pill", { countStr }) + "###ConflictToggle";
 
                 const ImVec4 pillBg = state.ledgerConflictsOnly ? p.stateError : Theme::WithAlpha(p.stateError, 0.20f);
                 const ImVec4 pillFg = state.ledgerConflictsOnly ? p.bgVoid : p.stateError;
@@ -311,7 +315,7 @@ namespace SettingsGui::Views
                 ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::WithAlpha(p.stateError, state.ledgerConflictsOnly ? 0.90f : 0.35f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonActive, p.stateError);
                 ImGui::PushStyleColor(ImGuiCol_Text, pillFg);
-                if (ImGui::SmallButton(pillLabel))
+                if (ImGui::SmallButton(pillLabel.c_str()))
                 {
                     state.ledgerConflictsOnly = !state.ledgerConflictsOnly;
                     state.RequestFrames();
@@ -334,8 +338,7 @@ namespace SettingsGui::Views
                 {
                     ImGui::SameLine();
                 }
-                const ModuleDescriptor* filterMod = FindModuleDescriptor(state.ledgerModuleFilter);
-                const std::string chipText = (filterMod ? WideToUtf8(filterMod->displayName) : WideToUtf8(state.ledgerModuleFilter)) + "  x##ClearModFilter";
+                const std::string chipText = std::string(App::LocalizedModuleName(state, state.ledgerModuleFilter)) + "  x###ClearModFilter";
 
                 ImGui::PushStyleColor(ImGuiCol_Button, Theme::WithAlpha(p.fgPrimary, 0.22f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::WithAlpha(p.fgPrimary, 0.35f));
@@ -366,7 +369,7 @@ namespace SettingsGui::Views
                 continue;
             }
 
-            const std::string modNameUtf8 = WideToUtf8(mod.displayName);
+            const std::string modNameUtf8 = App::LocalizedModuleName(state, mod.settingsKey);
             const std::vector<size_t> rowIndices = GetShortcutRowIndicesForModule(mod.settingsKey);
 
             // Determine matching rows for this module.
@@ -378,7 +381,7 @@ namespace SettingsGui::Views
                 {
                     continue;
                 }
-                if (RowMatchesFilter(allRows[rIdx], state.shortcutRowStates[rIdx], modNameUtf8, needleLower, state.ledgerConflictsOnly))
+                if (RowMatchesFilter(state, allRows[rIdx], state.shortcutRowStates[rIdx], modNameUtf8, needleLower, state.ledgerConflictsOnly))
                 {
                     visibleRows.push_back(rIdx);
                 }
@@ -442,7 +445,7 @@ namespace SettingsGui::Views
                 Theme::ToU32(isInstalled ? (isEnabled ? p.fgHot : p.fgMid) : p.fgMid, isInstalled ? 1.0f : 0.6f),
                 upperName.c_str());
 
-            const char* pipText = !isInstalled ? "NOT INSTALLED" : (isEnabled ? "ON" : "OFF");
+            const char* pipText = !isInstalled ? state.Tr("ledger.pip_not_installed") : (isEnabled ? state.Tr("ledger.pip_on") : state.Tr("ledger.pip_off"));
             const ImVec4 pipColor = !isInstalled ? p.stateWarn : (isEnabled ? p.fgPrimary : p.fgMid);
             const float pipFontSize = std::max(10.0f, fontSize * 0.78f);
             const ImVec2 pipSz = font->CalcTextSizeA(pipFontSize, FLT_MAX, 0.0f, pipText);
@@ -459,7 +462,7 @@ namespace SettingsGui::Views
             {
                 ImGui::PushStyleColor(ImGuiCol_Text, Theme::WithAlpha(p.fgMid, 0.65f));
                 ImGui::Indent(10.0f * scale);
-                ImGui::TextUnformatted("No shortcuts");
+                ImGui::TextUnformatted(state.Tr("ledger.no_shortcuts"));
                 ImGui::Unindent(10.0f * scale);
                 ImGui::PopStyleColor();
                 ImGui::Spacing();
@@ -475,7 +478,7 @@ namespace SettingsGui::Views
             {
                 const ShortcutRowDescriptor& rowDesc = allRows[rowIndex];
                 const ShortcutRowState& rowState = state.shortcutRowStates[rowIndex];
-                const std::string actionUtf8 = WideToUtf8(rowDesc.actionLabel);
+                const std::string actionUtf8 = App::LocalizedShortcutLabel(state, rowDesc);
 
                 ImGui::PushID(static_cast<int>(rowIndex));
                 ImGui::Indent(6.0f * scale);
@@ -506,7 +509,7 @@ namespace SettingsGui::Views
                             Theme::ToU32(warnCol));
                         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
                         {
-                            const std::string tip = FormatConflictTooltip(rowState, allRows);
+                            const std::string tip = FormatConflictTooltip(state, rowState, allRows);
                             ImGui::SetTooltip("%s", tip.c_str());
                         }
                     }
@@ -548,7 +551,7 @@ namespace SettingsGui::Views
 
                     if (isInstalled && ImGui::BeginPopupContextItem("ChordCtx"))
                     {
-                        if (ImGui::MenuItem("Reset to default"))
+                        if (ImGui::MenuItem(state.i18n.Label("ledger.ctx_reset_default", "ResetDefault").c_str()))
                         {
                             if (state.hotkeyCapture.IsCapturingRow(rowIndex))
                             {
@@ -556,7 +559,7 @@ namespace SettingsGui::Views
                             }
                             App::CommitChordEdit(state, rowIndex, rowDesc.defaultChord);
                         }
-                        if (ImGui::MenuItem("Clear"))
+                        if (ImGui::MenuItem(state.i18n.Label("ledger.ctx_clear", "ClearChord").c_str()))
                         {
                             if (state.hotkeyCapture.IsCapturingRow(rowIndex))
                             {
@@ -571,7 +574,7 @@ namespace SettingsGui::Views
                     {
                         if (hasInternal || hasSystem)
                         {
-                            const std::string tip = FormatConflictTooltip(rowState, allRows);
+                            const std::string tip = FormatConflictTooltip(state, rowState, allRows);
                             ImGui::SetTooltip("%s", tip.c_str());
                         }
                     }
@@ -582,15 +585,7 @@ namespace SettingsGui::Views
                     ImGui::TextUnformatted(actionUtf8.c_str());
                     ImGui::PopStyleColor();
 
-                    std::string currentLabel = "—";
-                    for (const auto& opt : rowDesc.enumOptions)
-                    {
-                        if (opt.value == rowState.intValue)
-                        {
-                            currentLabel = WideToUtf8(opt.label);
-                            break;
-                        }
-                    }
+                    const std::string currentLabel = App::LocalizedEnumOption(state, rowDesc, rowState.intValue);
 
                     ImGui::SetNextItemWidth(std::max(100.0f * scale, ImGui::GetContentRegionAvail().x - 6.0f * scale));
                     if (ImGui::BeginCombo("##EnumCombo", currentLabel.c_str()))
@@ -598,7 +593,7 @@ namespace SettingsGui::Views
                         for (const auto& opt : rowDesc.enumOptions)
                         {
                             const bool selected = (opt.value == rowState.intValue);
-                            const std::string optLabel = WideToUtf8(opt.label);
+                            const std::string optLabel = App::LocalizedEnumOption(state, rowDesc, opt.value);
                             if (ImGui::Selectable(optLabel.c_str(), selected))
                             {
                                 App::CommitEnumEdit(state, rowIndex, opt.value);
@@ -635,7 +630,7 @@ namespace SettingsGui::Views
         {
             ImGui::Spacing();
             ImGui::PushStyleColor(ImGuiCol_Text, p.fgMid);
-            ImGui::TextUnformatted("No matching shortcuts.");
+            ImGui::TextUnformatted(state.Tr("ledger.no_matches"));
             ImGui::PopStyleColor();
         }
 

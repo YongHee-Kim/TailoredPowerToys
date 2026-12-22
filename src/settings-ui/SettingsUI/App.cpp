@@ -21,6 +21,27 @@ namespace SettingsGui::App
     namespace
     {
         constexpr wchar_t kWindowTitle[] = L"Tailored PowerToys — Settings Terminal";
+
+        std::string_view LoadEmbeddedEnglishJson(HINSTANCE hInst) noexcept
+        {
+            HRSRC resInfo = FindResourceW(hInst, MAKEINTRESOURCEW(IDR_I18N_EN_US), RT_RCDATA);
+            if (resInfo == nullptr)
+            {
+                return {};
+            }
+            const DWORD byteSize = SizeofResource(hInst, resInfo);
+            HGLOBAL resData = LoadResource(hInst, resInfo);
+            if (byteSize == 0 || resData == nullptr)
+            {
+                return {};
+            }
+            const void* locked = LockResource(resData);
+            if (locked == nullptr)
+            {
+                return {};
+            }
+            return std::string_view(static_cast<const char*>(locked), byteSize);
+        }
         constexpr UINT WM_APP_SETTINGS_FILE_CHANGED = WM_APP + 101;
         constexpr UINT_PTR kSettingsReloadTimerId = 1;
         constexpr UINT kDebounceReloadMs = 150;
@@ -228,7 +249,7 @@ namespace SettingsGui::App
             case CaptureResult::Cleared:
                 if (CommitChordEdit(state, outcome.rowIndex, HotkeyChord{}))
                 {
-                    ShowToast(state, "CLEARED");
+                    ShowToast(state, state.Tr("toast.cleared"));
                 }
                 break;
             case CaptureResult::Canceled:
@@ -256,7 +277,7 @@ namespace SettingsGui::App
                     state.shortcutRowStates[rowIndex].writeError = true;
                 }
                 Logger::error(L"Failed to write module settings file {}", moduleSettingsPath);
-                ShowToast(state, "WRITE FAILED", true);
+                ShowToast(state, state.Tr("toast.write_failed"), true);
                 PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
                 return false;
             }
@@ -615,12 +636,115 @@ namespace SettingsGui::App
             {
                 slot.enabled = it->second;
             }
-            state.displayNamesUtf8[i] = WideToUtf8(slot.displayName);
+            state.displayNamesUtf8[i] = LocalizedModuleName(state, slot.settingsKey);
             const ModuleDescriptor* desc = FindModuleDescriptor(slot.settingsKey);
-            state.descriptionsUtf8[i] = desc ? WideToUtf8(desc->description) : std::string{};
+            state.descriptionsUtf8[i] = desc ? LocalizedModuleDesc(state, slot.settingsKey) : std::string{};
         }
 
         RebuildShortcutSummaries(state);
+    }
+
+    const char* LocalizedModuleName(const AppState& state, std::wstring_view settingsKey, const char* fallbackUtf8)
+    {
+        const std::string key = "module." + WideToUtf8(settingsKey) + ".name";
+        if (fallbackUtf8 != nullptr)
+        {
+            return state.i18n.Get(key, fallbackUtf8);
+        }
+        const char* val = state.i18n.Get(key, nullptr);
+        if (val != nullptr && std::string_view(val) != key)
+        {
+            return val;
+        }
+        const ModuleDescriptor* mod = FindModuleDescriptor(settingsKey);
+        thread_local std::string fallbackBuf;
+        fallbackBuf = mod ? WideToUtf8(mod->displayName) : WideToUtf8(settingsKey);
+        return fallbackBuf.c_str();
+    }
+
+    const char* LocalizedModuleDesc(const AppState& state, std::wstring_view settingsKey, const char* fallbackUtf8)
+    {
+        const std::string key = "module." + WideToUtf8(settingsKey) + ".desc";
+        if (fallbackUtf8 != nullptr)
+        {
+            return state.i18n.Get(key, fallbackUtf8);
+        }
+        const char* val = state.i18n.Get(key, nullptr);
+        if (val != nullptr && std::string_view(val) != key)
+        {
+            return val;
+        }
+        const ModuleDescriptor* mod = FindModuleDescriptor(settingsKey);
+        thread_local std::string fallbackBuf;
+        fallbackBuf = mod ? WideToUtf8(mod->description) : std::string{};
+        return fallbackBuf.c_str();
+    }
+
+    const char* LocalizedShortcutLabel(const AppState& state, const ShortcutRowDescriptor& desc)
+    {
+        const std::string key = "shortcut." + WideToUtf8(desc.moduleKey) + "." + WideToUtf8(desc.propertyKey);
+        const char* val = state.i18n.Get(key, nullptr);
+        if (val != nullptr && std::string_view(val) != key)
+        {
+            return val;
+        }
+        thread_local std::string fallbackBuf;
+        fallbackBuf = WideToUtf8(desc.actionLabel);
+        return fallbackBuf.c_str();
+    }
+
+    const char* LocalizedEnumOption(const AppState& state, const ShortcutRowDescriptor& desc, int value)
+    {
+        const std::string key = "enum." + WideToUtf8(desc.moduleKey) + "." + WideToUtf8(desc.propertyKey) + "." + std::to_string(value);
+        const char* val = state.i18n.Get(key, nullptr);
+        if (val != nullptr && std::string_view(val) != key)
+        {
+            return val;
+        }
+        for (const auto& opt : desc.enumOptions)
+        {
+            if (opt.value == value)
+            {
+                thread_local std::string fallbackBuf;
+                fallbackBuf = WideToUtf8(opt.label);
+                return fallbackBuf.c_str();
+            }
+        }
+        return "—";
+    }
+
+    void ApplyLanguagePreference(AppState& state, std::string_view preferredLangTag, bool persist)
+    {
+        state.preferredLanguage.assign(preferredLangTag);
+        if (persist)
+        {
+            if (!WriteLanguagePreference(state.rootSettingsFolder, preferredLangTag))
+            {
+                ShowToast(state, state.Tr("toast.write_failed"), true);
+                PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
+                return;
+            }
+        }
+
+        const std::string effectiveLocale = ResolveCurrentUserLocale(state.preferredLanguage);
+        const std::filesystem::path i18nDir = std::filesystem::path(state.exeDirectory) / L"Assets" / L"SettingsUI" / L"i18n";
+        state.i18n.LoadFromDirectory(i18nDir.wstring(), effectiveLocale, LoadEmbeddedEnglishJson(state.hInstance));
+
+        RebuildSlotsFromUiState(state);
+        if (state.hwnd != nullptr && IsWindow(state.hwnd))
+        {
+            const std::wstring title = Utf8ToWide(state.Tr("app.window_title"));
+            if (!title.empty())
+            {
+                SetWindowTextW(state.hwnd, title.c_str());
+            }
+        }
+        if (persist)
+        {
+            ShowToast(state, state.Tr("toast.language_updated"));
+            PlayUiSound(state, PowerToys::Sound::SoundId::UiMenuOpen);
+        }
+        state.RequestFrames();
     }
 
     void RecomputeConflicts(AppState& state)
@@ -677,7 +801,7 @@ namespace SettingsGui::App
             const std::vector<size_t> indices = GetShortcutRowIndicesForModule(slot.settingsKey);
             if (indices.empty())
             {
-                state.shortcutSummariesUtf8[i] = "No shortcuts";
+                state.shortcutSummariesUtf8[i] = state.Tr("ledger.no_shortcuts");
                 continue;
             }
 
@@ -715,7 +839,9 @@ namespace SettingsGui::App
 
             if (summary.empty())
             {
-                summary = (rows[indices.front()].kind == ShortcutRowKind::Chord) ? "Unassigned" : "Configurable in ledger";
+                summary = (rows[indices.front()].kind == ShortcutRowKind::Chord)
+                    ? state.Tr("ledger.summary_unassigned")
+                    : state.Tr("ledger.summary_configurable");
             }
             state.shortcutSummariesUtf8[i] = std::move(summary);
         }
@@ -809,7 +935,7 @@ namespace SettingsGui::App
             else
             {
                 Logger::error(L"Failed to create default settings.json at {}", state.settingsPath);
-                ShowToast(state, "WRITE FAILED", true);
+                ShowToast(state, state.Tr("toast.write_failed"), true);
                 PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
                 return;
             }
@@ -845,7 +971,7 @@ namespace SettingsGui::App
             skeleton.SetObjectField("properties", JsonValue::MakeObject());
             if (!WriteFileUtf8Atomic(modPath, SerializeJsonDocument(skeleton)))
             {
-                ShowToast(state, "WRITE FAILED", true);
+                ShowToast(state, state.Tr("toast.write_failed"), true);
                 PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
                 return;
             }
@@ -884,7 +1010,7 @@ namespace SettingsGui::App
         RebuildSlotsFromUiState(state);
         ScheduleUiStateSave(state);
         PlayUiSound(state, PowerToys::Sound::SoundId::UiDropSwap);
-        ShowToast(state, "GRID RESET");
+        ShowToast(state, state.Tr("toast.grid_reset"));
         state.RequestFrames();
     }
 
@@ -933,7 +1059,7 @@ namespace SettingsGui::App
 
         if (!slot.built)
         {
-            ShowToast(state, "MODULE NOT INSTALLED", true);
+            ShowToast(state, state.Tr("toast.module_not_installed"), true);
             PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
             return false;
         }
@@ -946,9 +1072,9 @@ namespace SettingsGui::App
         if (fileExists && !ReadFileUtf8(state.settingsPath, existingJson))
         {
             state.slotWriteError[static_cast<size_t>(slotIndex)] = true;
-            state.slotWriteErrorMsg[static_cast<size_t>(slotIndex)] = "Failed to read settings.json";
+            state.slotWriteErrorMsg[static_cast<size_t>(slotIndex)] = state.Tr("error.read_settings_failed");
             Logger::error(L"Failed to read existing settings.json before toggling {}", slot.settingsKey);
-            ShowToast(state, "WRITE FAILED", true);
+            ShowToast(state, state.Tr("toast.write_failed"), true);
             PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
             return false;
         }
@@ -959,9 +1085,9 @@ namespace SettingsGui::App
         if (!WriteFileUtf8Atomic(state.settingsPath, updatedJson))
         {
             state.slotWriteError[static_cast<size_t>(slotIndex)] = true;
-            state.slotWriteErrorMsg[static_cast<size_t>(slotIndex)] = "Failed to write settings.json";
+            state.slotWriteErrorMsg[static_cast<size_t>(slotIndex)] = state.Tr("error.write_settings_failed");
             Logger::error(L"Failed to write settings.json while toggling {}", slot.settingsKey);
-            ShowToast(state, "WRITE FAILED", true);
+            ShowToast(state, state.Tr("toast.write_failed"), true);
             PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
             return false;
         }
@@ -993,7 +1119,7 @@ namespace SettingsGui::App
         ReadFileUtf8(modPath, latestJson);
         const std::string updatedJson = WriteModuleHotkeyInJson(latestJson, moduleKey, desc, newChord);
 
-        if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, IsUnassigned(newChord) ? "CLEARED" : "SAVED", true))
+        if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, IsUnassigned(newChord) ? state.Tr("toast.cleared") : state.Tr("toast.saved"), true))
         {
             return false;
         }
@@ -1021,7 +1147,7 @@ namespace SettingsGui::App
         ReadFileUtf8(modPath, latestJson);
         const std::string updatedJson = WriteModuleIntPropInJson(latestJson, moduleKey, desc, newValue);
 
-        if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, "SAVED", true))
+        if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, state.Tr("toast.saved"), true))
         {
             return false;
         }
@@ -1046,7 +1172,7 @@ namespace SettingsGui::App
         ReadFileUtf8(modPath, latestJson);
         const std::string updatedJson = WriteModuleBoolPropInJson(latestJson, moduleKey, desc, newValue);
 
-        if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, "SAVED", true))
+        if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, state.Tr("toast.saved"), true))
         {
             return false;
         }
@@ -1065,7 +1191,7 @@ namespace SettingsGui::App
         }
         else
         {
-            ShowToast(state, "CAPTURE FAILED", true);
+            ShowToast(state, state.Tr("toast.capture_failed"), true);
             PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
         }
     }
@@ -1081,6 +1207,12 @@ namespace SettingsGui::App
         state.productVersionUtf8 = WideToUtf8(get_product_version());
         state.animationsEnabled = QuerySystemAnimationsEnabled();
         DPIAware::GetScreenDPIForCursor(state.dpi);
+
+        // Load localization using original PowerToys language.json configuration.
+        state.preferredLanguage = ReadLanguagePreference(state.rootSettingsFolder);
+        const std::string effectiveLocale = ResolveCurrentUserLocale(state.preferredLanguage);
+        const std::filesystem::path i18nDir = std::filesystem::path(state.exeDirectory) / L"Assets" / L"SettingsUI" / L"i18n";
+        state.i18n.LoadFromDirectory(i18nDir.wstring(), effectiveLocale, LoadEmbeddedEnglishJson(hInstance));
 
         // Load persisted UI state (grid order, boot splash, sound, volume, splitter width).
         std::string uiStateJson;
@@ -1116,11 +1248,12 @@ namespace SettingsGui::App
             return 1;
         }
 
+        const std::wstring windowTitle = Utf8ToWide(state.Tr("app.window_title"));
         const RECT initialRect = ComputeInitialWindowRect(state.dpi);
         HWND hwnd = CreateWindowExW(
             0,
             kSettingsWindowClassName,
-            kWindowTitle,
+            windowTitle.empty() ? kWindowTitle : windowTitle.c_str(),
             WS_OVERLAPPEDWINDOW,
             initialRect.left,
             initialRect.top,

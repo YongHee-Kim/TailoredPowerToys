@@ -55,6 +55,9 @@
     <ClCompile Include="..\SettingsUI\JsonDoc.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\SettingsUI\Localization.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\SettingsUI\ModuleCatalog.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -70,6 +73,7 @@
     <ClInclude Include="..\SettingsUI\GridLayout.h" />
     <ClInclude Include="..\SettingsUI\Hotkey.h" />
     <ClInclude Include="..\SettingsUI\JsonDoc.h" />
+    <ClInclude Include="..\SettingsUI\Localization.h" />
     <ClInclude Include="..\SettingsUI\ModuleCatalog.h" />
     <ClInclude Include="..\SettingsUI\SettingsModel.h" />
     <ClInclude Include="..\SettingsUI\UpdaterModel.h" />

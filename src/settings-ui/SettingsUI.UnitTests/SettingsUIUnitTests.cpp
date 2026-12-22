@@ -3,6 +3,7 @@
 #include "GridLayout.h"
 #include "Hotkey.h"
 #include "JsonDoc.h"
+#include "Localization.h"
 #include "ModuleCatalog.h"
 #include "SettingsModel.h"
 #include "UpdaterModel.h"
@@ -970,6 +971,115 @@ namespace SettingsUIUnitTests
             Assert::IsTrue(script.find(L"Bob''s Update") != std::wstring::npos);
             Assert::IsTrue(script.find(L"Expand-Archive") != std::wstring::npos);
             Assert::IsTrue(script.find(L"PowerToys.exe") != std::wstring::npos);
+        }
+    };
+
+    TEST_CLASS(LocalizationTests)
+    {
+    public:
+        TEST_METHOD(LanguageJsonRoundTripAndEffectiveLocaleResolution)
+        {
+            ScopedTempDir tempDir(L"PowerToysSettingsUILang");
+
+            // Missing language.json defaults to empty (system default).
+            Assert::AreEqual(std::string{}, ReadLanguagePreference(tempDir.path.wstring()));
+
+            // Write ko-KR and read back.
+            Assert::IsTrue(WriteLanguagePreference(tempDir.path.wstring(), kLocaleKorean));
+            Assert::AreEqual(std::string("ko-KR"), ReadLanguagePreference(tempDir.path.wstring()));
+
+            // Write en-US and read back.
+            Assert::IsTrue(WriteLanguagePreference(tempDir.path.wstring(), kLocaleEnglish));
+            Assert::AreEqual(std::string("en-US"), ReadLanguagePreference(tempDir.path.wstring()));
+
+            // Write empty string (system default).
+            Assert::IsTrue(WriteLanguagePreference(tempDir.path.wstring(), ""));
+            Assert::AreEqual(std::string{}, ReadLanguagePreference(tempDir.path.wstring()));
+
+            // Resolution rules.
+            const unsigned short koLangId = MAKELANGID(LANG_KOREAN, SUBLANG_KOREAN);
+            const unsigned short enLangId = MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US);
+            const unsigned short jaLangId = MAKELANGID(LANG_JAPANESE, SUBLANG_JAPANESE_JAPAN);
+
+            Assert::AreEqual(std::string("ko-KR"), ResolveEffectiveLocale("", koLangId));
+            Assert::AreEqual(std::string("en-US"), ResolveEffectiveLocale("", enLangId));
+            Assert::AreEqual(std::string("en-US"), ResolveEffectiveLocale("", jaLangId));
+            Assert::AreEqual(std::string("en-US"), ResolveEffectiveLocale("en-US", koLangId));
+            Assert::AreEqual(std::string("ko-KR"), ResolveEffectiveLocale("ko-KR", enLangId));
+        }
+
+        TEST_METHOD(LocalizationTableFallbackFormattingAndLabels)
+        {
+            LocalizationTable table;
+            constexpr std::string_view enJson = R"({
+  "greeting": "Hello {0}, slot {1}",
+  "only_en": "English Only"
+})";
+            constexpr std::string_view koJson = R"({
+  "greeting": "슬롯 {1}의 {0}님 안녕하세요"
+})";
+
+            Assert::IsTrue(table.LoadFromJson(enJson, koJson, "ko-KR"));
+            Assert::AreEqual(std::string("ko-KR"), table.ActiveLocale());
+            Assert::AreEqual(std::string("English Only"), std::string(table.Get("only_en")));
+            Assert::AreEqual(std::string("missing.key"), std::string(table.Get("missing.key")));
+            Assert::AreEqual(
+                std::string("슬롯 3의 Kim님 안녕하세요"),
+                table.Format("greeting", { "Kim", "3" }));
+            Assert::AreEqual(
+                std::string("English Only###StableId"),
+                table.Label("only_en", "StableId"));
+        }
+
+        TEST_METHOD(BundledEnUsAndKoKrDatafilesHaveFullKeyParity)
+        {
+            const std::filesystem::path i18nDir =
+                std::filesystem::path(__FILE__).parent_path().parent_path() / L"SettingsUI" / L"Resources" / L"i18n";
+
+            std::string enUtf8;
+            std::string koUtf8;
+            Assert::IsTrue(ReadFileUtf8((i18nDir / L"en-US.json").wstring(), enUtf8));
+            Assert::IsTrue(ReadFileUtf8((i18nDir / L"ko-KR.json").wstring(), koUtf8));
+
+            JsonValue enRoot;
+            JsonValue koRoot;
+            Assert::IsTrue(ParseJsonDocument(enUtf8, enRoot));
+            Assert::IsTrue(ParseJsonDocument(koUtf8, koRoot));
+            Assert::IsTrue(enRoot.type == JsonType::Object);
+            Assert::IsTrue(koRoot.type == JsonType::Object);
+
+            std::set<std::string> enKeys;
+            std::set<std::string> koKeys;
+            for (const auto& [k, v] : enRoot.objectValue)
+            {
+                std::string s;
+                Assert::IsTrue(v.TryGetString(s));
+                Assert::IsFalse(s.empty());
+                enKeys.insert(k);
+            }
+            for (const auto& [k, v] : koRoot.objectValue)
+            {
+                std::string s;
+                Assert::IsTrue(v.TryGetString(s));
+                Assert::IsFalse(s.empty());
+                koKeys.insert(k);
+            }
+
+            Assert::AreEqual(enKeys.size(), koKeys.size());
+            Assert::IsTrue(enKeys == koKeys);
+
+            // Verify every module and shortcut row has a corresponding localization key.
+            for (const auto& mod : GetModuleCatalog())
+            {
+                const std::string keyBase = "module." + WideToUtf8(mod.settingsKey);
+                Assert::IsTrue(enKeys.contains(keyBase + ".name"));
+                Assert::IsTrue(enKeys.contains(keyBase + ".desc"));
+            }
+            for (const auto& row : GetShortcutRows())
+            {
+                const std::string key = "shortcut." + WideToUtf8(row.moduleKey) + "." + WideToUtf8(row.propertyKey);
+                Assert::IsTrue(enKeys.contains(key));
+            }
         }
     };
 }

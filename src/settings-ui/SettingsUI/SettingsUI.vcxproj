@@ -46,6 +46,7 @@
     <ClInclude Include="HotkeyCapture.h" />
     <ClInclude Include="IconAtlas.h" />
     <ClInclude Include="JsonDoc.h" />
+    <ClInclude Include="Localization.h" />
     <ClInclude Include="ModuleCatalog.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="resource.h" />
@@ -68,6 +69,9 @@
     <ClCompile Include="HotkeyCapture.cpp" />
     <ClCompile Include="IconAtlas.cpp" />
     <ClCompile Include="JsonDoc.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Localization.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="main.cpp" />
@@ -134,5 +138,11 @@
     <Error Condition="!Exists('$(RepoRoot)packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', '$(RepoRoot)packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props'))" />
     <Error Condition="!Exists('$(RepoRoot)packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(RepoRoot)packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets'))" />
     <Error Condition="!Exists('$(RepoRoot)packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7\build\native\Microsoft.Windows.ImplementationLibrary.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(RepoRoot)packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7\build\native\Microsoft.Windows.ImplementationLibrary.targets'))" />
+  </Target>
+  <Target Name="CopySettingsUiLocalizationFiles" AfterTargets="Build">
+    <ItemGroup>
+      <SettingsUiI18nFiles Include="$(MSBuildThisFileDirectory)Resources\i18n\*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SettingsUiI18nFiles)" DestinationFolder="$(OutDir)Assets\SettingsUI\i18n\" SkipUnchangedFiles="true" />
   </Target>
 </Project>

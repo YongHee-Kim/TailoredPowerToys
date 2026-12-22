@@ -135,6 +135,10 @@ namespace SettingsGui
                 vt323.size,
                 kDisplayBaseSize,
                 &cfg);
+            if (displayFont != nullptr)
+            {
+                MergeFallbackSystemFonts(atlas, kDisplayBaseSize);
+            }
         }
 
         if (displayFont == nullptr)
