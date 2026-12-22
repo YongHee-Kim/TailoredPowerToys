@@ -1,6 +1,15 @@
 <Project>
   <PropertyGroup>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <!-- All build state lives under artifacts\ (gitignored): bin, obj, packages, vcpkg, releases, logs. -->
+    <ArtifactsRoot>$(RepoRoot)artifacts\</ArtifactsRoot>
+    <BinRoot>$(ArtifactsRoot)bin\$(Platform)\$(Configuration)\</BinRoot>
+    <ObjRoot>$(ArtifactsRoot)obj\$(Platform)\$(Configuration)\</ObjRoot>
+  </PropertyGroup>
+  <!-- C++ defaults (MSBuild only applies its own defaults when these are empty). -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj'">
+    <OutDir Condition="'$(OutDir)' == ''">$(BinRoot)</OutDir>
+    <IntDir Condition="'$(IntDir)' == ''">$(ObjRoot)$(MSBuildProjectName)\</IntDir>
   </PropertyGroup>
   <Import Project="$(RepoRoot)src\Version.props" />
   <PropertyGroup>

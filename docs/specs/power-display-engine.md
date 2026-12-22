@@ -13,7 +13,7 @@
 ### 1. `src/modules/powerdisplay/PowerDisplayLib/PowerDisplayLib.vcxproj`
 - GUID: `{88192a3b-4c5d-46e7-8901-abcdef012345}`
 - `ConfigurationType`: `StaticLibrary`, `TargetName`: `PowerDisplayLib`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - `x64` and `ARM64` only (inherits `Cpp.Build.props` / `v145`).
 - References: `logger.vcxproj` (`{d9b8fc84-322a-4f9f-bbb9-20915c47ddfd}`), `SettingsAPI.vcxproj` (`{6955446d-23f7-4023-9bb3-8657f904af99}`).
 - Imports: `deps\spdlog.props`, `packages\Microsoft.Windows.CppWinRT.2.0.250303.1`, `packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7` (with `packages.config`).
@@ -23,7 +23,7 @@
 ### 2. `src/modules/powerdisplay/PowerDisplay.UnitTests/PowerDisplay.UnitTests.vcxproj`
 - GUID: `{992a3b4c-5d6e-47f8-9a01-bcdef0123456}`
 - `NativeUnitTestProject` (follow `src/runner/UnitTests/UnitTests-Runner.vcxproj` style; mark `$(VCInstallDir)UnitTest\include` as `<ExternalIncludeDirectories>` + `<CAExcludePath>` to avoid external `C26466` inside `CppUnitTest.h`!).
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\tests\PowerDisplay\`
+- `OutDir`: `$(BinRoot)tests\PowerDisplay\`
 - `TargetName`: `PowerDisplay.UnitTests`
 - Compiles pure-logic `.cpp` files from `..\PowerDisplayLib\` directly (or links `PowerDisplayLib.lib` + `dxva2.lib;wbemuuid.lib;ole32.lib;oleaut32.lib;shlwapi.lib;user32.lib;gdi32.lib;advapi32.lib`). Linking `PowerDisplayLib.lib` (or compiling pure-logic + `MonitorManager` files cleanly) lets us run the live `DiscoverMonitors(false)` smoke test too!
 
@@ -149,5 +149,5 @@ $opts = '/p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false 
 msbuild.exe src\modules\powerdisplay\PowerDisplayLib\PowerDisplayLib.vcxproj ($opts -split ' ')
 msbuild.exe src\modules\powerdisplay\PowerDisplay.UnitTests\PowerDisplay.UnitTests.vcxproj ($opts -split ' ')
 ```
-Run `vstest.console.exe` on `x64\Debug\tests\PowerDisplay\PowerDisplay.UnitTests.dll` (100% pass required!).
+Run `vstest.console.exe` on `artifacts\bin\x64\Debug\tests\PowerDisplay\PowerDisplay.UnitTests.dll` (100% pass required!).
 Report exact created files, build results (0 errors/0 warnings), test counts, outputs verified (`PowerDisplayLib.lib`, `PowerDisplay.UnitTests.dll`), and project GUIDs.

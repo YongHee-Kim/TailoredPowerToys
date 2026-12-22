@@ -46,11 +46,11 @@ For ALL 4 `.vcxproj` files:
 - Remove `WIN32;` from `<PreprocessorDefinitions>`.
 - Add `/FS` to `<AdditionalOptions>` under `<ClCompile>` (`<AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>`).
 - **Drop `WinUI3Apps\` output dir:**
-  - Change `<OutDir>` in `PowerRenameLib`, `PowerRenameExt`, and `PowerRenameContextMenu` from `$(RepoRoot)$(Platform)\$(Configuration)\WinUI3Apps\` to `$(RepoRoot)$(Platform)\$(Configuration)\`.
+  - Change `<OutDir>` in `PowerRenameLib`, `PowerRenameExt`, and `PowerRenameContextMenu` from `$(BinRoot)WinUI3Apps\` to `$(BinRoot)`.
   - In `PowerRenameLibUnitTests.vcxproj`:
     - Remove `<EnableHybridCRT>false</EnableHybridCRT>` so it inherits `Cpp.Build.props` Hybrid CRT (matches `SettingsAPI`/`Themes`/`logger`).
-    - Update the `PowerRenameLib.lib` link dependency from `$(OutDir)\..\..\WinUI3Apps\PowerRenameLib.lib` to `$(RepoRoot)$(Platform)\$(Configuration)\PowerRenameLib.lib` (and link `logger.lib` if needed).
-    - Keep `OutDir` as `$(RepoRoot)$(Platform)\$(Configuration)\tests\PowerRename\`.
+    - Update the `PowerRenameLib.lib` link dependency from `$(OutDir)\..\..\WinUI3Apps\PowerRenameLib.lib` to `$(BinRoot)PowerRenameLib.lib` (and link `logger.lib` if needed).
+    - Keep `OutDir` as `$(BinRoot)tests\PowerRename\`.
     - Keep the `CopyTestData` `AfterTargets="Build"` target copying `testdata\**\*.*` into `$(OutDir)testdata\%(RecursiveDir)`.
 
 ### 2. Zero ATL
@@ -66,7 +66,7 @@ For ALL 4 `.vcxproj` files:
 - Remove ALL `packages\boost.1.87.0\build\boost.targets` imports and `EnsureNuGetPackageBuildImports` `<Error>` checks from `PowerRenameLib.vcxproj`, `PowerRenameExt.vcxproj`, and `PowerRenameLibUnitTests.vcxproj`.
 - Add `Microsoft.Windows.ImplementationLibrary` (`1.0.260126.7`) to `packages.config` + include path / `.targets` import in `lib/`, `dll/`, and `unittests/` (already present in `packages/` and in `PowerRenameContextMenu/packages.config`).
 - Replace `#include <boost/scope/scope_exit.hpp>` / `boost::scope::make_scope_exit` in `lib/PowerRenameManager.cpp` and `lib/Renaming.cpp` with `wil::scope_exit` (`#include <wil/resource.h>`).
-- Keep `#include <boost/regex.hpp>` in `lib/PowerRenameRegEx.cpp` — it resolves automatically via vcpkg `boost-regex` (`vcpkg_installed\x64\x64-windows-static\`). Define `BOOST_REGEX_NO_LIB` only if auto-linking complains; otherwise vcpkg MSBuild integration links the static `boost_regex` library automatically.
+- Keep `#include <boost/regex.hpp>` in `lib/PowerRenameRegEx.cpp` — it resolves automatically via vcpkg `boost-regex` (`artifacts\vcpkg\x64\x64-windows-static\`). Define `BOOST_REGEX_NO_LIB` only if auto-linking complains; otherwise vcpkg MSBuild integration links the static `boost_regex` library automatically.
 
 ### 4. Static Resources (Zero `.resx` / Zero `convert-resx-to-rc.ps1`)
 `dll/Resources.resx` and `PowerRenameContextMenu/Resources.resx` have been removed. Remove the `GenerateResourceFiles` `<Target>` calling `convert-resx-to-rc.ps1` and `<None Include="Resources.resx" />` from both `.vcxproj` files.
@@ -148,12 +148,12 @@ msbuild.exe src\modules\powerrename\unittests\PowerRenameLibUnitTests.vcxproj /p
 ```
 Then run unit tests (NO `/nologo` flag on `vstest.console.exe`):
 ```powershell
-& "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" "E:\Depot\TailoredPowerToys\x64\Debug\tests\PowerRename\PowerRename.UnitTests.dll" /Platform:x64
+& "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" "E:\Depot\TailoredPowerToys\artifacts\bin\x64\Debug\tests\PowerRename\PowerRename.UnitTests.dll" /Platform:x64
 ```
 All builds must exit `0` with `0 Warning(s)` and `0 Error(s)`.
 Also confirm:
 - `0` `#include <atl` hits in `lib/`, `dll/`, `PowerRenameContextMenu/`, `unittests/`
 - `0` `Win32` platform configs and `0` `WinUI3Apps` references in all 4 `.vcxproj` files
 - `0` `.resx` files remain
-- `x64\Debug\PowerRenameLib.lib`, `x64\Debug\PowerToys.PowerRenameExt.dll`, `x64\Debug\PowerToys.PowerRenameContextMenu.dll`, `x64\Debug\PowerRenameContextMenuPackage.msix`, and `x64\Debug\tests\PowerRename\PowerRename.UnitTests.dll` all exist.
+- `artifacts\bin\x64\Debug\PowerRenameLib.lib`, `artifacts\bin\x64\Debug\PowerToys.PowerRenameExt.dll`, `artifacts\bin\x64\Debug\PowerToys.PowerRenameContextMenu.dll`, `artifacts\bin\x64\Debug\PowerRenameContextMenuPackage.msix`, and `artifacts\bin\x64\Debug\tests\PowerRename\PowerRename.UnitTests.dll` all exist.
 - Report exact test counts and any failing WIC/codec test names (do NOT delete failing tests silently).

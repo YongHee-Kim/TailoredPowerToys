@@ -52,5 +52,5 @@ Compile ONLY your 2 assigned `.vcxproj` files:
 msbuild.exe src\runner\runner.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 msbuild.exe src\runner\UnitTests\UnitTests-Runner.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 ```
-Run `vstest.console.exe` on `x64\Debug\tests\Runner\Runner.UnitTests.dll` and confirm no regressions (`61/63` pass; 2 pre-existing `SettingsCliTests` ACL failures).
+Run `vstest.console.exe` on `artifacts\bin\x64\Debug\tests\Runner\Runner.UnitTests.dll` and confirm no regressions (`61/63` pass; 2 pre-existing `SettingsCliTests` ACL failures).
 Report exact modified files, build results (0 errors/0 warnings), and test counts.

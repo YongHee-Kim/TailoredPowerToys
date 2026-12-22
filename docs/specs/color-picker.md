@@ -10,7 +10,7 @@
 
 ### 1. `src/modules/colorPicker/ColorPicker/ColorPicker.vcxproj`
 - Existing GUID: `{655c9af2-18d3-4da6-80e4-85504a7722ba}`
-- Output: `$(RepoRoot)$(Platform)\$(Configuration)\PowerToys.ColorPicker.dll`
+- Output: `$(BinRoot)PowerToys.ColorPicker.dll`
 - Ensure NO `Win32` configs, NO `SpectreMitigation`, `-NoProfile` on `convert-resx-to-rc.ps1`.
 - Update `src/modules/colorPicker/ColorPicker/dllmain.cpp`:
   - Change `sei.lpFile` in `launch_process()` from `L"WinUI3Apps\\PowerToys.ColorPickerUI.exe"` to `L"PowerToys.ColorPickerUI.exe"`.
@@ -23,7 +23,7 @@
 ### 2. `src/modules/colorPicker/ColorPickerUI/ColorPickerUI.vcxproj`
 - New GUID: `{c3f6e9a4-ad5f-4e3c-b074-9f5d8c6b0e32}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.ColorPickerUI`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - `x64` and `ARM64` only.
 - References: `logger.vcxproj` (`{d9b8fc84-322a-4f9f-bbb9-20915c47ddfd}`), `SettingsAPI.vcxproj` (`{6955446d-23f7-4023-9bb3-8657f904af99}`), `Themes.vcxproj` (`{98537082-0fdb-40de-abd8-0dc5a4269bab}`), `Display.vcxproj` (`{caba8dfb-823b-4bf2-93ac-3f31984150d9}`).
 - Imports: `deps\spdlog.props`, `packages\Microsoft.Windows.CppWinRT.2.0.250303.1`, `packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7`.
@@ -33,7 +33,7 @@
 ### 3. `src/modules/colorPicker/ColorPicker.UnitTests/ColorPicker.UnitTests.vcxproj`
 - New GUID: `{d4a7fa15-be60-4f4d-c185-0a6e9d7c1f43}`
 - `NativeUnitTestProject` (follow `src/runner/UnitTests/UnitTests-Runner.vcxproj` style).
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\tests\ColorPicker\`
+- `OutDir`: `$(BinRoot)tests\ColorPicker\`
 - `TargetName`: `ColorPicker.UnitTests`
 - Compiles shared pure logic (`ColorFormatEngine.h`/`.cpp` and `ColorPickerSettings.h`/`.cpp`) and tests:
   - All 16 default formats on `#000000`, `#ffffff`, `#ff0000`, and `#3498db`.
@@ -146,5 +146,5 @@ msbuild.exe src\modules\colorPicker\ColorPicker\ColorPicker.vcxproj /p:Platform=
 msbuild.exe src\modules\colorPicker\ColorPickerUI\ColorPickerUI.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 msbuild.exe src\modules\colorPicker\ColorPicker.UnitTests\ColorPicker.UnitTests.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 ```
-Run `vstest.console.exe` on `x64\Debug\tests\ColorPicker\ColorPicker.UnitTests.dll` (must be 100% pass).
+Run `vstest.console.exe` on `artifacts\bin\x64\Debug\tests\ColorPicker\ColorPicker.UnitTests.dll` (must be 100% pass).
 Report exact files created/modified, build results (0 errors/0 warnings), test counts, outputs verified (`PowerToys.ColorPicker.dll`, `PowerToys.ColorPickerUI.exe`, `Assets\ColorPicker\colorPicker.cur` & `icon.ico`), and project GUIDs.

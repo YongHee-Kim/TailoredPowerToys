@@ -45,7 +45,7 @@ Format: `MAJOR.MINOR.PATCH` (starting at `1.0.0`, stored in `src/Version.props`)
    - `-Platforms x64,ARM64` — override target architectures (default: `x64`, `ARM64`)
    - `-ReleaseNotes "..."` — custom markdown release notes (otherwise auto-generated from git log)
    - `-SkipPush` — build, sign, and package into `artifacts\releases\v<Version>\` without pushing or creating a GitHub Release
-   - `-SkipBuild` — reuse already-built `x64\Release` and `ARM64\Release` binaries
+   - `-SkipBuild` — reuse already-built `artifacts\bin\x64\Release` and `artifacts\bin\ARM64\Release` binaries
    - `-AllowDirty` — allow uncommitted changes in the working tree
 4. **Verify the published GitHub Release**:
    ```powershell

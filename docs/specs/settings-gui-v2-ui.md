@@ -18,7 +18,7 @@ Update `src/settings-ui/SettingsUI/SettingsUI.vcxproj`:
 - Link the **existing shared sound engine** (`src/common/Sound/Sound.vcxproj`, GUID `{a8c2d910-4b3e-4f1a-9d6c-123456789a01}`) — do **NOT** duplicate `SoundSynth`/`SoundPlayer`!
   - Add `<ProjectReference Include="$(RepoRoot)src\common\Sound\Sound.vcxproj">`
   - Add `$(RepoRoot)src\common\Sound` to `AdditionalIncludeDirectories`
-  - Add `$(RepoRoot)$(Platform)\$(Configuration)\` to `AdditionalLibraryDirectories`
+  - Add `$(BinRoot)` to `AdditionalLibraryDirectories`
   - Add `Sound.lib;xaudio2.lib;windowscodecs.lib;` to `AdditionalDependencies`
 - Keep `SettingsUI.UnitTests.vcxproj` compiling cleanly without touching its pure tests.
 
@@ -164,6 +164,6 @@ msbuild.exe src\settings-ui\SettingsUI\SettingsUI.vcxproj /p:Platform=x64 /p:Con
 ```
 Confirm:
 - Exit `0`, `0 Warning(s)`, `0 Error(s)`
-- `x64\Debug\PowerToys.Settings.exe` exists (report exact byte size)
+- `artifacts\bin\x64\Debug\PowerToys.Settings.exe` exists (report exact byte size)
 - `0` `#include <atl` hits and `0` `<Platform>Win32</Platform>` hits in `src/settings-ui/`
 - Report exact created/modified files.

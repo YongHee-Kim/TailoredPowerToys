@@ -21,7 +21,7 @@ Compatibility target: the **current stock PowerToys MWB protocol "MWB\x01"** (AE
 | Lib | `MouseWithoutBordersLib/MouseWithoutBordersLib.vcxproj` | `{6B1E7C3A-2F44-4E6B-9A51-3C8D0E5F7A10}` | StaticLibrary | `MouseWithoutBordersLib` |
 | Tests | `MouseWithoutBorders.UnitTests/MouseWithoutBorders.UnitTests.vcxproj` | `{6B1E7C3A-2F44-4E6B-9A51-3C8D0E5F7A11}` | DynamicLibrary (CppUnitTest) | `MouseWithoutBorders.UnitTests` |
 
-Output dir: `$(RepoRoot)$(Platform)\$(Configuration)\` (tests may use a `tests\MouseWithoutBorders\` subfolder like other suites). Namespace: `mwb`.
+Output dir: `$(BinRoot)` (tests may use a `tests\MouseWithoutBorders\` subfolder like other suites). Namespace: `mwb`.
 
 Suggested module layout (names are suggestions; public API must cover the behaviour):
 `Crypto.{h,cpp}` (PBKDF2, AES-GCM, SHA-512, RNG), `MagicHash.{h,cpp}`, `AuthenticatedStream.{h,cpp}`, `Packet.{h,cpp}`, `MessageFrame.{h,cpp}`, `MachinePool.{h,cpp}`, `MachineMatrix.{h,cpp}`, `ClipboardWire.{h,cpp}`, `Deflate.{h,cpp}`, `PairingKey.{h,cpp}` (generator, validation, codecs), `SessionPolicy.{h,cpp}`, `Settings.{h,cpp}`, `Transport.{h,cpp}` (Winsock wrapper + `IByteStream` interface so tests can use an in-memory pipe).

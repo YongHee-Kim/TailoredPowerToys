@@ -39,8 +39,8 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(RepoRoot)$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\DisplayToggle\</IntDir>
+    <OutDir>$(BinRoot)</OutDir>
+    <IntDir>$(ObjRoot)DisplayToggle\</IntDir>
     <TargetName>PowerToys.DisplayToggle</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>
@@ -52,7 +52,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(RepoRoot)$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(BinRoot);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>DisplayToggleLib.lib;Sound.lib;logger.lib;RuntimeObject.lib;xaudio2.lib;ole32.lib;user32.lib;gdi32.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>

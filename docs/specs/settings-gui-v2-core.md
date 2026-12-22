@@ -197,6 +197,6 @@ Build ONLY `SettingsUI.vcxproj` and `SettingsUI.UnitTests.vcxproj` in `x64 Debug
 . .\tools\build\build-common.ps1; Ensure-VsDevEnvironment | Out-Null
 msbuild.exe src\settings-ui\SettingsUI\SettingsUI.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nr:false /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 msbuild.exe src\settings-ui\SettingsUI.UnitTests\SettingsUI.UnitTests.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nr:false /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
-& "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" "E:\Depot\TailoredPowerToys\x64\Debug\tests\SettingsUI\SettingsUI.UnitTests.dll" /Platform:x64
+& "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" "E:\Depot\TailoredPowerToys\artifacts\bin\x64\Debug\tests\SettingsUI\SettingsUI.UnitTests.dll" /Platform:x64
 ```
 Confirm exit `0`, `0` warnings, `0` errors, 100% test pass. Report exact created/modified files and test counts.

@@ -80,6 +80,6 @@ Build ONLY `runner.vcxproj` and `UnitTests-Runner.vcxproj` in `x64 Debug`:
 . .\tools\build\build-common.ps1; Ensure-VsDevEnvironment | Out-Null
 msbuild.exe src\runner\runner.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nr:false /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 msbuild.exe src\runner\UnitTests\UnitTests-Runner.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nr:false /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
-& "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" "E:\Depot\TailoredPowerToys\x64\Debug\tests\Runner\Runner.UnitTests.dll" /Platform:x64
+& "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" "E:\Depot\TailoredPowerToys\artifacts\bin\x64\Debug\tests\Runner\Runner.UnitTests.dll" /Platform:x64
 ```
 Confirm `0` warnings, `0` errors on both builds, and 100% pass on all new `SettingsCopyDataTests` (only the 2 pre-existing `SettingsCliTests` ACL failures are allowed in `Runner.UnitTests.dll`). Report exact modified/created files, build summary, and test counts.

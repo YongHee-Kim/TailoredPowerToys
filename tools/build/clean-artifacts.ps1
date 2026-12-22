@@ -56,7 +56,9 @@ if (-not $SkipMSBuildClean) {
 }
 
 # Delete build folders
-$folders = @('x64', 'ARM64', 'Debug', 'Release', 'packages')
+# Everything regenerable lives under artifacts\; keep releases\ and logs\ and the signing cert.
+# Legacy root folders (pre-artifacts layout) are removed too if still present.
+$folders = @('artifacts\bin', 'artifacts\obj', 'artifacts\packages', 'artifacts\vcpkg', 'x64', 'ARM64', 'Debug', 'Release', 'packages', 'vcpkg_installed')
 $deleted = @()
 
 foreach ($folder in $folders) {

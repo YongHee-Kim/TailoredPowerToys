@@ -70,7 +70,7 @@ In `src/runner/general_settings.h` and `src/runner/general_settings.cpp` (wired 
   - `msbuild.exe src\runner\UnitTests\UnitTests-Runner.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true /m`
   - (Also check `tools\build\build.ps1` / VS DevShell initialization.)
 - Update `src/runner/UnitTests/ModuleLoadingTests.cpp` for the new `is_left_out_of_build` semantics and confirm no test breaks.
-- Run `vstest.console.exe` against `x64\Debug\tests\Runner\Runner.UnitTests.dll` (note: project `OutputName` is `Runner.UnitTests.dll` or `UnitTests-Runner.dll` — check `x64\Debug\tests\Runner\`). Report exact pass/fail counts, noting the 2 pre-existing `SettingsCliTests.cpp` failures if they still reproduce.
+- Run `vstest.console.exe` against `artifacts\bin\x64\Debug\tests\Runner\Runner.UnitTests.dll` (note: project `OutputName` is `Runner.UnitTests.dll` or `UnitTests-Runner.dll` — check `artifacts\bin\x64\Debug\tests\Runner\`). Report exact pass/fail counts, noting the 2 pre-existing `SettingsCliTests.cpp` failures if they still reproduce.
 
 ## Acceptance Criteria
 1. Only files under `src/runner/` are modified.

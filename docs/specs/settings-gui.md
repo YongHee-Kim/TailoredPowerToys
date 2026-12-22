@@ -5,14 +5,14 @@
 - **Do NOT modify:** `PowerToys.slnx`, `TASKBOARD.md`, `docs/`, `vcpkg.json`, `NOTICE.md`, `src/common/`, `src/runner/`, or any module directory.
 - **Target OS & Arch:** Windows 11 only (`10.0.22000.0` min, `10.0.26100.0` SDK), `x64` and `ARM64` only. No `Win32` configs, no Win10 shims, no x86/x64-only intrinsics/asm, clean 64-bit casts (`INT_PTR`/`LONG_PTR`/`LPARAM`).
 - **Pure native C++23 (`stdcpplatest`, `/W4 /WX`).** Zero C#, zero .NET.
-- **UI Library:** Dear ImGui via vcpkg (`imgui[win32-binding,dx11-binding]`), already pre-installed into `vcpkg_installed\x64\x64-windows-static\` (`<imgui.h>`, `<imgui_impl_win32.h>`, `<imgui_impl_dx11.h>`, auto-included and auto-linked by `Cpp.Build.props` / `vcpkg.targets`).
+- **UI Library:** Dear ImGui via vcpkg (`imgui[win32-binding,dx11-binding]`), already pre-installed into `artifacts\vcpkg\x64\x64-windows-static\` (`<imgui.h>`, `<imgui_impl_win32.h>`, `<imgui_impl_dx11.h>`, auto-included and auto-linked by `Cpp.Build.props` / `vcpkg.targets`).
 
 ## Projects & GUIDs
 
 ### 1. `src/settings-ui/SettingsUI/SettingsUI.vcxproj`
 - GUID: `{e5b80b26-cf71-4a5e-9296-1b7f0e8d2054}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.Settings`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - `x64` and `ARM64` only (inherits `Cpp.Build.props` / `v145`).
 - References:
   - `$(RepoRoot)src\common\logger\logger.vcxproj` (`{d9b8fc84-322a-4f9f-bbb9-20915c47ddfd}`)
@@ -25,7 +25,7 @@
 ### 2. `src/settings-ui/SettingsUI.UnitTests/SettingsUI.UnitTests.vcxproj`
 - GUID: `{f6c91c37-d082-4b6f-a3a7-2c801f9e3165}`
 - `NativeUnitTestProject` (follow `src/runner/UnitTests/UnitTests-Runner.vcxproj` style).
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\tests\SettingsUI\`
+- `OutDir`: `$(BinRoot)tests\SettingsUI\`
 - `TargetName`: `SettingsUI.UnitTests`
 - Compiles shared pure logic (`..\SettingsUI\SettingsModel.cpp` with `PrecompiledHeader=NotUsing`).
 
@@ -130,5 +130,5 @@ Compile ONLY your 2 assigned `.vcxproj` files:
 msbuild.exe src\settings-ui\SettingsUI\SettingsUI.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 msbuild.exe src\settings-ui\SettingsUI.UnitTests\SettingsUI.UnitTests.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 ```
-Run `vstest.console.exe` on `x64\Debug\tests\SettingsUI\SettingsUI.UnitTests.dll` (must be 100% pass).
+Run `vstest.console.exe` on `artifacts\bin\x64\Debug\tests\SettingsUI\SettingsUI.UnitTests.dll` (must be 100% pass).
 Report exact created/modified files, build results (0 errors/0 warnings), test counts, outputs verified, and project GUIDs.

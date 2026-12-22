@@ -328,7 +328,7 @@ try {
             Write-Host "[BUILD] Skipped for $plat (-SkipBuild)." -ForegroundColor Yellow
         }
 
-        $releaseBinDir = Join-Path $repoRoot "$plat\Release"
+        $releaseBinDir = Join-Path $repoRoot "artifacts\bin\$plat\Release"
         if (-not (Test-Path (Join-Path $releaseBinDir 'PowerToys.exe'))) {
             throw "PowerToys.exe not found in $releaseBinDir"
         }

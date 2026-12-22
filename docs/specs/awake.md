@@ -10,7 +10,7 @@
 
 ### 1. `src/modules/awake/AwakeModuleInterface/AwakeModuleInterface.vcxproj`
 - Existing GUID: `{5e7360a8-d048-4ed3-8f09-0bfd64c5529a}`
-- Output: `$(RepoRoot)$(Platform)\$(Configuration)\PowerToys.AwakeModuleInterface.dll`
+- Output: `$(BinRoot)PowerToys.AwakeModuleInterface.dll`
 - Ensure NO `Win32` configs, NO `SpectreMitigation`, NO stale VS15/16 toolsets.
 - Fix lifecycle/handle bugs in `dllmain.cpp`:
   - Initialize `PROCESS_INFORMATION p_info = {};` and handle null `p_info.hProcess` safely in `is_process_running()`.
@@ -24,7 +24,7 @@
 ### 2. `src/modules/awake/Awake/Awake.vcxproj`
 - New GUID: `{a1f4c7e2-8b3d-4c1a-9e52-7d3b6a4f8c10}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.Awake`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - `x64` and `ARM64` only (inherits `Cpp.Build.props` / `v145`).
 - References: `$(RepoRoot)src\common\logger\logger.vcxproj` (`{d9b8fc84-322a-4f9f-bbb9-20915c47ddfd}`), `$(RepoRoot)src\common\SettingsAPI\SettingsAPI.vcxproj` (`{6955446d-23f7-4023-9bb3-8657f904af99}`).
 - Imports: `deps\spdlog.props`, `packages\Microsoft.Windows.CppWinRT.2.0.250303.1`, `packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7` (with matching `packages.config`).
@@ -35,7 +35,7 @@
 ### 3. `src/modules/awake/Awake.UnitTests/Awake.UnitTests.vcxproj`
 - New GUID: `{b2e5d8f3-9c4e-4d2b-af63-8e4c7b5a9d21}`
 - `NativeUnitTestProject` (follow `src/runner/UnitTests/UnitTests-Runner.vcxproj` style).
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\tests\Awake\`
+- `OutDir`: `$(BinRoot)tests\Awake\`
 - `TargetName`: `Awake.UnitTests`
 - Compiles shared pure logic (`AwakeLogic.h` / `AwakeLogic.cpp`) and tests:
   - `ComputeAwakeState` across PASSIVE/active, `keepDisplayOn`, `isScreenLocked`, `allowDisplayOffWhileLocked`.
@@ -133,5 +133,5 @@ msbuild.exe src\modules\awake\AwakeModuleInterface\AwakeModuleInterface.vcxproj 
 msbuild.exe src\modules\awake\Awake\Awake.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 msbuild.exe src\modules\awake\Awake.UnitTests\Awake.UnitTests.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 ```
-Run `vstest.console.exe` on `x64\Debug\tests\Awake\Awake.UnitTests.dll` (must be 100% pass).
+Run `vstest.console.exe` on `artifacts\bin\x64\Debug\tests\Awake\Awake.UnitTests.dll` (must be 100% pass).
 Report exact files created/modified, build results (0 errors/0 warnings), test counts, outputs verified (`PowerToys.AwakeModuleInterface.dll`, `PowerToys.Awake.exe`, 7 `.ico` files), and project GUIDs.

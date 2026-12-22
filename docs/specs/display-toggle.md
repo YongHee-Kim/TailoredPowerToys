@@ -23,7 +23,7 @@ Port the owner's MIT-licensed Rust utility **`YongHee-Kim/DisplayToggle`** to pu
 
 ### 2.1 `DisplayToggleLib` (StaticLibrary, ZERO `Sound.lib` dependency)
 - `DisplayToggleLib.vcxproj`:
-  - `OutDir = $(RepoRoot)$(Platform)\$(Configuration)\`, `IntDir = $(Platform)\$(Configuration)\DisplayToggleLib\`, `TargetName = DisplayToggleLib`.
+  - `OutDir = $(BinRoot)`, `IntDir = $(ObjRoot)DisplayToggleLib\`, `TargetName = DisplayToggleLib`.
   - `<AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>` (avoids MSVC 14.51 `C2471`).
   - Unique ProjectGuid: `{b9d3e021-5c4f-4a2b-8e7d-234567890b01}`.
   - Files: `DisplayModels.h`, `DisplayLogic.cpp`, `DisplayToggleSettings.h`, `DisplayToggleSettings.cpp`.
@@ -104,10 +104,10 @@ Port the owner's MIT-licensed Rust utility **`YongHee-Kim/DisplayToggle`** to pu
 
 ## 3. Sub-task `T12.2b`: Native Overlay Executable (`PowerToys.DisplayToggle.exe`)
 **Allowed edits:** `src/modules/DisplayToggle/DisplayToggle/**`.
-**Depends on:** `T12.1` (`Sound.lib`) and `T12.2a` (`DisplayToggleLib.lib`) compiled in `x64\Debug\`.
+**Depends on:** `T12.1` (`Sound.lib`) and `T12.2a` (`DisplayToggleLib.lib`) compiled in `artifacts\bin\x64\Debug\`.
 
 - `DisplayToggle.vcxproj`:
-  - Windows subsystem (`SubSystem=Windows`, `wWinMain`), `OutDir = $(RepoRoot)$(Platform)\$(Configuration)\`, `IntDir = $(Platform)\$(Configuration)\DisplayToggle\`, `TargetName = PowerToys.DisplayToggle`.
+  - Windows subsystem (`SubSystem=Windows`, `wWinMain`), `OutDir = $(BinRoot)`, `IntDir = $(ObjRoot)DisplayToggle\`, `TargetName = PowerToys.DisplayToggle`.
   - Unique ProjectGuid: `{b9d3e021-5c4f-4a2b-8e7d-234567890b04}`.
   - Links `DisplayToggleLib.lib`, `Sound.lib`, `xaudio2.lib`, `ole32.lib`, `user32.lib`, `gdi32.lib`, `shell32.lib`.
   - Embeds `..\Assets\DisplayToggle.ico` via `DisplayToggle.rc` + `resource.h` and Per-Monitor DPI v2 manifest (`DisplayToggle.manifest`).

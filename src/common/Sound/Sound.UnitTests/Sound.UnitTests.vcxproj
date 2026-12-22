@@ -40,8 +40,8 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(RepoRoot)$(Platform)\$(Configuration)\tests\Sound\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\Sound.UnitTests\</IntDir>
+    <OutDir>$(BinRoot)tests\Sound\</OutDir>
+    <IntDir>$(ObjRoot)Sound.UnitTests\</IntDir>
     <TargetName>Sound.UnitTests</TargetName>
     <CAExcludePath>$(VCInstallDir)Auxiliary\VS\UnitTest\include;$(VCInstallDir)UnitTest\include;$(CAExcludePath)</CAExcludePath>
   </PropertyGroup>
@@ -56,7 +56,7 @@
       <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(RepoRoot)$(Platform)\$(Configuration)\;$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(BinRoot);$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>Sound.lib;logger.lib;RuntimeObject.lib;xaudio2.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>

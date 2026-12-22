@@ -5,20 +5,20 @@
 - **Do NOT modify:** `PowerToys.slnx`, `TASKBOARD.md`, `vcpkg.json`, `docs/`, `src/common/`, `src/runner/`, `src/settings-ui/`, or `src/modules/powerrename/{lib,dll,PowerRenameContextMenu,unittests}/`.
 - **Branch isolation:** Do **NOT** inspect `main` or git history. Work strictly from `tailored` files (`PowerRenameLib` headers, `PowerDisplay/` pattern reference if helpful) and this spec.
 - **Target OS & Arch:** Windows 11 only (`10.0.22000.0` min, `10.0.26100.0` SDK), `x64` and `ARM64` only. Pure native C++23 (`stdcpplatest`, `/W4 /WX`, Code Analysis enabled via `Cpp.Build.props`). Zero C#, zero .NET, zero XAML, zero ATL.
-- **UI Library:** Dear ImGui `1.92.7` via vcpkg (`imgui[win32-binding,dx11-binding]`, already installed in `vcpkg_installed\x64\x64-windows-static\`).
+- **UI Library:** Dear ImGui `1.92.7` via vcpkg (`imgui[win32-binding,dx11-binding]`, already installed in `artifacts\vcpkg\x64\x64-windows-static\`).
 
 ## Project & Configuration
 - `src/modules/powerrename/PowerRenameUI/PowerRenameUI.vcxproj`
 - GUID: `{7c2e4a10-8b3d-4f5a-9e1c-102938475601}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `CharacterSet`: `Unicode`
 - `TargetName`: `PowerToys.PowerRename`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
-- `IntDir`: `$(Platform)\$(Configuration)\PowerRenameUI\`
+- `OutDir`: `$(BinRoot)`
+- `IntDir`: `$(ObjRoot)PowerRenameUI\`
 - `ProjectConfigurations`: `Debug|x64`, `Release|x64`, `Debug|ARM64`, `Release|ARM64` (no `Win32`).
 - Imports: `Microsoft.Windows.CppWinRT.2.0.250303.1`, `Microsoft.Windows.ImplementationLibrary.1.0.260126.7`, `deps\spdlog.props` (matching `src/modules/powerdisplay/PowerDisplay/PowerDisplay.vcxproj` style).
 - Include dirs: `$(MSBuildThisFileDirectory);$(MSBuildThisFileDirectory)..\lib;$(MSBuildThisFileDirectory)..\dll;$(RepoRoot)src\;$(RepoRoot)src\common;$(RepoRoot)src\common\inc;$(RepoRoot)src\common\Telemetry;$(RepoRoot)packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7\include;%(AdditionalIncludeDirectories)`
 - `/FS` in `<AdditionalOptions>`.
-- `AdditionalLibraryDirectories`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `AdditionalLibraryDirectories`: `$(BinRoot)`
 - `AdditionalDependencies`: `PowerRenameLib.lib;logger.lib;SettingsAPI.lib;Themes.lib;Display.lib;Version.lib;d3d11.lib;dxgi.lib;dwmapi.lib;shcore.lib;shlwapi.lib;shell32.lib;windowscodecs.lib;propsys.lib;ole32.lib;oleaut32.lib;comctl32.lib;RuntimeObject.lib;user32.lib;gdi32.lib;advapi32.lib;uxtheme.lib;%(AdditionalDependencies)`
 - `ProjectReference`: `PowerRenameLib.vcxproj`, `logger.vcxproj`, `SettingsAPI.vcxproj`, `Themes.vcxproj`, `Display.vcxproj`, `version.vcxproj` (plus `EtwTrace.vcxproj` if `trace.h` links it).
 - Files to create in `src/modules/powerrename/PowerRenameUI/`:
@@ -122,6 +122,6 @@ msbuild.exe src\modules\powerrename\PowerRenameUI\PowerRenameUI.vcxproj /p:Platf
 ```
 Confirm:
 - Exit `0`, `0 Warning(s)`, `0 Error(s)`
-- `x64\Debug\PowerToys.PowerRename.exe` exists and report its exact byte size
+- `artifacts\bin\x64\Debug\PowerToys.PowerRename.exe` exists and report its exact byte size
 - `0` `#include <atl` hits and `0` `Win32` platform configs in `PowerRenameUI/`
 - Report exact created files.

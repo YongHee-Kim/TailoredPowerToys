@@ -40,8 +40,8 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(RepoRoot)$(Platform)\$(Configuration)\tests\PowerDisplay\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\PowerDisplay.UnitTests\</IntDir>
+    <OutDir>$(BinRoot)tests\PowerDisplay\</OutDir>
+    <IntDir>$(ObjRoot)PowerDisplay.UnitTests\</IntDir>
     <TargetName>PowerDisplay.UnitTests</TargetName>
     <CAExcludePath>$(VCInstallDir)Auxiliary\VS\UnitTest\include;$(VCInstallDir)UnitTest\include;$(CAExcludePath)</CAExcludePath>
   </PropertyGroup>
@@ -55,7 +55,7 @@
       <DisableSpecificWarnings>26466;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(RepoRoot)$(Platform)\$(Configuration)\;$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(BinRoot);$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>PowerDisplayLib.lib;logger.lib;RuntimeObject.lib;dxva2.lib;wbemuuid.lib;ole32.lib;oleaut32.lib;shlwapi.lib;user32.lib;gdi32.lib;advapi32.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>

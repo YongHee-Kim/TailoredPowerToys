@@ -4,14 +4,14 @@
 - **Allowed directory:** `src/modules/powerdisplay/PowerDisplay/` only (do NOT touch `Assets/PowerDisplay/PowerDisplay.ico`, only copy it via `CopyFileToFolders`).
 - **Do NOT modify:** `PowerToys.slnx`, `TASKBOARD.md`, `docs/`, `src/common/`, `src/runner/`, `PowerDisplayLib/`, `PowerDisplayModuleInterface/`, `PowerDisplay.UnitTests/`.
 - **Target OS & Arch:** Windows 11 only (`10.0.22000.0` min, `10.0.26100.0` SDK), `x64` and `ARM64` only. Pure native C++23 (`stdcpplatest`, `/W4 /WX`). Zero C#, zero .NET, zero ATL.
-- **UI Library:** Dear ImGui `1.92.7` via vcpkg (`imgui[win32-binding,dx11-binding]`, already installed in `vcpkg_installed\x64\x64-windows-static\`).
-- **Engine Library:** Links directly against `PowerDisplayLib.vcxproj` (`x64\Debug\PowerDisplayLib.lib`).
+- **UI Library:** Dear ImGui `1.92.7` via vcpkg (`imgui[win32-binding,dx11-binding]`, already installed in `artifacts\vcpkg\x64\x64-windows-static\`).
+- **Engine Library:** Links directly against `PowerDisplayLib.vcxproj` (`artifacts\bin\x64\Debug\PowerDisplayLib.lib`).
 
 ## Project & GUID
 - `src/modules/powerdisplay/PowerDisplay/PowerDisplay.vcxproj`
 - GUID: `{aa3b4c5d-6e7f-4809-ab12-cdef01234567}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.PowerDisplay`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - References: `PowerDisplayLib.vcxproj` (`{88192a3b-4c5d-46e7-8901-abcdef012345}`), `logger.vcxproj`, `SettingsAPI.vcxproj`, `Themes.vcxproj`, `Display.vcxproj`, `version.vcxproj`.
 - Imports: `deps\spdlog.props`, `packages\Microsoft.Windows.CppWinRT.2.0.250303.1`, `packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7`.
 - Link: `d3d11.lib;dxgi.lib;dxva2.lib;wbemuuid.lib;dwmapi.lib;shcore.lib;shlwapi.lib;shell32.lib;user32.lib;gdi32.lib;ole32.lib;oleaut32.lib;uxtheme.lib;advapi32.lib`.
@@ -74,4 +74,4 @@ Compile ONLY `PowerDisplay.vcxproj` (do NOT rebuild `PowerDisplayLib.vcxproj` or
 . .\tools\build\build-common.ps1; Ensure-VsDevEnvironment | Out-Null
 msbuild.exe src\modules\powerdisplay\PowerDisplay\PowerDisplay.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m:1 /nr:false /nologo '/clp:Summary;ErrorsOnly;WarningsOnly'
 ```
-Verify `x64\Debug\PowerToys.PowerDisplay.exe` and `x64\Debug\Assets\PowerDisplay\PowerDisplay.ico` exist. Report exact created files, build result (0 errors/0 warnings), output sizes, and project GUID.
+Verify `artifacts\bin\x64\Debug\PowerToys.PowerDisplay.exe` and `artifacts\bin\x64\Debug\Assets\PowerDisplay\PowerDisplay.ico` exist. Report exact created files, build result (0 errors/0 warnings), output sizes, and project GUID.

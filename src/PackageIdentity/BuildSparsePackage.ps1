@@ -20,7 +20,7 @@ Param(
     # Module mode: build a per-module sparse package instead of the shared SparseApp.
     [string]$ManifestPath,
     [string]$ImagesDir,
-    # Output path relative to <Platform>\<Configuration>, e.g. SparsePackages\MyModule.msix.
+    # Output path relative to artifacts\bin\<Platform>\<Configuration>, e.g. SparsePackages\MyModule.msix.
     [string]$OutputName
 )
 
@@ -261,7 +261,7 @@ if ($needNewCert) {
 # Determine output directory - using PowerToys standard structure
 # Navigate to PowerToys root (two levels up from src/PackageIdentity)
 $PowerToysRoot = Split-Path (Split-Path $ProjectRoot -Parent) -Parent
-$outDir = Join-Path $PowerToysRoot "$Platform\$Configuration"
+$outDir = Join-Path $PowerToysRoot "artifacts\bin\$Platform\$Configuration"
 
 if (-not (Test-Path $outDir)) {
     Write-BuildLog "Creating output directory: $outDir" -Level Info

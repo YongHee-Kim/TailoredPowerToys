@@ -23,7 +23,7 @@ Excluded (do NOT register or instantiate): Monaco, Gcode, Bgcode, QOI, STL.
 
 ### 1. `src/modules/previewpane/powerpreview/powerpreview.vcxproj`
 - Existing GUID: `{217df501-135c-4e38-bfc8-99d4821032ea}`
-- Output: `$(RepoRoot)$(Platform)\$(Configuration)\PowerToys.powerpreview.dll`
+- Output: `$(BinRoot)PowerToys.powerpreview.dll`
 - Ensure NO `Win32` configs, NO `SpectreMitigation`, `-NoProfile` on `convert-resx-to-rc.ps1`, clean under `/W4 /WX`.
 - Update `powerpreview.cpp` (and `powerpreview.h` as needed):
   - Trim `m_fileExplorerModules` to ONLY the 5 scoped handlers:
@@ -39,7 +39,7 @@ Excluded (do NOT register or instantiate): Monaco, Gcode, Bgcode, QOI, STL.
 
 ### 2. `src/modules/previewpane/FileExplorerDllExporter/FileExplorerDllExporter.vcxproj`
 - Existing GUID: `{f6088a11-1c9e-4420-aa90-cf7e78dd7f1c}`
-- Output: `$(RepoRoot)$(Platform)\$(Configuration)\PowerToys.FileExplorerDllExporter.dll` (keep `TargetName` `PowerToys.$(ProjectName)` matching `modulesRegistry.h`).
+- Output: `$(BinRoot)PowerToys.FileExplorerDllExporter.dll` (keep `TargetName` `PowerToys.$(ProjectName)` matching `modulesRegistry.h`).
 - Remove `<WarningLevel>Level3</WarningLevel>` overrides so it inherits `Cpp.Build.props` (`/W4 /WX`, `x64`/`ARM64` only).
 - Update `dllmain.cpp`: trim CLSID definitions and `DllGetClassObject` dispatch to ONLY the 5 scoped CLSIDs listed above.
 - Fix `PreviewHandler.cpp`:
@@ -56,7 +56,7 @@ Excluded (do NOT register or instantiate): Monaco, Gcode, Bgcode, QOI, STL.
 ### 3. `src/modules/previewpane/PdfHandlers/PdfPreviewHandler.vcxproj`
 - New GUID: `{11a2b3c4-d5e6-4f70-8901-23456789abcd}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.PdfPreviewHandler`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - References: `logger.vcxproj` (`{d9b8fc84-322a-4f9f-bbb9-20915c47ddfd}`), `SettingsAPI.vcxproj` (`{6955446d-23f7-4023-9bb3-8657f904af99}`), `Themes.vcxproj` (`{98537082-0fdb-40de-abd8-0dc5a4269bab}`), `Display.vcxproj` (`{caba8dfb-823b-4bf2-93ac-3f31984150d9}`).
 - Imports: `deps\spdlog.props`, `packages\Microsoft.Windows.CppWinRT.2.0.250303.1`, `packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7` (with `packages.config`).
 - Link: `d2d1.lib;dwrite.lib;d3d11.lib;dxgi.lib;windowscodecs.lib;runtimeobject.lib;shcore.lib;shlwapi.lib;shell32.lib;user32.lib;gdi32.lib;ole32.lib;uxtheme.lib;advapi32.lib`.
@@ -76,13 +76,13 @@ Excluded (do NOT register or instantiate): Monaco, Gcode, Bgcode, QOI, STL.
 ### 4. `src/modules/previewpane/PdfHandlers/PdfThumbnailProvider.vcxproj`
 - New GUID: `{22b3c4d5-e6f7-4081-9a12-3456789abcde}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.PdfThumbnailProvider`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - Parses CLI `"<inputPdfPath>" <cx>` (clamps `cx` to `[16, 4096]`).
 - Renders page 0 via `PdfRenderEngine` fitted within `cx × cx` preserving aspect ratio, opaque white background (`A = 255`), writes `<dir>\<stem>.bmp` via `WriteBmp32`, exits `0` on success / `1` on error.
 
 ### 5. `src/modules/previewpane/PdfHandlers.UnitTests/PdfHandlers.UnitTests.vcxproj`
 - New GUID: `{33c4d5e6-f708-4192-ab23-456789abcdef}`
-- `NativeUnitTestProject`, `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\tests\PdfHandlers\`, `TargetName`: `PdfHandlers.UnitTests`.
+- `NativeUnitTestProject`, `OutDir`: `$(BinRoot)tests\PdfHandlers\`, `TargetName`: `PdfHandlers.UnitTests`.
 - Tests:
   - Programmatically generate a valid minimal 1-page PDF (MediaBox `[0 0 200 100]`, content stream `1 0 0 rg 0 0 200 100 re f`) in temp dir, open via `PdfRenderEngine`, assert `pageCount == 1`, render at `cx = 128`, assert `width == 128`, `height == 64`, center pixel is red (`R > 200, G < 50, B < 50, A == 255`).
   - `WriteBmp32` + `LoadImageW(..., LR_LOADFROMFILE | LR_CREATEDIBSECTION)` round-trip verification (dimensions, 32-bit DIB, red pixel intact).
@@ -101,5 +101,5 @@ msbuild.exe src\modules\previewpane\PdfHandlers\PdfPreviewHandler.vcxproj ($opts
 msbuild.exe src\modules\previewpane\PdfHandlers\PdfThumbnailProvider.vcxproj ($opts -split ' ')
 msbuild.exe src\modules\previewpane\PdfHandlers.UnitTests\PdfHandlers.UnitTests.vcxproj ($opts -split ' ')
 ```
-Run `vstest.console.exe` on `x64\Debug\tests\PdfHandlers\PdfHandlers.UnitTests.dll` (100% pass required!).
+Run `vstest.console.exe` on `artifacts\bin\x64\Debug\tests\PdfHandlers\PdfHandlers.UnitTests.dll` (100% pass required!).
 Report exact created/modified files, build results (0 errors/0 warnings), test counts, outputs verified, and project GUIDs.

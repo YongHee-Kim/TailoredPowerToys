@@ -38,8 +38,8 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(RepoRoot)$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\MouseWithoutBordersLib\</IntDir>
+    <OutDir>$(BinRoot)</OutDir>
+    <IntDir>$(ObjRoot)MouseWithoutBordersLib\</IntDir>
     <TargetName>MouseWithoutBordersLib</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>

@@ -9,7 +9,7 @@
 ## Project
 - `src/modules/powerdisplay/PowerDisplayModuleInterface/PowerDisplayModuleInterface.vcxproj`
 - Existing GUID: `{d1234567-8901-2345-6789-abcdef012345}`
-- Output: `$(RepoRoot)$(Platform)\$(Configuration)\PowerToys.PowerDisplayModuleInterface.dll`
+- Output: `$(BinRoot)PowerToys.PowerDisplayModuleInterface.dll`
 
 ## Requirements
 

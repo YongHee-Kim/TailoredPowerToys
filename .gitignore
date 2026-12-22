@@ -377,6 +377,7 @@ installer/*/*.wxs.bk
 
 # vcpkg manifest mode installed packages
 vcpkg_installed/
+# All build state (bin, obj, packages, vcpkg, releases, logs) lives under artifacts/ (ignored above)
 
 # Written by tools/build/build-features.ps1
 /PowerToys.custom.slnx

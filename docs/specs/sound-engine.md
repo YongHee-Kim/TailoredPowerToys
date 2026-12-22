@@ -11,15 +11,15 @@ This library has **zero audio asset files**, **zero third-party dependencies**, 
 
 ## 2. Project Layout & MSBuild Settings
 Create:
-- `src/common/Sound/Sound.vcxproj` (StaticLibrary, `TargetName = Sound`, `OutDir = $(RepoRoot)$(Platform)\$(Configuration)\`, `IntDir = $(Platform)\$(Configuration)\Sound\`, `<AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>` to avoid MSVC 14.51 `C2471` PDB collisions under `/MP`).
+- `src/common/Sound/Sound.vcxproj` (StaticLibrary, `TargetName = Sound`, `OutDir = $(BinRoot)`, `IntDir = $(ObjRoot)Sound\`, `<AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>` to avoid MSVC 14.51 `C2471` PDB collisions under `/MP`).
   - Include dirs: `$(MSBuildThisFileDirectory);$(RepoRoot)src\common\inc;$(RepoRoot)src\;`
   - ProjectReferences: `..\logger\logger.vcxproj` (`{d9b8fc84-322a-4f9f-bbb9-20915c47ddfd}`) — use `<AdditionalDependencies>` only on consumers, not static lib.
   - ProjectGuid: `{a8c2d910-4b3e-4f1a-9d6c-123456789a01}` (unique).
   - Source files: `SoundSynth.h`, `SoundSynth.cpp`, `SoundPlayer.h`, `SoundPlayer.cpp`, `packages.config` (only if WIL/CppWinRT needed — better: use pure Win32/COM `<wrl/client.h>` or minimal RAII + `<xaudio2.h>` directly with zero extra NuGet packages!).
   - Wait: check if `src/common/logger/logger.h` requires `spdlog.props` or `packages.config` — if you want zero NuGet coupling in `Sound.vcxproj`, import `..\..\..\deps\spdlog.props` or use lightweight `OutputDebugStringW` fallback? Actually **matching `PowerDisplayLib.vcxproj` is cleanest**: check `src/common/logger/logger.vcxproj` & `src/modules/powerdisplay/PowerDisplayLib/PowerDisplayLib.vcxproj` for the exact `deps\spdlog.props` + `packages.config` setup already restored in `packages/`.
-- `src/common/Sound/Sound.UnitTests/Sound.UnitTests.vcxproj` (DynamicLibrary, `TargetName = Sound.UnitTests`, `OutDir = $(RepoRoot)$(Platform)\$(Configuration)\tests\Sound\`, `IntDir = $(Platform)\$(Configuration)\Sound.UnitTests\`, `UnitTestProjectType = NativeUnitTest`).
+- `src/common/Sound/Sound.UnitTests/Sound.UnitTests.vcxproj` (DynamicLibrary, `TargetName = Sound.UnitTests`, `OutDir = $(BinRoot)tests\Sound\`, `IntDir = $(ObjRoot)Sound.UnitTests\`, `UnitTestProjectType = NativeUnitTest`).
   - Copy the exact `CppUnitTest.h` Code Analysis suppression pattern from `src/modules/powerdisplay/PowerDisplay.UnitTests/PowerDisplay.UnitTests.vcxproj` (`ExternalIncludeDirectories`, `CAExcludePath`, disable warning `26466`).
-  - Link `$(RepoRoot)$(Platform)\$(Configuration)\Sound.lib` and `xaudio2.lib` (and `ole32.lib`), plus `logger.lib` if `Sound.lib` calls `Logger`.
+  - Link `$(BinRoot)Sound.lib` and `xaudio2.lib` (and `ole32.lib`), plus `logger.lib` if `Sound.lib` calls `Logger`.
   - ProjectGuid: `{a8c2d910-4b3e-4f1a-9d6c-123456789a02}` (unique).
   - Source files: `SoundUnitTests.cpp`.
 
@@ -247,5 +247,5 @@ Compile BOTH projects cleanly in `x64 Debug` (do not run full solution build):
 & (Get-Command msbuild -ErrorAction SilentlyContinue ?? "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\amd64\MSBuild.exe") `
   "E:\Depot\TailoredPowerToys\src\common\Sound\Sound.vcxproj" /p:Configuration=Debug /p:Platform=x64 /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true "/p:SolutionDir=E:\Depot\TailoredPowerToys\" /m:1 /nr:false
 ```
-(Note: if `Sound.vcxproj` needs `logger.lib`, link `$(RepoRoot)$(Platform)\$(Configuration)\logger.lib` only in `Sound.UnitTests.vcxproj`.)
+(Note: if `Sound.vcxproj` needs `logger.lib`, link `$(BinRoot)logger.lib` only in `Sound.UnitTests.vcxproj`.)
 Then compile `Sound.UnitTests.vcxproj` with the same flags and report exact exit codes and files created.

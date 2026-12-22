@@ -16,7 +16,7 @@ The native C++/Direct2D Shortcut Guide V1 sources have already been restored int
 - Verify both `.vcxproj` files import cleanly with root `Directory.Build.props`, `Cpp.Build.props`, `Directory.Build.targets`, and `deps\spdlog.props`.
 - Fix any compiler warnings/errors under `/W4 /WX /std:c++latest` (MSVC v145 / VS 2026) and any API drift in `src/common/` headers (`SettingsAPI`, `logger`, `Display`, `Themes`, `Telemetry/EtwTrace`, `utils`, `interop/shared_constants.h`, `hooks/LowlevelKeyboardEvent.h`).
 - Confirm `ShortcutGuide.vcxproj` copies all `Assets\ShortcutGuide\*.svg` files to `$(OutDir)\Assets\ShortcutGuide\`.
-- Confirm both binaries output directly to `$(RepoRoot)$(Platform)\$(Configuration)\` as:
+- Confirm both binaries output directly to `$(BinRoot)` as:
   - `PowerToys.ShortcutGuideModuleInterface.dll` (matching Runner's `knownModules[]` entry)
   - `PowerToys.ShortcutGuide.exe`
 - Confirm `generateResourceFiles` invokes `convert-resx-to-rc.ps1` cleanly with both `ShortcutGuide` and `ShortcutGuideModuleInterface`.
@@ -36,5 +36,5 @@ The native C++/Direct2D Shortcut Guide V1 sources have already been restored int
 ## Acceptance Criteria
 1. Only files under `src/modules/ShortcutGuide/` are modified.
 2. Zero `.cs` / `.csproj` files exist inside `src/modules/ShortcutGuide/`.
-3. Both `ShortcutGuide.vcxproj` and `ShortcutGuideModuleInterface.vcxproj` build with 0 errors and output `PowerToys.ShortcutGuide.exe`, `Assets\ShortcutGuide\*.svg`, and `PowerToys.ShortcutGuideModuleInterface.dll` into `x64\Debug\`.
+3. Both `ShortcutGuide.vcxproj` and `ShortcutGuideModuleInterface.vcxproj` build with 0 errors and output `PowerToys.ShortcutGuide.exe`, `Assets\ShortcutGuide\*.svg`, and `PowerToys.ShortcutGuideModuleInterface.dll` into `artifacts\bin\x64\Debug\`.
 4. Report exact modified files, any API adaptations made, the exact `settings.json` schema, and the two project GUIDs + build dependency recommendation for `PowerToys.slnx`.

@@ -14,7 +14,7 @@
 ### 1. `src/modules/previewpane/SvgHandlers/SvgPreviewHandler.vcxproj`
 - New GUID: `{44d5e6f7-0819-42a3-bc34-56789abcdef0}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.SvgPreviewHandler`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - References: `logger.vcxproj` (`{d9b8fc84-322a-4f9f-bbb9-20915c47ddfd}`), `SettingsAPI.vcxproj` (`{6955446d-23f7-4023-9bb3-8657f904af99}`), `Themes.vcxproj` (`{98537082-0fdb-40de-abd8-0dc5a4269bab}`), `Display.vcxproj` (`{caba8dfb-823b-4bf2-93ac-3f31984150d9}`).
 - Imports: `deps\spdlog.props`, `packages\Microsoft.Windows.CppWinRT.2.0.250303.1`, `packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7`.
 - Link: `d2d1.lib;d3d11.lib;dxgi.lib;shlwapi.lib;shcore.lib;shell32.lib;user32.lib;gdi32.lib;ole32.lib;uxtheme.lib;advapi32.lib`.
@@ -42,14 +42,14 @@
 ### 2. `src/modules/previewpane/SvgHandlers/SvgThumbnailProvider.vcxproj`
 - New GUID: `{55e6f708-192a-43b4-cd45-6789abcdef01}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.SvgThumbnailProvider`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - Parses CLI `"<inputSvgPath>" <cx>` (clamps `cx` to `[16, 4096]`).
 - Renders SVG via `SvgRenderEngine` preserving alpha transparency (`A == 0` outside shape), writes `<dir>\<stem>.bmp` via `WriteSvgBmp32`, exits `0` on success / `1` on error.
 
 ### 3. `src/modules/previewpane/MarkdownPreviewHandler/MarkdownPreviewHandler.vcxproj`
 - New GUID: `{66f70819-2a3b-44c5-de56-789abcdef012}`
 - `ConfigurationType`: `Application`, `SubSystem`: `Windows`, `TargetName`: `PowerToys.MarkdownPreviewHandler`
-- `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\`
+- `OutDir`: `$(BinRoot)`
 - References: `logger.vcxproj`, `SettingsAPI.vcxproj`, `Themes.vcxproj`, `Display.vcxproj`.
 - Imports: `deps\spdlog.props`, `packages\Microsoft.Windows.CppWinRT.2.0.250303.1`, `packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7`.
 - Link: `d2d1.lib;dwrite.lib;shlwapi.lib;shcore.lib;shell32.lib;user32.lib;gdi32.lib;ole32.lib;uxtheme.lib;advapi32.lib`.
@@ -73,7 +73,7 @@
 
 ### 4. `src/modules/previewpane/SvgMarkdown.UnitTests/SvgMarkdown.UnitTests.vcxproj`
 - New GUID: `{7708192a-3b4c-45d6-ef67-89abcdef0123}`
-- `NativeUnitTestProject`, `OutDir`: `$(RepoRoot)$(Platform)\$(Configuration)\tests\SvgMarkdown\`, `TargetName`: `SvgMarkdown.UnitTests`.
+- `NativeUnitTestProject`, `OutDir`: `$(BinRoot)tests\SvgMarkdown\`, `TargetName`: `SvgMarkdown.UnitTests`.
 - Tests:
   - SVG: red square SVG (`#ff0000`) renders non-zero red opaque pixels; transparent-background non-square SVG (`viewBox="0 0 200 100"`) preserves 2:1 aspect ratio and `A == 0` outside the shape; `WriteSvgBmp32` + `LoadImageW(..., LR_LOADFROMFILE | LR_CREATEDIBSECTION)` round-trip; empty/malformed/non-SVG returns clean error; `SvgSettings` parses `Default`/`Solid`/`Checkered` modes (bare & wrapped `{"value":...}`) and `#RRGGBB` hex colors.
   - Markdown: ATX H1–H6, setext H1/H2, bold/italic/strikethrough/inline code, fenced code blocks with language, indented code blocks, blockquotes, unordered/ordered/task lists, GFM tables with alignment, horizontal rules, links/images, backslash escapes, UTF-8 BOM + CRLF normalization, empty/malformed inputs.
@@ -88,5 +88,5 @@ msbuild.exe src\modules\previewpane\SvgHandlers\SvgThumbnailProvider.vcxproj ($o
 msbuild.exe src\modules\previewpane\MarkdownPreviewHandler\MarkdownPreviewHandler.vcxproj ($opts -split ' ')
 msbuild.exe src\modules\previewpane\SvgMarkdown.UnitTests\SvgMarkdown.UnitTests.vcxproj ($opts -split ' ')
 ```
-Run `vstest.console.exe` on `x64\Debug\tests\SvgMarkdown\SvgMarkdown.UnitTests.dll` (100% pass required!).
+Run `vstest.console.exe` on `artifacts\bin\x64\Debug\tests\SvgMarkdown\SvgMarkdown.UnitTests.dll` (100% pass required!).
 Report exact created files, build results (0 errors/0 warnings), test counts, outputs verified, and project GUIDs.

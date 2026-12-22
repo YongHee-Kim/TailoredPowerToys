@@ -18,7 +18,7 @@ Self-contained. Workers implement solely from this spec, `docs/specs/mouse-witho
 | Module interface (existing) | `ModuleInterface/MouseWithoutBordersModuleInterface.vcxproj` | `{2833C9C6-AB32-4048-A5C7-A70898337B57}` (keep) | `PowerToys.MouseWithoutBordersModuleInterface.dll` |
 | Runtime (new) | `Runtime/MouseWithoutBorders.vcxproj` | `{6B1E7C3A-2F44-4E6B-9A51-3C8D0E5F7A12}` | `PowerToys.MouseWithoutBorders.exe` (`Application`, `SubSystem=Windows`) |
 
-Both output to `$(RepoRoot)$(Platform)\$(Configuration)\` (same folder as `PowerToys.exe`, so the module can launch the exe by bare name / module folder path). Runtime `ProjectReference`s `MouseWithoutBordersLib`, `logger`, `SettingsAPI` (mirror `PowerDisplay.vcxproj`). Use an app manifest (`Runtime/MouseWithoutBorders.manifest`): PerMonitorV2 DPI awareness, `asInvoker`, Win11 `supportedOS`, `uiAccess=false`. Icon resource from `..\Assets\Logo.ico`.
+Both output to `$(BinRoot)` (same folder as `PowerToys.exe`, so the module can launch the exe by bare name / module folder path). Runtime `ProjectReference`s `MouseWithoutBordersLib`, `logger`, `SettingsAPI` (mirror `PowerDisplay.vcxproj`). Use an app manifest (`Runtime/MouseWithoutBorders.manifest`): PerMonitorV2 DPI awareness, `asInvoker`, Win11 `supportedOS`, `uiAccess=false`. Icon resource from `..\Assets\Logo.ico`.
 
 ## Deferred in Phase 5 (document in code comments + README-level notes in this spec only)
 - **Service mode** (`UseService`, SYSTEM service `PowerToys.MWB.Service`, `PowerToys.MouseWithoutBordersService.exe`, input on logon/secure desktop/screensaver desktop, SYSTEM-only DPAPI-NG key storage): **deferred**. Runtime runs only as an interactive user-session process. `UseService` is read but treated as `false`; a JSON value of `true` is ignored (logged once).
@@ -125,4 +125,4 @@ With a stock PowerToys (current release with the "MWB\x01" protocol) on a second
 msbuild src\modules\MouseWithoutBorders\ModuleInterface\MouseWithoutBordersModuleInterface.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m:1 /nr:false
 msbuild src\modules\MouseWithoutBorders\Runtime\MouseWithoutBorders.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true '/p:SolutionDir=E:\Depot\TailoredPowerToys\' /m:1 /nr:false
 ```
-(Runtime requires `MouseWithoutBordersLib.lib`, `logger.lib`, `SettingsAPI.lib` already built in `x64\Debug\`.) Exit code 0, zero warnings. Do not run full-solution builds or `vstest.console.exe`. Report files changed and deviations.
+(Runtime requires `MouseWithoutBordersLib.lib`, `logger.lib`, `SettingsAPI.lib` already built in `artifacts\bin\x64\Debug\`.) Exit code 0, zero warnings. Do not run full-solution builds or `vstest.console.exe`. Report files changed and deviations.

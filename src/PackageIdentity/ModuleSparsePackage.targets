@@ -2,7 +2,7 @@
   <!--
     Builds a module's own sparse package after the module builds.
     Set ModuleSparsePackageManifest to the module's AppxManifest.xml (Images\ beside it).
-    Output: <Platform>\<Configuration>\SparsePackages\<Name>.msix, where Name is the Identity Name without "Microsoft.PowerToys.".
+    Output: artifacts\bin\<Platform>\<Configuration>\SparsePackages\<Name>.msix, where Name is the Identity Name without "Microsoft.PowerToys.".
     See doc/devdocs/modules/sparse-identity.md.
   -->
   <Target Name="BuildModuleSparsePackage" AfterTargets="Build" Condition="'$(ModuleSparsePackageManifest)' != ''">

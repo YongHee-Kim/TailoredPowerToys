@@ -39,8 +39,8 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(RepoRoot)$(Platform)\$(Configuration)\tests\MouseWithoutBorders\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\MouseWithoutBorders.UnitTests\</IntDir>
+    <OutDir>$(BinRoot)tests\MouseWithoutBorders\</OutDir>
+    <IntDir>$(ObjRoot)MouseWithoutBorders.UnitTests\</IntDir>
     <TargetName>MouseWithoutBorders.UnitTests</TargetName>
     <CAExcludePath>$(VCInstallDir)Auxiliary\VS\UnitTest\include;$(VCInstallDir)UnitTest\include;$(CAExcludePath)</CAExcludePath>
   </PropertyGroup>
@@ -54,7 +54,7 @@
       <DisableSpecificWarnings>26466;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(RepoRoot)$(Platform)\$(Configuration)\;$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(BinRoot);$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>MouseWithoutBordersLib.lib;bcrypt.lib;ncrypt.lib;crypt32.lib;ws2_32.lib;advapi32.lib;shell32.lib;ole32.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
