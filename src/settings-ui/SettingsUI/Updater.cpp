@@ -462,7 +462,21 @@ namespace SettingsGui::Updater
 
         bool LaunchDetachedPowerShellScript(const std::filesystem::path& scriptPath, std::string& outError)
         {
-            std::wstring cmdLine = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"";
+            wchar_t sysDir[MAX_PATH]{};
+            std::wstring psExe = L"powershell.exe";
+            if (GetSystemDirectoryW(sysDir, MAX_PATH) > 0)
+            {
+                const std::filesystem::path fullPs = std::filesystem::path(sysDir) / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
+                std::error_code ec;
+                if (std::filesystem::exists(fullPs, ec))
+                {
+                    psExe = fullPs.wstring();
+                }
+            }
+
+            std::wstring cmdLine = L"\"";
+            cmdLine += psExe;
+            cmdLine += L"\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File \"";
             cmdLine += scriptPath.wstring();
             cmdLine += L"\"";
 
@@ -475,13 +489,15 @@ namespace SettingsGui::Updater
             std::vector<wchar_t> mutableCmd(cmdLine.begin(), cmdLine.end());
             mutableCmd.push_back(L'\0');
 
+            // Note: CREATE_NO_WINDOW and DETACHED_PROCESS are mutually exclusive on Windows.
+            const DWORD flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP;
             const BOOL ok = CreateProcessW(
                 nullptr,
                 mutableCmd.data(),
                 nullptr,
                 nullptr,
                 FALSE,
-                CREATE_NO_WINDOW | DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
+                flags,
                 nullptr,
                 nullptr,
                 &si,
@@ -492,6 +508,7 @@ namespace SettingsGui::Updater
                 return false;
             }
 
+            Logger::info(L"Launched update swapper (PID {}): {}", pi.dwProcessId, scriptPath.wstring());
             CloseHandle(pi.hThread);
             CloseHandle(pi.hProcess);
             return true;

@@ -405,10 +405,11 @@ try {
     Expand-Archive -Path $zipPath -DestinationPath $stagingDir -Force
 
     # Copy all extracted files over the install directory with retry for transient locks.
-    $files = Get-ChildItem -Path $stagingDir -Recurse -File
+    $stagingFull = (Resolve-Path -Path $stagingDir).Path.TrimEnd('\', '/')
+    $files = Get-ChildItem -Path $stagingFull -Recurse -File
     Write-Log "Copying $($files.Count) files into $installDir"
     foreach ($f in $files) {
-        $rel = $f.FullName.Substring($stagingDir.Length).TrimStart('\', '/')
+        $rel = $f.FullName.Substring($stagingFull.Length).TrimStart('\', '/')
         $dest = Join-Path $installDir $rel
         $destParent = Split-Path -Path $dest -Parent
         if (-not (Test-Path $destParent)) {
