@@ -366,7 +366,7 @@ struct SettingDescriptor {
 | `SoundSynth.{h,cpp}` | **pure** | Oscillators, envelopes, filters, recipe table → `float` PCM buffers |
 | `SoundPlayer.{h,cpp}` | Win32 | XAudio2 voice pool, engine start/stop for idle CPU, device-loss recovery |
 | `Views/MenuBar.cpp`, `Views/ShortcutLedger.cpp`, `Views/StatusGrid.cpp`, `Views/ModulePage.cpp`, `Views/AboutModal.cpp` | ImGui | Rendering only; they read and change an `AppState` |
-| `Resources/` | assets | `icons@1x.png`, `ShareTechMono-Regular.ttf`, `VT323-Regular.ttf`, `.rc` entries, `PowerToys.Settings.ico` (pixel-art app icon) |
+| `Resources/` | assets | `icons@1x.png`, `ShareTechMono-Regular.ttf`, `VT323-Regular.ttf`, `.rc` entries, `PowerToys.Settings.ico` (upstream PowerToys icon + tape-measure overlay) |
 
 ### 7.1 Writing per-module settings
 - Path: `%LOCALAPPDATA%\Microsoft\PowerToys\<ModuleKey>\settings.json`. Create the folder if needed.
@@ -413,7 +413,7 @@ At most 2 workers at a time. Each task gets its own spec before it starts.
 | ID | Title | Owner | Scope | Deps |
 | --- | --- | --- | --- | --- |
 | TS.4 | Spec pass: module catalog (13), hotkey inventory, per-module settings schemas pulled from `main`; update `TASKBOARD.md` kept-modules list to 13 | Orchestrator | `docs/specs/`, `TASKBOARD.md` | — |
-| TS.5 | **Visual identity assets**: 25 Bold Industrial Stencil SVGs + `app_icon.svg` built via `build_icons.py` into Smooth Stencil `icons@2x.png`/`icons@1x.png` + `icons.json` (incl. `color_picker_accent` slot 25) + `PowerToys.Settings.ico`; **done & committed**. Remaining: OFL font TTFs + `NOTICE.md` | Antigravity (icons done), Orchestrator (`NOTICE.md`/fonts) | `src/settings-ui/SettingsUI/Resources/`, `NOTICE.md` | TS.4 |
+| TS.5 | **Visual identity assets**: 25 Bold Industrial Stencil SVGs + app icon (upstream PowerToys icon + `app_icon_tape.svg` overlay) built via `build_icons.py` into Smooth Stencil `icons@2x.png`/`icons@1x.png` + `icons.json` (incl. `color_picker_accent` slot 25) + `PowerToys.Settings.ico`; **done & committed**. Remaining: OFL font TTFs + `NOTICE.md` | Antigravity (icons done), Orchestrator (`NOTICE.md`/fonts) | `src/settings-ui/SettingsUI/Resources/`, `NOTICE.md` | TS.4 |
 | TS.6 | **Refactor + pure core**: split `main.cpp`; `JsonDoc`, `ModuleCatalog`, `Hotkey`, `GridLayout`, `SoundSynth`, module-settings writer; tests | Worker B | `src/settings-ui/` | TS.4 |
 | TS.7 | **Runner `WM_COPYDATA` channel** → `dispatch_received_json` | Worker A | `src/runner/` | TS.4 |
 | TS.8 | **UI**: Theme/Fonts/IconAtlas/CRT, `SoundPlayer` + sound hooks, status grid (toggle, context menu, drag-swap, keyboard), shortcut ledger (capture, conflicts), module pages (schema renderer) | Worker B | `src/settings-ui/` | TS.5, TS.6, TS.7 |
