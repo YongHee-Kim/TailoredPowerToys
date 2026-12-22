@@ -61,6 +61,9 @@
     <ClCompile Include="..\SettingsUI\SettingsModel.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\SettingsUI\UpdaterModel.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -69,6 +72,7 @@
     <ClInclude Include="..\SettingsUI\JsonDoc.h" />
     <ClInclude Include="..\SettingsUI\ModuleCatalog.h" />
     <ClInclude Include="..\SettingsUI\SettingsModel.h" />
+    <ClInclude Include="..\SettingsUI\UpdaterModel.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

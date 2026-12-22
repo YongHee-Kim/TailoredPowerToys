@@ -345,6 +345,7 @@ namespace SettingsGui::App
 
                 Views::RenderStatusGrid(state);
                 Views::RenderAboutModal(state);
+                Views::RenderUpdateModal(state);
             }
             ImGui::End();
             ImGui::PopStyleVar(2);
@@ -403,6 +404,7 @@ namespace SettingsGui::App
                 case WM_SETFOCUS:
                 case WM_KILLFOCUS:
                 case WM_APP_CAPTURE_CHANGED:
+                case Updater::WM_APP_UPDATER_STATE_CHANGED:
                     state->RequestFrames();
                     break;
                 case WM_ACTIVATE:
@@ -1355,6 +1357,7 @@ namespace SettingsGui::App
             lifecycleThread.join();
         }
 
+        state.updater.CancelAndJoin();
         state.hotkeyCapture.Cancel();
         FlushUiStateSave(state, true);
         state.soundPlayer.Shutdown();

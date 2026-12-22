@@ -7,6 +7,7 @@
 #include "IconAtlas.h"
 #include "ModuleCatalog.h"
 #include "SettingsModel.h"
+#include "Updater.h"
 
 #include <SoundPlayer.h>
 
@@ -89,6 +90,10 @@ namespace SettingsGui
         // Modal / toast / animations / sound.
         bool requestOpenAbout = false;
         bool aboutOpen = false;
+        bool requestOpenUpdate = false;
+        bool updateOpen = false;
+        bool updateSwapperTriggered = false;
+        Updater::UpdaterController updater;
         std::string toastText;
         bool toastIsError = false;
         int64_t toastExpireMs = 0;

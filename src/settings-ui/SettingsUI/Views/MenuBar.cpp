@@ -95,6 +95,12 @@ namespace SettingsGui::Views
                 {
                     App::PlayUiSound(state, SoundId::UiMenuOpen);
                 }
+                if (ImGui::MenuItem("Update"))
+                {
+                    state.requestOpenUpdate = true;
+                    state.RequestFrames();
+                }
+                ImGui::Separator();
                 if (ImGui::MenuItem("About Tailored PowerToys"))
                 {
                     state.requestOpenAbout = true;

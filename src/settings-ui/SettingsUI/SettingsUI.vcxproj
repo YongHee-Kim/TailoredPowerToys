@@ -34,7 +34,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <AdditionalLibraryDirectories>$(RepoRoot)$(Platform)\$(Configuration)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>Sound.lib;xaudio2.lib;windowscodecs.lib;d3d11.lib;dxgi.lib;dwmapi.lib;shcore.lib;shell32.lib;shlwapi.lib;user32.lib;gdi32.lib;uxtheme.lib;ole32.lib;advapi32.lib;runtimeobject.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Sound.lib;xaudio2.lib;windowscodecs.lib;d3d11.lib;dxgi.lib;dwmapi.lib;shcore.lib;shell32.lib;shlwapi.lib;user32.lib;gdi32.lib;uxtheme.lib;ole32.lib;advapi32.lib;runtimeobject.lib;winhttp.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -52,6 +52,8 @@
     <ClInclude Include="RunnerLink.h" />
     <ClInclude Include="SettingsModel.h" />
     <ClInclude Include="Theme.h" />
+    <ClInclude Include="Updater.h" />
+    <ClInclude Include="UpdaterModel.h" />
     <ClInclude Include="Views\Views.h" />
   </ItemGroup>
   <ItemGroup>
@@ -80,10 +82,15 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Theme.cpp" />
+    <ClCompile Include="Updater.cpp" />
+    <ClCompile Include="UpdaterModel.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Views\AboutModal.cpp" />
     <ClCompile Include="Views\MenuBar.cpp" />
     <ClCompile Include="Views\ShortcutLedger.cpp" />
     <ClCompile Include="Views\StatusGrid.cpp" />
+    <ClCompile Include="Views\UpdateModal.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SettingsUI.rc" />

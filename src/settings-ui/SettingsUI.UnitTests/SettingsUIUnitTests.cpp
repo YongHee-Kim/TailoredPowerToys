@@ -5,6 +5,7 @@
 #include "JsonDoc.h"
 #include "ModuleCatalog.h"
 #include "SettingsModel.h"
+#include "UpdaterModel.h"
 
 #include <set>
 
@@ -864,6 +865,111 @@ namespace SettingsUIUnitTests
             ApplyEnabledStatesFromJson(slots, updated);
             Assert::IsFalse(slots[0].enabled);
             Assert::IsFalse(slots[3].enabled);
+        }
+    };
+
+    TEST_CLASS(UpdaterModelTests)
+    {
+    public:
+        TEST_METHOD(SemVerParsingAndComparison)
+        {
+            Updater::SemVer v{};
+            Assert::IsTrue(Updater::TryParseSemVer("v1.2.3", v));
+            Assert::AreEqual(1, v.major);
+            Assert::AreEqual(2, v.minor);
+            Assert::AreEqual(3, v.patch);
+
+            Assert::IsTrue(Updater::TryParseSemVer("0.0.1.0", v));
+            Assert::AreEqual(0, v.major);
+            Assert::AreEqual(0, v.minor);
+            Assert::AreEqual(1, v.patch);
+
+            Assert::IsFalse(Updater::TryParseSemVer("not-a-version", v));
+
+            Assert::IsTrue(Updater::CompareSemVerStrings("v0.0.1", "v1.0.0") < 0);
+            Assert::IsTrue(Updater::CompareSemVerStrings("1.0.0", "v1.0.1") < 0);
+            Assert::IsTrue(Updater::CompareSemVerStrings("1.0.9", "1.1.0") < 0);
+            Assert::IsTrue(Updater::CompareSemVerStrings("v1.2.3", "1.2.3") == 0);
+            Assert::IsTrue(Updater::CompareSemVerStrings("2.0.0", "1.9.9") > 0);
+        }
+
+        TEST_METHOD(ParseGitHubReleaseJsonSelectsMatchingArchZipAndSha)
+        {
+            constexpr std::string_view sampleJson = R"({
+  "tag_name": "v1.0.0",
+  "name": "Tailored PowerToys v1.0.0",
+  "body": "Initial signed release.",
+  "html_url": "https://github.com/YongHee-Kim/TailoredPowerToys/releases/tag/v1.0.0",
+  "published_at": "2026-12-22T00:00:00Z",
+  "assets": [
+    {
+      "name": "TailoredPowerToys-v1.0.0-ARM64.zip",
+      "size": 123456,
+      "browser_download_url": "https://github.com/YongHee-Kim/TailoredPowerToys/releases/download/v1.0.0/TailoredPowerToys-v1.0.0-ARM64.zip"
+    },
+    {
+      "name": "TailoredPowerToys-v1.0.0-ARM64.zip.sha256",
+      "size": 98,
+      "browser_download_url": "https://github.com/YongHee-Kim/TailoredPowerToys/releases/download/v1.0.0/TailoredPowerToys-v1.0.0-ARM64.zip.sha256"
+    },
+    {
+      "name": "TailoredPowerToys-v1.0.0-x64.zip",
+      "size": 234567,
+      "browser_download_url": "https://github.com/YongHee-Kim/TailoredPowerToys/releases/download/v1.0.0/TailoredPowerToys-v1.0.0-x64.zip"
+    },
+    {
+      "name": "TailoredPowerToys-v1.0.0-x64.zip.sha256",
+      "size": 96,
+      "browser_download_url": "https://github.com/YongHee-Kim/TailoredPowerToys/releases/download/v1.0.0/TailoredPowerToys-v1.0.0-x64.zip.sha256"
+    },
+    {
+      "name": "TailoredPowerToys-SigningCert.cer",
+      "size": 800,
+      "browser_download_url": "https://github.com/YongHee-Kim/TailoredPowerToys/releases/download/v1.0.0/TailoredPowerToys-SigningCert.cer"
+    }
+  ]
+})";
+
+            Updater::GitHubReleaseInfo info{};
+            std::string err;
+            Assert::IsTrue(Updater::ParseGitHubReleaseJson(sampleJson, "x64", info, err));
+            Assert::IsTrue(err.empty());
+            Assert::AreEqual(std::string("v1.0.0"), info.tagName);
+            Assert::AreEqual(std::string("TailoredPowerToys-v1.0.0-x64.zip"), info.zipAssetName);
+            Assert::AreEqual<int64_t>(234567, info.zipSizeBytes);
+            Assert::AreEqual(std::string("TailoredPowerToys-v1.0.0-x64.zip.sha256"), info.sha256AssetName);
+
+            Updater::GitHubReleaseInfo armInfo{};
+            Assert::IsTrue(Updater::ParseGitHubReleaseJson(sampleJson, "ARM64", armInfo, err));
+            Assert::IsTrue(err.empty());
+            Assert::AreEqual(std::string("TailoredPowerToys-v1.0.0-ARM64.zip"), armInfo.zipAssetName);
+            Assert::AreEqual<int64_t>(123456, armInfo.zipSizeBytes);
+            Assert::AreEqual(std::string("TailoredPowerToys-v1.0.0-ARM64.zip.sha256"), armInfo.sha256AssetName);
+        }
+
+        TEST_METHOD(TryParseSha256TextExtractsLowercaseHex)
+        {
+            std::string hex;
+            Assert::IsTrue(Updater::TryParseSha256Text(
+                "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789  TailoredPowerToys-v1.0.0-x64.zip\n",
+                hex));
+            Assert::AreEqual(
+                std::string("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"),
+                hex);
+
+            Assert::IsFalse(Updater::TryParseSha256Text("too-short-hash", hex));
+        }
+
+        TEST_METHOD(BuildSwapperScriptEscapesSingleQuotes)
+        {
+            const std::wstring script = Updater::BuildSwapperPowerShellScript(
+                L"C:\\Temp\\Bob's Update\\pkg.zip",
+                L"C:\\Program Files\\TailoredPowerToys",
+                L"C:\\Temp\\staging",
+                L"C:\\Temp\\update.log");
+            Assert::IsTrue(script.find(L"Bob''s Update") != std::wstring::npos);
+            Assert::IsTrue(script.find(L"Expand-Archive") != std::wstring::npos);
+            Assert::IsTrue(script.find(L"PowerToys.exe") != std::wstring::npos);
         }
     };
 }
