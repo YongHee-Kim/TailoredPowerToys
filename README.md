@@ -1,5 +1,5 @@
 ## Motivation 
-Recently, I've been experiencing silent PowerToys crashses and I have recently started Geminni Pro subscription with no particular usecase at the moment. Since PowerToys is an open source and I only use small ssubset of its features, I decided to spend the surplus AI tokens on creating PowerToys fork, tailored for my needs.
+Recently, I've been experiencing silent PowerToys crashses and I also happens to started Geminni Pro subscription with no particular usecase. Since PowerToys is an open source and I only use small ssubset of its features, I decided to spend the surplus AI tokens on creating PowerToys fork, tailored for my needs.
 
 
 ## Project Goals 
