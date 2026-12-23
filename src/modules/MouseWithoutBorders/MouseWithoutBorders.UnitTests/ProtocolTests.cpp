@@ -829,6 +829,44 @@ public:
         Assert::IsTrue(ApplyMatrixPacket(r, bad) == MatrixApplyResult::Ignored);
     }
 
+    TEST_METHOD(EnsureInMatrixAndSync)
+    {
+        MachineMatrix server;
+        server.slots = { L"SERVER-PC", L"", L"", L"" };
+        server.oneRow = true;
+        server.circle = false;
+
+        // Blank and existing names (case-insensitive) do not modify the matrix.
+        Assert::IsFalse(mwbrt::EnsureInMatrix(server, L""));
+        Assert::IsFalse(mwbrt::EnsureInMatrix(server, L"   "));
+        Assert::IsFalse(mwbrt::EnsureInMatrix(server, L"server-pc"));
+
+        // Newly identified client is added to the first empty slot.
+        Assert::IsTrue(mwbrt::EnsureInMatrix(server, L" CLIENT-PC "));
+        Assert::AreEqual(std::wstring(L"CLIENT-PC"), server.slots[1]);
+        Assert::IsFalse(mwbrt::EnsureInMatrix(server, L"client-pc"));
+
+        // Broadcast from server syncs client layout so both sides agree on neighbours.
+        MachineMatrix client;
+        client.slots = { L"CLIENT-PC", L"SERVER-PC", L"", L"" };
+        const auto packets = EncodeMatrixPackets(server);
+        MachineMatrix received;
+        for (size_t i = 0; i < MAX_MACHINE; ++i)
+        {
+            const auto res = ApplyMatrixPacket(received, packets[i]);
+            Assert::IsTrue(res == (i + 1 == MAX_MACHINE ? MatrixApplyResult::Completed : MatrixApplyResult::Updated));
+        }
+        client = received;
+        Assert::IsTrue(client == server);
+        Assert::AreEqual(std::wstring(L"CLIENT-PC"), *NeighbourName(server, L"SERVER-PC", Direction::Right));
+        Assert::AreEqual(std::wstring(L"SERVER-PC"), *NeighbourName(client, L"CLIENT-PC", Direction::Left));
+
+        // Full matrix rejects a 5th machine.
+        Assert::IsTrue(mwbrt::EnsureInMatrix(server, L"PC-3"));
+        Assert::IsTrue(mwbrt::EnsureInMatrix(server, L"PC-4"));
+        Assert::IsFalse(mwbrt::EnsureInMatrix(server, L"PC-5"));
+    }
+
     TEST_METHOD(Name2Ip)
     {
         const std::wstring map = L"PC-A 10.0.0.1\r\npc-b   192.168.1.2\r\n\r\nbroken\r\n";

@@ -385,7 +385,8 @@ namespace mwbrt
     // Puts `name` into the first empty slot if it is not present. Returns true if changed.
     inline bool EnsureInMatrix(mwb::MachineMatrix& m, std::wstring_view name)
     {
-        if (name.empty() || m.Contains(name))
+        const std::wstring_view trimmed = mwb::Trim(name);
+        if (trimmed.empty() || m.Contains(trimmed))
         {
             return false;
         }
@@ -393,7 +394,7 @@ namespace mwbrt
         {
             if (slot.empty())
             {
-                slot = std::wstring(name);
+                slot = std::wstring(trimmed);
                 return true;
             }
         }

@@ -1041,6 +1041,26 @@ namespace mwbrt
     void App::OnPeerIdentified(uint32_t peerId, const std::wstring& peerName)
     {
         LearnPeer(peerId, peerName);
+        bool addedToMatrix = false;
+        std::vector<std::wstring> matrixNames;
+        {
+            std::scoped_lock l(m_lock);
+            if (EnsureInMatrix(m_matrix, peerName))
+            {
+                matrixNames = MatrixToSettings(m_matrix);
+                PublishSnapshot();
+                addedToMatrix = true;
+            }
+        }
+        if (addedToMatrix)
+        {
+            Logger::info(L"MWB: added '{}' to machine matrix; syncing layout", peerName);
+            m_net.SetMatrixNames(std::move(matrixNames));
+            BroadcastMatrix();
+            PostInvoke([this]() {
+                SaveSettings([this](mwb::MwbSettings& s) { s.machineMatrixString = MatrixToSettings(m_matrix); });
+            });
+        }
         if (!m_sentHello.exchange(true))
         {
             SendSimple(mwb::PackageType::Hello, mwb::ID_ALL);
@@ -1273,7 +1293,7 @@ namespace mwbrt
             }
             if (result == mwb::MatrixApplyResult::Completed)
             {
-                Logger::info("MWB: matrix received from {}", p.Src());
+                Logger::info("MWB: matrix received from {}", peerId);
                 PostInvoke([this, completed]() {
                     SaveSettings([&](mwb::MwbSettings& s) {
                         s.machineMatrixString = MatrixToSettings(completed);
