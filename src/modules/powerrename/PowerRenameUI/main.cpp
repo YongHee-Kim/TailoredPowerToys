@@ -23,6 +23,8 @@
 #include <common/utils/logger_helper.h>
 #include <common/utils/process_path.h>
 
+#include <tlhelp32.h>
+
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 // Required by PowerRenameLib (CPowerRenameManager::_Init calls CreateMsgWindow(g_hostHInst, ...)).
@@ -36,6 +38,8 @@ namespace
 
     constexpr UINT WM_APP_REGEX_COMPLETED = WM_APP + 101;
     constexpr UINT WM_APP_RENAME_COMPLETED = WM_APP + 102;
+
+    constexpr wchar_t kRunnerExeName[] = L"PowerToys.exe";
 
     constexpr ULONGLONG kPipeConnectTimeoutMs = 5000;
     constexpr size_t kTermBufferSize = 4096;
@@ -658,6 +662,12 @@ namespace
         std::vector<std::string> exifPatternsCache;
         std::vector<std::string> xmpPatternsCache;
 
+        // Runner (PowerToys.exe) lifetime: PowerRename is launched by Explorer, not the runner,
+        // so it watches the runner process and closes itself when the runner exits.
+        wil::unique_handle runnerProcess;
+        bool runnerExited = false;
+        bool renameInProgress = false;
+
         DWORD flags = kDefaultUnpersistedFlags;
         DWORD filter = PowerRenameFilters::None;
         bool searchTermValid = true;
@@ -1169,6 +1179,7 @@ namespace
         }
 
         const HRESULT hr = state.manager->Rename(state.hwnd, closeWindow);
+        state.renameInProgress = SUCCEEDED(hr);
         if (FAILED(hr))
         {
             Logger::warn("PowerRenameUI: manager->Rename failed: 0x{:08X}", static_cast<unsigned int>(hr));
@@ -2337,7 +2348,8 @@ namespace
             return 0;
 
         case WM_APP_RENAME_COMPLETED:
-            if (wParam != 0)
+            state->renameInProgress = false;
+            if (wParam != 0 || state->runnerExited)
             {
                 PostMessageW(hwnd, WM_CLOSE, 0, 0);
             }
@@ -2369,6 +2381,77 @@ namespace
         }
 
         return DefWindowProcW(hwnd, msg, wParam, lParam);
+    }
+}
+
+namespace
+{
+    // Opens the PowerToys.exe that lives next to this exe (our install, not another PowerToys),
+    // for SYNCHRONIZE so its exit can be waited on. Returns null when the runner isn't running.
+    wil::unique_handle OpenSiblingRunnerProcess(const std::wstring& exeDirectory)
+    {
+        const std::filesystem::path expected = std::filesystem::path(exeDirectory) / kRunnerExeName;
+
+        wil::unique_handle snapshot(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));
+        if (!snapshot || snapshot.get() == INVALID_HANDLE_VALUE)
+        {
+            snapshot.release();
+            return {};
+        }
+
+        PROCESSENTRY32W entry{};
+        entry.dwSize = sizeof(entry);
+        for (BOOL ok = Process32FirstW(snapshot.get(), &entry); ok; ok = Process32NextW(snapshot.get(), &entry))
+        {
+            if (_wcsicmp(entry.szExeFile, kRunnerExeName) != 0)
+            {
+                continue;
+            }
+
+            wil::unique_handle process(OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ProcessID));
+            if (!process)
+            {
+                continue;
+            }
+
+            std::wstring imagePath(MAX_PATH, L'\0');
+            DWORD size = static_cast<DWORD>(imagePath.size());
+            while (!QueryFullProcessImageNameW(process.get(), 0, imagePath.data(), &size))
+            {
+                if (GetLastError() != ERROR_INSUFFICIENT_BUFFER || imagePath.size() >= 32768)
+                {
+                    size = 0;
+                    break;
+                }
+                imagePath.resize(imagePath.size() * 2);
+                size = static_cast<DWORD>(imagePath.size());
+            }
+            imagePath.resize(size);
+
+            std::error_code ec;
+            if (!imagePath.empty() && std::filesystem::equivalent(imagePath, expected, ec))
+            {
+                return process;
+            }
+        }
+        return {};
+    }
+
+    // Called when the runner process handle is signaled. Waits for an in-flight rename to finish
+    // (WM_APP_RENAME_COMPLETED closes the window) so files are never left half-renamed.
+    void OnRunnerExited(AppState& state)
+    {
+        if (state.runnerExited)
+        {
+            return;
+        }
+        state.runnerExited = true;
+        state.runnerProcess.reset();
+        Logger::info("PowerRenameUI: PowerToys.exe exited; closing.");
+        if (!state.renameInProgress && state.hwnd != nullptr)
+        {
+            PostMessageW(state.hwnd, WM_CLOSE, 0, 0);
+        }
     }
 }
 
@@ -2526,6 +2609,12 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
                     ShowWindow(hwnd, SW_SHOW);
                     UpdateWindow(hwnd);
 
+                    state.runnerProcess = OpenSiblingRunnerProcess(state.exeDirectory);
+                    if (!state.runnerProcess)
+                    {
+                        Logger::info("PowerRenameUI: PowerToys.exe not running; not tied to runner lifetime.");
+                    }
+
                     bool done = false;
                     while (!done)
                     {
@@ -2544,11 +2633,24 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
                             break;
                         }
 
+                        if (state.runnerProcess && WaitForSingleObject(state.runnerProcess.get(), 0) == WAIT_OBJECT_0)
+                        {
+                            OnRunnerExited(state);
+                            continue;
+                        }
+
                         if (state.occluded || state.activeFrames <= 0)
                         {
                             const DWORD waitMs = state.occluded ? 100U : (state.regexRunning ? 100U : INFINITE);
-                            const DWORD waitResult = MsgWaitForMultipleObjects(0, nullptr, FALSE, waitMs, QS_ALLINPUT);
-                            if (waitResult == WAIT_OBJECT_0)
+                            HANDLE runnerHandle = state.runnerProcess.get();
+                            const DWORD handleCount = runnerHandle != nullptr ? 1U : 0U;
+                            const DWORD waitResult = MsgWaitForMultipleObjects(handleCount, &runnerHandle, FALSE, waitMs, QS_ALLINPUT);
+                            if (handleCount == 1 && waitResult == WAIT_OBJECT_0)
+                            {
+                                OnRunnerExited(state);
+                                continue;
+                            }
+                            if (waitResult == WAIT_OBJECT_0 + handleCount)
                             {
                                 state.RequestFrames(2);
                                 continue;
