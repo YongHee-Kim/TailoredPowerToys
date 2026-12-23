@@ -429,6 +429,11 @@ namespace mwbrt
         else
         {
             Logger::info("MWB: not the physical console session; pausing");
+            if (m_net.IsRunning())
+            {
+                SendSimple(mwb::PackageType::ByeBye, mwb::ID_ALL);
+                m_net.Flush(kByeByeFlushMs);
+            }
             StopNetwork();
             SetTimer(m_hwnd, kSessionRetryTimerId, kSessionRetryMs, nullptr);
         }
@@ -521,8 +526,38 @@ namespace mwbrt
             OnClipboardUpdate();
             return 0;
         case WM_WTSSESSION_CHANGE:
-            if (wParam == WTS_CONSOLE_CONNECT || wParam == WTS_SESSION_UNLOCK || wParam == WTS_CONSOLE_DISCONNECT || wParam == WTS_SESSION_LOGON)
+            if (wParam == WTS_SESSION_LOCK || wParam == WTS_SESSION_LOGOFF)
             {
+                Logger::info("MWB: session locked/logged off (event {}); pausing and disconnecting", static_cast<unsigned>(wParam));
+                m_sessionLocked = true;
+                SwitchTo(m_localId, std::nullopt);
+                if (m_net.IsRunning())
+                {
+                    SendSimple(mwb::PackageType::ByeBye, mwb::ID_ALL);
+                    m_net.Flush(kByeByeFlushMs);
+                }
+                StopNetwork();
+                UpdateTooltip();
+            }
+            else if (wParam == WTS_SESSION_UNLOCK)
+            {
+                Logger::info("MWB: session unlocked; resuming");
+                m_sessionLocked = false;
+                m_keys.Clear();
+                EvaluateSession();
+                if (m_sessionAllowed && !m_net.IsRunning())
+                {
+                    StartNetwork();
+                }
+                UpdateTooltip();
+            }
+            else if (wParam == WTS_CONSOLE_CONNECT || wParam == WTS_CONSOLE_DISCONNECT || wParam == WTS_SESSION_LOGON)
+            {
+                if (wParam == WTS_SESSION_LOGON)
+                {
+                    m_sessionLocked = false;
+                }
+                m_keys.Clear();
                 EvaluateSession();
             }
             return 0;
@@ -578,6 +613,10 @@ namespace mwbrt
         if (!m_sessionAllowed)
         {
             tip = L"Not physical console session.";
+        }
+        else if (m_sessionLocked)
+        {
+            tip = std::format(L"{} \u2014 paused (session locked)", kAppTitle);
         }
         else
         {
@@ -918,7 +957,7 @@ namespace mwbrt
 
     void App::StartNetwork()
     {
-        if (!m_sessionAllowed || m_net.IsRunning())
+        if (!m_sessionAllowed || m_sessionLocked || m_net.IsRunning())
         {
             return;
         }
@@ -960,6 +999,9 @@ namespace mwbrt
     {
         SwitchTo(m_localId, std::nullopt);
         m_hooks.Stop();
+        m_keys.Clear();
+        m_controllerId.store(0);
+        ReleaseInjectedKeys();
         if (m_net.IsRunning())
         {
             m_clipboard.Stop(kThreadJoinMs);

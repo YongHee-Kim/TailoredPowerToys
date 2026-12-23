@@ -198,6 +198,7 @@ namespace mwbrt
 
         // Session.
         bool m_sessionAllowed = false;
+        bool m_sessionLocked = false;
         bool m_loggedUseService = false;
 
         // Network & subsystems.
