@@ -1,0 +1,9 @@
+#pragma once
+
+#define IDI_RESIZE_PICTURES                  101
+#define IDS_IMAGERESIZER                     102
+#define IDS_SETTINGS_DESCRIPTION             103
+#define IDS_SETTINGS_HEADER                  104
+#define IDS_SETTINGS_HEADER_DESCRIPTION      105
+#define IDS_IMAGERESIZER_CONTEXT_MENU_ENTRY  106
+#define IDS_IMAGERESIZER_CONTEXT_MENU_ENTRY_HERE 107

@@ -1,0 +1,3 @@
+#pragma once
+
+#define IDS_IMAGERESIZER_CONTEXT_MENU_ENTRY 101

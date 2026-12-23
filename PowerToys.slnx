@@ -28,6 +28,10 @@
   <Folder Name="/common/Telemetry/">
     <Project Path="src/common/Telemetry/EtwTrace/EtwTrace.vcxproj" Id="8f021b46-362b-485c-bfba-ccf83e820cbd" />
   </Folder>
+  <Folder Name="/modules/AltWindowCycle/">
+    <Project Path="src/modules/AltWindowCycle/AltWindowCycle.vcxproj" Id="4d1d41c7-e22b-4a8b-8805-660a100e1d79" />
+    <Project Path="src/modules/AltWindowCycle/UnitTests/AltWindowCycleUnitTests.vcxproj" Id="9ebe5c3a-4a37-477e-9176-07c7cf0eba6e" />
+  </Folder>
   <Folder Name="/modules/AlwaysOnTop/">
     <Project Path="src/modules/alwaysontop/AlwaysOnTop/AlwaysOnTop.vcxproj" Id="1dc3be92-ce89-43fb-8110-9c043a2fe7a2" />
     <Project Path="src/modules/alwaysontop/AlwaysOnTopModuleInterface/AlwaysOnTopModuleInterface.vcxproj" Id="48a0a19e-a0be-4256-acf8-cc3b80291af9" />
@@ -63,11 +67,24 @@
     <Project Path="src/modules/GrabAndMove/GrabAndMove/GrabAndMove.vcxproj" Id="568c4c30-2e3c-4c2c-a691-007362073765" />
     <Project Path="src/modules/GrabAndMove/GrabAndMoveModuleInterface/GrabAndMoveModuleInterface.vcxproj" Id="2c3f7770-4e57-46b7-8dc1-7428a383d0db" />
   </Folder>
+  <Folder Name="/modules/ImageResizer/">
+    <Project Path="src/modules/imageresizer/ImageResizerLib/ImageResizerLib.vcxproj" Id="18b3db45-4ffe-4d01-97d6-5223feee1853" />
+    <Project Path="src/modules/imageresizer/dll/ImageResizerExt.vcxproj" Id="7a4c2e11-3d58-4b92-a817-9c1234567801" />
+    <Project Path="src/modules/imageresizer/ImageResizerContextMenu/ImageResizerContextMenu.vcxproj" Id="93b72a06-c8bd-484f-a6f7-c9f280b150bf" />
+    <Project Path="src/modules/imageresizer/ImageResizerUI/ImageResizerUI.vcxproj" Id="7a4c2e11-3d58-4b92-a817-9c1234567802" />
+    <Project Path="src/modules/imageresizer/ImageResizer.UnitTests/ImageResizer.UnitTests.vcxproj" Id="7a4c2e11-3d58-4b92-a817-9c1234567803" />
+  </Folder>
   <Folder Name="/modules/MouseWithoutBorders/">
     <Project Path="src/modules/MouseWithoutBorders/MouseWithoutBordersLib/MouseWithoutBordersLib.vcxproj" Id="6b1e7c3a-2f44-4e6b-9a51-3c8d0e5f7a10" />
     <Project Path="src/modules/MouseWithoutBorders/MouseWithoutBorders.UnitTests/MouseWithoutBorders.UnitTests.vcxproj" Id="6b1e7c3a-2f44-4e6b-9a51-3c8d0e5f7a11" />
     <Project Path="src/modules/MouseWithoutBorders/Runtime/MouseWithoutBorders.vcxproj" Id="6b1e7c3a-2f44-4e6b-9a51-3c8d0e5f7a12" />
     <Project Path="src/modules/MouseWithoutBorders/ModuleInterface/MouseWithoutBordersModuleInterface.vcxproj" Id="2833c9c6-ab32-4048-a5c7-a70898337b57" />
+  </Folder>
+  <Folder Name="/modules/Peek/">
+    <Project Path="src/modules/peek/PeekLib/PeekLib.vcxproj" Id="a1425b53-3d61-4679-8623-e64a0d3d0a50" />
+    <Project Path="src/modules/peek/peek/peek.vcxproj" Id="a1425b53-3d61-4679-8623-e64a0d3d0a48" />
+    <Project Path="src/modules/peek/PeekUI/PeekUI.vcxproj" Id="a1425b53-3d61-4679-8623-e64a0d3d0a51" />
+    <Project Path="src/modules/peek/Peek.UnitTests/Peek.UnitTests.vcxproj" Id="a1425b53-3d61-4679-8623-e64a0d3d0a52" />
   </Folder>
   <Folder Name="/modules/PowerDisplay/">
     <Project Path="src/modules/powerdisplay/PowerDisplayLib/PowerDisplayLib.vcxproj" Id="88192a3b-4c5d-46e7-8901-abcdef012345" />
@@ -85,6 +102,14 @@
   <Folder Name="/modules/ShortcutGuide/">
     <Project Path="src/modules/ShortcutGuide/ShortcutGuide/ShortcutGuide.vcxproj" Id="2edb3eb4-fa92-4bff-b2d8-566584837231" />
     <Project Path="src/modules/ShortcutGuide/ShortcutGuideModuleInterface/ShortcutGuideModuleInterface.vcxproj" Id="2d604c07-51fc-46bb-9eb7-75aecc7f5e81" />
+  </Folder>
+  <Folder Name="/modules/ZoomIt/">
+    <Project Path="src/modules/ZoomIt/ZoomItBreak/ZoomItBreak.vcxproj" Id="94ba3051-c8d7-454a-9d46-1a7c78e228a3" />
+    <Project Path="src/modules/ZoomIt/ZoomIt/ZoomIt.vcxproj" Id="0a84f764-3a88-44cd-aa96-41bdbd48627b">
+      <BuildDependency Project="src/modules/ZoomIt/ZoomItBreak/ZoomItBreak.vcxproj" />
+    </Project>
+    <Project Path="src/modules/ZoomIt/ZoomItModuleInterface/ZoomItModuleInterface.vcxproj" Id="e4585179-2ac1-4d5f-a3ff-cfc5392f694c" />
+    <Project Path="src/modules/ZoomIt/unittests/ZoomItAnimation.UnitTests.vcxproj" Id="67b0a49b-34da-4c99-9d1d-b247a6b9fb3e" />
   </Folder>
   <Folder Name="/settings-ui/">
     <Project Path="src/settings-ui/SettingsUI/SettingsUI.vcxproj" Id="e5b80b26-cf71-4a5e-9296-1b7f0e8d2054" />
