@@ -401,7 +401,7 @@ function Write-Log([string]$msg) {
 
 try {
     Write-Log "Updater swapper started. InstallDir=$installDir"
-    $normInstall = [System.IO.Path]::GetFullPath($installDir).TrimEnd('\') + '\'
+    $normInstall = (Resolve-Path -LiteralPath $installDir).Path.TrimEnd('\', '/') + '\'
 
     # Wait for PowerToys processes in the target directory to exit cleanly.
     $deadline = (Get-Date).AddSeconds(30)
@@ -427,32 +427,52 @@ try {
         Start-Sleep -Milliseconds 300
     }
 
-    if (Test-Path $stagingDir) {
-        Remove-Item -Path $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $stagingDir) {
+        Remove-Item -LiteralPath $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
     }
     New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
 
     Write-Log "Extracting $zipPath to $stagingDir"
-    Expand-Archive -Path $zipPath -DestinationPath $stagingDir -Force
+    Expand-Archive -LiteralPath $zipPath -DestinationPath $stagingDir -Force
 
-    # Copy all extracted files over the install directory with retry for transient locks.
-    $stagingFull = (Resolve-Path -Path $stagingDir).Path.TrimEnd('\', '/')
-    $files = Get-ChildItem -Path $stagingFull -Recurse -File
+    # Best-effort cleanup of locked files moved aside by a previous update.
+    Get-ChildItem -LiteralPath $installDir -Recurse -File -Filter '*.update-old' -ErrorAction SilentlyContinue | ForEach-Object {
+        Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+    }
+
+    # Copy all extracted files over the install directory. If a destination file is locked
+    # (for example a shell extension DLL still loaded in explorer.exe), rename it aside
+    # in the same directory so the new file can be placed cleanly.
+    $stagingFull = (Resolve-Path -LiteralPath $stagingDir).Path.TrimEnd('\', '/')
+    $files = Get-ChildItem -LiteralPath $stagingFull -Recurse -File
     Write-Log "Copying $($files.Count) files into $installDir"
+    $stamp = (Get-Date).ToString('yyyyMMddHHmmss')
     foreach ($f in $files) {
         $rel = $f.FullName.Substring($stagingFull.Length).TrimStart('\', '/')
         $dest = Join-Path $installDir $rel
         $destParent = Split-Path -Path $dest -Parent
-        if (-not (Test-Path $destParent)) {
+        if (-not (Test-Path -LiteralPath $destParent)) {
             New-Item -ItemType Directory -Path $destParent -Force | Out-Null
         }
         $copied = $false
         for ($attempt = 1; $attempt -le 10; $attempt++) {
             try {
-                Copy-Item -Path $f.FullName -Destination $dest -Force
+                Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
                 $copied = $true
                 break
             } catch {
+                if ($attempt -ge 3 -and (Test-Path -LiteralPath $dest)) {
+                    $aside = "$dest.$stamp.update-old"
+                    try {
+                        Move-Item -LiteralPath $dest -Destination $aside -Force
+                        Write-Log "Moved locked file aside: $rel -> $(Split-Path -Leaf $aside)"
+                        Copy-Item -LiteralPath $f.FullName -Destination $dest -Force
+                        $copied = $true
+                        break
+                    } catch {
+                        # Fall through to retry
+                    }
+                }
                 if ($attempt -eq 10) { throw }
                 Start-Sleep -Milliseconds 300
             }
@@ -460,11 +480,11 @@ try {
     }
 
     Write-Log "Cleaning up temporary files"
-    Remove-Item -Path $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item -Path $zipPath -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
 
     $runnerExe = Join-Path $installDir 'PowerToys.exe'
-    if (Test-Path $runnerExe) {
+    if (Test-Path -LiteralPath $runnerExe) {
         Write-Log "Relaunching $runnerExe"
         Start-Process -FilePath $runnerExe -WorkingDirectory $installDir
     } else {
@@ -473,6 +493,15 @@ try {
     Write-Log "Update completed successfully."
 } catch {
     Write-Log "ERROR: $($_.Exception.Message)"
+    try {
+        $wshell = New-Object -ComObject WScript.Shell
+        $wshell.Popup("Tailored PowerToys update failed:`n$($_.Exception.Message)`n`nLog: $logPath", 0, "Tailored PowerToys Update", 16) | Out-Null
+    } catch {}
+    $runnerExe = Join-Path $installDir 'PowerToys.exe'
+    if (Test-Path -LiteralPath $runnerExe) {
+        Write-Log "Relaunching existing $runnerExe after error"
+        Start-Process -FilePath $runnerExe -WorkingDirectory $installDir -ErrorAction SilentlyContinue
+    }
     exit 1
 }
 )PS";

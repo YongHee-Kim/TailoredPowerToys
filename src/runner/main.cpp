@@ -172,9 +172,9 @@ int runner(bool isProcessElevated, bool openSettings, std::string settingsWindow
             }.detach();
         }
 
-        std::thread{ [] {
-            PeriodicUpdateWorker();
-        } }.detach();
+        // Updates in Tailored PowerToys are handled by Settings UI (About -> Update)
+        // against YongHee-Kim/TailoredPowerToys GitHub Releases; do not run the legacy
+        // upstream microsoft/PowerToys background update worker.
 
         chdir_current_executable();
 

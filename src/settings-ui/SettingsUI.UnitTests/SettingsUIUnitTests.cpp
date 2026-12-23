@@ -1103,7 +1103,10 @@ namespace SettingsUIUnitTests
                 L"C:\\Temp\\staging",
                 L"C:\\Temp\\update.log");
             Assert::IsTrue(script.find(L"Bob''s Update") != std::wstring::npos);
-            Assert::IsTrue(script.find(L"Expand-Archive") != std::wstring::npos);
+            Assert::IsTrue(script.find(L"Expand-Archive -LiteralPath") != std::wstring::npos);
+            Assert::IsTrue(script.find(L"Move-Item -LiteralPath $dest -Destination $aside") != std::wstring::npos);
+            Assert::IsTrue(script.find(L"*.update-old") != std::wstring::npos);
+            Assert::IsTrue(script.find(L"WScript.Shell") != std::wstring::npos);
             Assert::IsTrue(script.find(L"PowerToys.exe") != std::wstring::npos);
         }
     };
