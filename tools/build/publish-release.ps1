@@ -399,7 +399,8 @@ try {
             'Microsoft.WindowsAppRuntime.dll',
             'Microsoft.Internal.FrameworkUdk.dll',
             'Assets\SettingsUI\i18n\en-US.json',
-            'Assets\SettingsUI\i18n\ko-KR.json'
+            'Assets\SettingsUI\i18n\ko-KR.json',
+            'Assets\SettingsUI\Fonts\DNFForgedBlade-Light.ttf'
         )) {
             if (-not (Test-Path (Join-Path $stagingDir $mustHave))) {
                 throw "Staged $plat payload is missing required file: $mustHave"

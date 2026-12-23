@@ -145,4 +145,8 @@
     </ItemGroup>
     <Copy SourceFiles="@(SettingsUiI18nFiles)" DestinationFolder="$(OutDir)Assets\SettingsUI\i18n\" SkipUnchangedFiles="true" />
   </Target>
+  <!-- Fonts.cpp loads this file at run time, also for Shortcut Guide and Mouse Without Borders. -->
+  <Target Name="CopySettingsUiKoreanFont" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)Resources\DNFForgedBlade-Light.ttf" DestinationFolder="$(OutDir)Assets\SettingsUI\Fonts\" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

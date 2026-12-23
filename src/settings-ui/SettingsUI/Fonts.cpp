@@ -4,7 +4,12 @@
 #include "resource.h"
 
 #include <common/logger/logger.h>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <limits>
+#include <string>
+#include <vector>
 
 namespace SettingsGui
 {
@@ -51,28 +56,66 @@ namespace SettingsGui
             return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) == 0;
         }
 
-        void MergeFallbackSystemFonts(ImFontAtlas* atlas, float baseSize)
+        // The Korean font is a file next to the executables, so that the windows share one copy of its 5 MB.
+        // The bytes stay in memory because the atlas reads glyphs from them on demand.
+        std::vector<char>& KoreanFontData(HINSTANCE hInst)
         {
-            constexpr const char* kFallbackPaths[] = {
-                "C:\\Windows\\Fonts\\segoeui.ttf",
-                "C:\\Windows\\Fonts\\malgun.ttf"
-            };
-
-            for (const char* path : kFallbackPaths)
-            {
-                if (!FileExistsAnsi(path))
+            static std::vector<char> data = [hInst] {
+                std::wstring exePath(32768, L'\0');
+                exePath.resize(GetModuleFileNameW(hInst, exePath.data(), static_cast<DWORD>(exePath.size())));
+                const std::filesystem::path path = std::filesystem::path(exePath).parent_path() /
+                                                   L"Assets" / L"SettingsUI" / L"Fonts" / L"DNFForgedBlade-Light.ttf";
+                std::ifstream file(path, std::ios::binary);
+                std::vector<char> bytes{ std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
+                if (bytes.empty())
                 {
-                    continue;
+                    Logger::warn("DNFForgedBlade-Light.ttf unavailable; Korean text falls back to Malgun Gothic.");
                 }
+                return bytes;
+            }();
+            return data;
+        }
 
+        void MergeSystemFont(ImFontAtlas* atlas, const char* path, float baseSize)
+        {
+            if (!FileExistsAnsi(path))
+            {
+                return;
+            }
+
+            ImFontConfig mergeCfg;
+            mergeCfg.MergeMode = true;
+            mergeCfg.PixelSnapH = true;
+            if (atlas->AddFontFromFileTTF(path, baseSize, &mergeCfg) == nullptr)
+            {
+                Logger::warn("Failed to merge fallback font {}", path);
+            }
+        }
+
+        // Malgun Gothic comes last and covers what the Korean font doesn't have, such as Hanja.
+        void MergeKoreanFonts(ImFontAtlas* atlas, HINSTANCE hInst, float baseSize)
+        {
+            std::vector<char>& korean = KoreanFontData(hInst);
+            if (!korean.empty())
+            {
                 ImFontConfig mergeCfg;
                 mergeCfg.MergeMode = true;
+                mergeCfg.FontDataOwnedByAtlas = false;
                 mergeCfg.PixelSnapH = true;
-                if (atlas->AddFontFromFileTTF(path, baseSize, &mergeCfg) == nullptr)
+                if (atlas->AddFontFromMemoryTTF(korean.data(), static_cast<int>(korean.size()), baseSize, &mergeCfg) == nullptr)
                 {
-                    Logger::warn("Failed to merge fallback font {}", path);
+                    Logger::warn("Failed to merge DNFForgedBlade-Light.ttf");
                 }
             }
+            MergeSystemFont(atlas, "C:\\Windows\\Fonts\\malgun.ttf", baseSize);
+        }
+
+        // The first font that has a character draws it. Segoe UI has no Korean, so it can come before the Korean font
+        // and keep symbols as they are.
+        void MergeFallbackFonts(ImFontAtlas* atlas, HINSTANCE hInst, float baseSize)
+        {
+            MergeSystemFont(atlas, "C:\\Windows\\Fonts\\segoeui.ttf", baseSize);
+            MergeKoreanFonts(atlas, hInst, baseSize);
         }
     }
 
@@ -98,7 +141,7 @@ namespace SettingsGui
                 &cfg);
             if (bodyFont != nullptr)
             {
-                MergeFallbackSystemFonts(atlas, kBodyBaseSize);
+                MergeFallbackFonts(atlas, hInst, kBodyBaseSize);
             }
         }
 
@@ -109,11 +152,9 @@ namespace SettingsGui
             if (FileExistsAnsi(kSegoePath))
             {
                 bodyFont = atlas->AddFontFromFileTTF(kSegoePath, kBodyBaseSize);
-                if (bodyFont != nullptr && FileExistsAnsi("C:\\Windows\\Fonts\\malgun.ttf"))
+                if (bodyFont != nullptr)
                 {
-                    ImFontConfig mergeCfg;
-                    mergeCfg.MergeMode = true;
-                    atlas->AddFontFromFileTTF("C:\\Windows\\Fonts\\malgun.ttf", kBodyBaseSize, &mergeCfg);
+                    MergeKoreanFonts(atlas, hInst, kBodyBaseSize);
                 }
             }
             if (bodyFont == nullptr)
@@ -137,7 +178,7 @@ namespace SettingsGui
                 &cfg);
             if (displayFont != nullptr)
             {
-                MergeFallbackSystemFonts(atlas, kDisplayBaseSize);
+                MergeFallbackFonts(atlas, hInst, kDisplayBaseSize);
             }
         }
 

@@ -2681,6 +2681,15 @@ SOFTWARE.
 
 ---
 
+## DNF Forged Blade (Tailored PowerToys Korean UI Font)
+
+- Source: https://www.sandollcloud.com/free-font/19490/DNF-Forged-Blade
+- File: `src/settings-ui/SettingsUI/Resources/DNFForgedBlade-Light.ttf` (unmodified)
+- Copyright (c) 2005 NEOPLE inc. All Rights Reserved. DNF Forged Blade is a trademark of NEOPLE inc.
+- License: free to use and distribute, including commercially. The font must not be sold or distributed in modified form.
+
+---
+
 ## VT323 (Tailored PowerToys Settings GUI Embedded Font)
 
 - Repository: https://github.com/google/fonts/tree/main/ofl/vt323

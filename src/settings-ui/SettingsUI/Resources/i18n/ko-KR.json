@@ -25,7 +25,7 @@
   "about.target": "대상:      Windows 11 (x64 / ARM64) — Pure Native C++23",
   "about.modules": "모듈:      {0} / {1} 설치됨",
   "about.credit_ui": "UI: Dear ImGui {0} (MIT 라이선스)",
-  "about.credit_fonts": "글꼴: Share Tech Mono & VT323 — SIL Open Font License 1.1",
+  "about.credit_fonts": "글꼴: Share Tech Mono & VT323 — SIL Open Font License 1.1, DNF 연단된 칼날 (네오플)",
   "about.credit_audio": "오디오: 공유 XAudio2 프로시저럴 신디사이저 (별도 오디오 파일 없음)",
   "about.close_btn": "[ 닫기 ]",
 

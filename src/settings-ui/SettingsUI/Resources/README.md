@@ -96,9 +96,10 @@ Optional review outputs (write outside the repo so scratch images aren't committ
 python src\settings-ui\SettingsUI\Resources\build_icons.py --qa <contact_sheet.png> --orca-html <review.html>
 ```
 
-## Embedded Fonts (`TS.5` Complete)
+## Fonts
 
 | File | Size | Purpose | License |
 | --- | --- | --- | --- |
 | `ShareTechMono-Regular.ttf` | `43,272` B | Primary monospace UI font (`RCDATA` embedded; `FontDataOwnedByAtlas = false`) | SIL OFL 1.1 (see `NOTICE.md`) |
 | `VT323-Regular.ttf` | `153,116` B | Display/header font (`RCDATA` embedded; `FontDataOwnedByAtlas = false`) | SIL OFL 1.1 (see `NOTICE.md`) |
+| `DNFForgedBlade-Light.ttf` | `5,097,172` B | Korean text in both fonts. Not embedded: the build copies it to `Assets\SettingsUI\Fonts`, and all windows that use `Fonts.cpp` share it | Free to use and distribute, but **not modified**: don't subset or convert it (see `NOTICE.md`) |
