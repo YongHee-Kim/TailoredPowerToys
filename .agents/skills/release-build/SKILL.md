@@ -25,6 +25,7 @@ Format: `MAJOR.MINOR.PATCH` (starting at `1.0.0`, stored in `src/Version.props`)
 - Code-signing certificate (`CN=PowerToys Dev, O=PowerToys, L=Redmond, S=Washington, C=US`) with private key installed in `Cert:\CurrentUser\My` (or `Cert:\LocalMachine\My`)
 - GitHub CLI (`gh`) authenticated with `repo` scope (`gh auth status`)
 - Clean git working tree (commit all release changes before running)
+- PowerToys closed on this PC (see step 3)
 
 ## Step-by-Step Workflow
 
@@ -36,7 +37,17 @@ Format: `MAJOR.MINOR.PATCH` (starting at `1.0.0`, stored in `src/Version.props`)
    .\tools\build\publish-release.ps1 -Bump patch -DryRun
    ```
    Confirm the current version, computed next version, target platforms (`x64, ARM64`), git cleanliness, `gh auth`, `signtool.exe`, and signing certificate.
-3. **Run the full release pipeline** (builds both `x64` and `ARM64` by default):
+3. **Ask the user to close PowerToys if it is running.** A running copy locks the Release binaries, so the build fails. Any copy, including Microsoft PowerToys, also makes the launch test fail. Check:
+   ```powershell
+   Get-Process PowerToys* -ErrorAction SilentlyContinue | Select-Object Id, Name, Path
+   ```
+   If anything is listed, stop and ask the user to exit PowerToys from its tray icon. Say that Mouse Without Borders and all shortcuts stop working until they start it again after the release. Don't close or kill it yourself. When the user says it is closed, run the check again, and continue only when it lists nothing.
+   File Explorer keeps `PowerToys.ImageResizerExt.dll` and `PowerToys.PowerRenameExt.dll` loaded even after PowerToys exits. Once PowerToys is closed, move them aside so the linker can write new ones. Windows allows this for loaded files, and Explorer doesn't need a restart:
+   ```powershell
+   $old = New-Item -ItemType Directory "artifacts\locked\$(Get-Date -Format yyyyMMdd-HHmmss)"
+   Move-Item artifacts\bin\x64\Release\PowerToys.ImageResizerExt.dll, artifacts\bin\x64\Release\PowerToys.PowerRenameExt.dll $old
+   ```
+4. **Run the full release pipeline** (builds both `x64` and `ARM64` by default):
    ```powershell
    .\tools\build\publish-release.ps1 -Bump <patch|minor|major>
    ```
@@ -47,7 +58,7 @@ Format: `MAJOR.MINOR.PATCH` (starting at `1.0.0`, stored in `src/Version.props`)
    - `-SkipPush` — build, sign, and package into `artifacts\releases\v<Version>\` without pushing or creating a GitHub Release
    - `-SkipBuild` — reuse already-built `artifacts\bin\x64\Release` and `artifacts\bin\ARM64\Release` binaries
    - `-AllowDirty` — allow uncommitted changes in the working tree
-4. **Verify the published GitHub Release**:
+5. **Verify the published GitHub Release**:
    ```powershell
    gh release view v<Version> --json tagName,url,assets
    ```
@@ -57,6 +68,8 @@ Format: `MAJOR.MINOR.PATCH` (starting at `1.0.0`, stored in `src/Version.props`)
    - `TailoredPowerToys-v<Version>-ARM64.zip`
    - `TailoredPowerToys-v<Version>-ARM64.zip.sha256`
    - `TailoredPowerToys-SigningCert.cer`
+
+   Then tell the user they can start PowerToys again.
 
 ## Target PC Certificate & Updating
 
@@ -71,4 +84,5 @@ Format: `MAJOR.MINOR.PATCH` (starting at `1.0.0`, stored in `src/Version.props`)
 | `No valid code-signing certificate` | Check `Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert` or pass `-CertThumbprint <thumbprint>`. |
 | `Git tag 'vX.Y.Z' already exists` | Bump to the next version or delete the local tag if it was never pushed. |
 | `signtool.exe` timestamp error | The script automatically retries without `/tr` if DigiCert timestamping is unreachable. |
+| `LNK1104` or "file in use" during the build | PowerToys is still running, or File Explorer has a context-menu DLL loaded. See step 3, then run again. |
 | Build failure | Inspect `artifacts\logs\PowerToys\build.Release.<platform>.errors.log`. |
