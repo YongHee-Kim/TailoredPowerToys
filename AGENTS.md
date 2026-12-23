@@ -19,7 +19,7 @@ Tailored PowerToys is a fork of Microsoft PowerToys with 14 modules, written onl
 | Common Libraries | `src/common/` | Shared code: logging, IPC, settings, DPI, telemetry, utilities |
 | Build Tools | `tools/build/` | Build scripts and automation |
 | Specs | `docs/specs/` | Design of each module and of the settings window |
-| Plan and status | `TASKBOARD.md` | Operating rules, module list, backlog, review log |
+| Plan and status | `TASKBOARD.md` | Operating rules, module list, open work, known issues, owner decisions |
 
 There is no installer. Releases are `.zip` files; see the [release-build skill](.agents/skills/release-build/SKILL.md).
 
