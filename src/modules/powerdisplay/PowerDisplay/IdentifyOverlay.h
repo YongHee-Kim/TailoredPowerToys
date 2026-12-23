@@ -19,7 +19,7 @@ namespace PowerDisplayApp
         IdentifyOverlay(const IdentifyOverlay&) = delete;
         IdentifyOverlay& operator=(const IdentifyOverlay&) = delete;
 
-        void Show(const std::vector<PowerDisplayCore::MonitorState>& monitors, HINSTANCE hInstance, bool darkMode);
+        void Show(const std::vector<PowerDisplayCore::MonitorState>& monitors, HINSTANCE hInstance);
         void Dismiss() noexcept;
 
     private:
@@ -28,7 +28,6 @@ namespace PowerDisplayApp
             HWND hwnd = nullptr;
             int displayIndex = 1;
             UINT dpi = 96;
-            bool darkMode = true;
         };
 
         static LRESULT CALLBACK BadgeWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);

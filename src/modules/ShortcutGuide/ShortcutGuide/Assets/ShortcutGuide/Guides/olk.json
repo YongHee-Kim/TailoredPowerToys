@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Outlook (new)", "exe": ["olk.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "Frequently used",
+          "shortcuts": [
+            { "name": "Create new message or calendar event", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "Send email", "keys": ["Ctrl+Enter"], "essential": true },
+            { "name": "Reply to email", "keys": ["Ctrl+R"], "essential": true },
+            { "name": "Reply all", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Forward message", "keys": ["Ctrl+F"] },
+            { "name": "Delete message or item", "keys": ["Delete"] },
+            { "name": "Permanently delete message", "keys": ["Shift+Delete"] },
+            { "name": "Mark as read", "keys": ["Ctrl+Q"] },
+            { "name": "Mark as unread", "keys": ["Ctrl+U"] },
+            { "name": "Search", "keys": ["Ctrl+E"], "essential": true }
+          ]
+        },
+        {
+          "name": "Navigate Outlook",
+          "shortcuts": [
+            { "name": "Go to Mail", "keys": ["Ctrl+1"], "essential": true },
+            { "name": "Go to Calendar", "keys": ["Ctrl+2"], "essential": true },
+            { "name": "Go to People", "keys": ["Ctrl+3"] },
+            { "name": "Go to To Do", "keys": ["Ctrl+4"] },
+            { "name": "Go to next message", "keys": ["Ctrl+>"] },
+            { "name": "Go to previous message", "keys": ["Ctrl+Shift+,"] }
+          ]
+        },
+        {
+          "name": "Text editing",
+          "shortcuts": [
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Insert hyperlink", "keys": ["Ctrl+K"] },
+            { "name": "Delete word to the left", "keys": ["Ctrl+Backspace"] }
+          ]
+        },
+        {
+          "name": "Format text",
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] }
+          ]
+        },
+        {
+          "name": "Calendar",
+          "shortcuts": [
+            { "name": "Create new calendar item", "keys": ["Ctrl+N"] },
+            { "name": "Switch to Day view", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Switch to Work week view", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Switch to full Week view", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Switch to Month view", "keys": ["Ctrl+Alt+4"] },
+            { "name": "Go to previous time period", "keys": ["Ctrl+Alt+Left"] },
+            { "name": "Go to next time period", "keys": ["Ctrl+Alt+Right"] },
+            { "name": "Go to today", "keys": ["Alt+Shift+Y"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

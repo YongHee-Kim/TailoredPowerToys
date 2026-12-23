@@ -2,9 +2,11 @@
 #include "bug_report_dialog.h"
 #include "Generated files/resource.h"
 
+#include <common/Themes/overseer_gdi.h>
 #include <common/utils/resources.h>
 #include <common/version/version.h>
 
+#include <commctrl.h>
 #include <ShlObj.h>
 #include <shellapi.h>
 
@@ -39,6 +41,10 @@ namespace
         HWND hClose = nullptr;
         HFONT hFont = nullptr;
         HFONT hHeaderFont = nullptr;
+        wil::unique_hbrush background;
+        wil::unique_hbrush panel;
+        HWND hotButton = nullptr;
+        bool failed = false;
         std::wstring zipPath;
         int animDots = 0;
         bool done = false;
@@ -49,15 +55,10 @@ namespace
         return MulDiv(value, static_cast<int>(dpi), 96);
     }
 
-    HFONT MakeFont(UINT dpi, bool header)
+    void UpdateBrushes(DialogState* st)
     {
-        NONCLIENTMETRICSW ncm{ sizeof(ncm) };
-        SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0);
-        LOGFONTW lf = ncm.lfMessageFont;
-        const int pointSize = header ? 14 : 9;
-        lf.lfHeight = -MulDiv(pointSize, static_cast<int>(dpi), 72);
-        lf.lfWeight = header ? FW_SEMIBOLD : FW_NORMAL;
-        return CreateFontIndirectW(&lf);
+        st->background.reset(CreateSolidBrush(Overseer::ToColorRef(Overseer::Current().bgVoid)));
+        st->panel.reset(CreateSolidBrush(Overseer::ToColorRef(Overseer::Current().bgPanel)));
     }
 
     void ShowCtl(HWND ctl, bool show)
@@ -167,22 +168,112 @@ namespace
         RevealZip(zipPath);
     }
 
-    HWND CreateButton(HWND parent, int id, const std::wstring& text, int x, int y, int w, int h, HFONT font, HINSTANCE inst, bool visible)
+    LRESULT CALLBACK ButtonProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data)
+    {
+        auto* st = reinterpret_cast<DialogState*>(data);
+        switch (msg)
+        {
+        case WM_MOUSEMOVE:
+            if (st->hotButton != hwnd)
+            {
+                st->hotButton = hwnd;
+                TRACKMOUSEEVENT track{ sizeof(track), TME_LEAVE, hwnd, 0 };
+                TrackMouseEvent(&track);
+                InvalidateRect(hwnd, nullptr, FALSE);
+            }
+            break;
+        case WM_MOUSELEAVE:
+            st->hotButton = nullptr;
+            InvalidateRect(hwnd, nullptr, FALSE);
+            break;
+        case WM_NCDESTROY:
+            RemoveWindowSubclass(hwnd, ButtonProc, id);
+            break;
+        }
+        return DefSubclassProc(hwnd, msg, wParam, lParam);
+    }
+
+    HWND CreateButton(HWND parent, int id, const std::wstring& text, DialogState* st, HINSTANCE inst, bool visible)
     {
         HWND btn = CreateWindowExW(0,
                                    L"BUTTON",
                                    text.c_str(),
-                                   WS_CHILD | WS_TABSTOP | BS_PUSHBUTTON | (visible ? WS_VISIBLE : 0),
-                                   x,
-                                   y,
-                                   w,
-                                   h,
+                                   WS_CHILD | WS_TABSTOP | BS_OWNERDRAW | (visible ? WS_VISIBLE : 0),
+                                   0,
+                                   0,
+                                   0,
+                                   0,
                                    parent,
                                    reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
                                    inst,
                                    nullptr);
-        SendMessageW(btn, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
+        SendMessageW(btn, WM_SETFONT, reinterpret_cast<WPARAM>(st->hFont), TRUE);
+        SetWindowSubclass(btn, ButtonProc, 1, reinterpret_cast<DWORD_PTR>(st));
         return btn;
+    }
+
+    // Reporting on GitHub is what the window is for, so that is the yellow button.
+    void DrawButton(const DRAWITEMSTRUCT& item, const DialogState* st)
+    {
+        const Overseer::Palette& p = Overseer::Current();
+        const bool primary = item.CtlID == ID_BTN_CREATE_ISSUE;
+        const bool hot = st->hotButton == item.hwndItem || (item.itemState & ODS_SELECTED) != 0;
+        const bool focused = (item.itemState & ODS_FOCUS) != 0 && (item.itemState & ODS_NOFOCUSRECT) == 0;
+        const uint32_t fill = primary ? (hot ? p.accentHover : p.accentFill) : (hot ? p.lineDim : p.bgRaised);
+        const uint32_t edge = primary ? p.accentEdge : p.lineDim;
+
+        FillRect(item.hDC, &item.rcItem, st->background.get());
+        const wil::unique_hbrush brush(CreateSolidBrush(Overseer::ToColorRef(fill)));
+        const wil::unique_hpen pen(CreatePen(PS_INSIDEFRAME, Scale(focused ? 2 : 1, st->dpi), Overseer::ToColorRef(focused ? p.fgHot : edge)));
+        const HGDIOBJ oldBrush = SelectObject(item.hDC, brush.get());
+        const HGDIOBJ oldPen = SelectObject(item.hDC, pen.get());
+        const HGDIOBJ oldFont = SelectObject(item.hDC, st->hFont);
+        const int corner = Scale(4, st->dpi);
+        RoundRect(item.hDC, item.rcItem.left, item.rcItem.top, item.rcItem.right, item.rcItem.bottom, corner, corner);
+
+        wchar_t text[128]{};
+        GetWindowTextW(item.hwndItem, text, ARRAYSIZE(text));
+        RECT textRect = item.rcItem;
+        SetBkMode(item.hDC, TRANSPARENT);
+        SetTextColor(item.hDC, Overseer::ToColorRef(primary ? p.onAccent : p.fgHot));
+        DrawTextW(item.hDC, text, -1, &textRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        SelectObject(item.hDC, oldFont);
+        SelectObject(item.hDC, oldPen);
+        SelectObject(item.hDC, oldBrush);
+    }
+
+    // Shows the buttons at the right edge, with the most important one last.
+    void LayoutButtons(HWND hwnd, DialogState* st, bool all)
+    {
+        RECT client{};
+        GetClientRect(hwnd, &client);
+        const int margin = Scale(20, st->dpi);
+        const int height = Scale(30, st->dpi);
+        int right = client.right - margin;
+        const std::pair<HWND, int> buttons[] = { { st->hCreateIssue, 150 }, { st->hOpenFolder, 120 }, { st->hClose, 100 } };
+        for (const auto& [button, logicalWidth] : buttons)
+        {
+            const bool show = all || button == st->hClose;
+            if (show)
+            {
+                const int width = Scale(logicalWidth, st->dpi);
+                SetWindowPos(button, nullptr, right - width, client.bottom - margin - height, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+                right -= width + Scale(8, st->dpi);
+            }
+            ShowCtl(button, show);
+        }
+        // While the path isn't there yet, the hint takes its place.
+        SetWindowPos(st->hHint, nullptr, margin, Scale(all ? 108 : 68, st->dpi), 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
+    // The path stands in a frame, drawn around its control.
+    RECT PathFrame(HWND hwnd, const DialogState* st)
+    {
+        RECT frame{};
+        GetWindowRect(st->hPath, &frame);
+        MapWindowPoints(nullptr, hwnd, reinterpret_cast<POINT*>(&frame), 2);
+        InflateRect(&frame, Scale(8, st->dpi), Scale(6, st->dpi));
+        return frame;
     }
 
     void CreateControls(HWND hwnd, DialogState* st)
@@ -196,11 +287,11 @@ namespace
         const int contentW = cr.right - 2 * margin;
         int y = margin;
 
-        st->hStatus = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX, margin, y, contentW, Scale(58, dpi), hwnd, nullptr, inst, nullptr);
+        st->hStatus = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX, margin, y, contentW, Scale(44, dpi), hwnd, nullptr, inst, nullptr);
         SendMessageW(st->hStatus, WM_SETFONT, reinterpret_cast<WPARAM>(st->hHeaderFont), TRUE);
-        y += Scale(64, dpi);
+        y += Scale(54, dpi);
 
-        st->hPath = CreateWindowExW(0, L"EDIT", L"", WS_CHILD | ES_READONLY | ES_AUTOHSCROLL | WS_TABSTOP, margin, y, contentW, Scale(24, dpi), hwnd, nullptr, inst, nullptr);
+        st->hPath = CreateWindowExW(0, L"EDIT", L"", WS_CHILD | ES_READONLY | ES_AUTOHSCROLL | WS_TABSTOP, margin + Scale(8, dpi), y, contentW - Scale(16, dpi), Scale(20, dpi), hwnd, nullptr, inst, nullptr);
         SendMessageW(st->hPath, WM_SETFONT, reinterpret_cast<WPARAM>(st->hFont), TRUE);
         ShowCtl(st->hPath, false);
         y += Scale(34, dpi);
@@ -208,44 +299,42 @@ namespace
         st->hHint = CreateWindowExW(0, L"STATIC", GET_RESOURCE_STRING(IDS_BUGREPORT_GENERATING_HINT).c_str(), WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX, margin, y, contentW, Scale(48, dpi), hwnd, nullptr, inst, nullptr);
         SendMessageW(st->hHint, WM_SETFONT, reinterpret_cast<WPARAM>(st->hFont), TRUE);
 
-        const int btnH = Scale(30, dpi);
-        const int btnY = cr.bottom - margin - btnH;
-        const int gap = Scale(10, dpi);
-        const int wOpen = Scale(110, dpi);
-        const int wIssue = Scale(150, dpi);
-        const int wClose = Scale(90, dpi);
-
-        st->hOpenFolder = CreateButton(hwnd, ID_BTN_OPEN_FOLDER, GET_RESOURCE_STRING(IDS_BUGREPORT_OPEN_FOLDER), margin, btnY, wOpen, btnH, st->hFont, inst, false);
-        st->hCreateIssue = CreateButton(hwnd, ID_BTN_CREATE_ISSUE, GET_RESOURCE_STRING(IDS_BUGREPORT_CREATE_ISSUE), margin + wOpen + gap, btnY, wIssue, btnH, st->hFont, inst, false);
-        st->hClose = CreateButton(hwnd, ID_BTN_CLOSE, GET_RESOURCE_STRING(IDS_BUGREPORT_CLOSE), cr.right - margin - wClose, btnY, wClose, btnH, st->hFont, inst, true);
+        st->hClose = CreateButton(hwnd, ID_BTN_CLOSE, GET_RESOURCE_STRING(IDS_BUGREPORT_CLOSE), st, inst, true);
+        st->hOpenFolder = CreateButton(hwnd, ID_BTN_OPEN_FOLDER, GET_RESOURCE_STRING(IDS_BUGREPORT_OPEN_FOLDER), st, inst, false);
+        st->hCreateIssue = CreateButton(hwnd, ID_BTN_CREATE_ISSUE, GET_RESOURCE_STRING(IDS_BUGREPORT_CREATE_ISSUE), st, inst, false);
+        LayoutButtons(hwnd, st, false);
     }
 
-    void SetDoneState(DialogState* st)
+    void SetDoneState(HWND hwnd, DialogState* st)
     {
         st->done = true;
         SetWindowTextW(st->hStatus, GET_RESOURCE_STRING(IDS_BUGREPORT_DONE_HEADER).c_str());
         SetWindowTextW(st->hPath, st->zipPath.c_str());
         SetWindowTextW(st->hHint, GET_RESOURCE_STRING(IDS_BUGREPORT_DONE_HINT).c_str());
         ShowCtl(st->hPath, true);
-        ShowCtl(st->hOpenFolder, true);
-        ShowCtl(st->hCreateIssue, true);
+        LayoutButtons(hwnd, st, true);
+        InvalidateRect(hwnd, nullptr, TRUE);
         SetFocus(st->hCreateIssue);
     }
 
     void SetFailedState(DialogState* st)
     {
         st->done = true;
+        st->failed = true;
         SetWindowTextW(st->hStatus, GET_RESOURCE_STRING(IDS_BUGREPORT_FAILED).c_str());
         ShowCtl(st->hPath, false);
         ShowCtl(st->hHint, false);
-        ShowCtl(st->hOpenFolder, false);
-        ShowCtl(st->hCreateIssue, false);
         SetFocus(st->hClose);
     }
 
     LRESULT CALLBACK DlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         DialogState* st = reinterpret_cast<DialogState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (st && Overseer::OnWindowMessage(hwnd, msg, wParam))
+        {
+            UpdateBrushes(st);
+            RedrawWindow(hwnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+        }
         switch (msg)
         {
         case WM_CREATE:
@@ -271,7 +360,7 @@ namespace
             if (st)
             {
                 KillTimer(hwnd, ANIM_TIMER_ID);
-                SetDoneState(st);
+                SetDoneState(hwnd, st);
             }
             return 0;
         case WM_BUGREPORT_FAILED:
@@ -281,14 +370,54 @@ namespace
                 SetFailedState(st);
             }
             return 0;
+        case WM_ERASEBKGND:
+            if (st)
+            {
+                const HDC dc = reinterpret_cast<HDC>(wParam);
+                RECT client{};
+                GetClientRect(hwnd, &client);
+                FillRect(dc, &client, st->background.get());
+                if (IsWindowVisible(st->hPath))
+                {
+                    const RECT frame = PathFrame(hwnd, st);
+                    const wil::unique_hbrush line(CreateSolidBrush(Overseer::ToColorRef(Overseer::Current().lineDim)));
+                    FillRect(dc, &frame, st->panel.get());
+                    FrameRect(dc, &frame, line.get());
+                }
+                return 1;
+            }
+            break;
         case WM_CTLCOLORSTATIC:
-            SetBkColor(reinterpret_cast<HDC>(wParam), GetSysColor(COLOR_WINDOW));
-            SetTextColor(reinterpret_cast<HDC>(wParam), GetSysColor(COLOR_WINDOWTEXT));
-            return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+            if (st)
+            {
+                const Overseer::Palette& p = Overseer::Current();
+                const HWND control = reinterpret_cast<HWND>(lParam);
+                const bool path = control == st->hPath;
+                const uint32_t color = path ? p.fgHot : (control == st->hHint ? p.fgMid : (st->failed ? p.stateError : p.fgPrimary));
+                SetBkColor(reinterpret_cast<HDC>(wParam), Overseer::ToColorRef(path ? p.bgPanel : p.bgVoid));
+                SetTextColor(reinterpret_cast<HDC>(wParam), Overseer::ToColorRef(color));
+                return reinterpret_cast<LRESULT>(path ? st->panel.get() : st->background.get());
+            }
+            break;
+        case WM_DRAWITEM:
+            if (st)
+            {
+                DrawButton(*reinterpret_cast<const DRAWITEMSTRUCT*>(lParam), st);
+                return TRUE;
+            }
+            break;
         case WM_COMMAND:
             if (st)
             {
-                switch (LOWORD(wParam))
+                int command = LOWORD(wParam);
+                if (command == IDOK)
+                {
+                    // Enter: the button with the focus, or else the most important one.
+                    const HWND focus = GetFocus();
+                    const bool button = focus == st->hOpenFolder || focus == st->hCreateIssue || focus == st->hClose;
+                    command = button ? GetDlgCtrlID(focus) : (st->zipPath.empty() ? 0 : ID_BTN_CREATE_ISSUE);
+                }
+                switch (command)
                 {
                 case ID_BTN_OPEN_FOLDER:
                     RevealZip(st->zipPath);
@@ -297,6 +426,7 @@ namespace
                     OpenIssuePage(st->zipPath);
                     return 0;
                 case ID_BTN_CLOSE:
+                case IDCANCEL: // Escape
                     DestroyWindow(hwnd);
                     return 0;
                 }
@@ -320,7 +450,7 @@ namespace
             wc.lpfnWndProc = DlgProc;
             wc.hInstance = reinterpret_cast<HINSTANCE>(&__ImageBase);
             wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-            wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+            wc.hbrBackground = nullptr; // WM_ERASEBKGND
             wc.lpszClassName = kWindowClass;
             wc.hIcon = LoadIconW(reinterpret_cast<HINSTANCE>(&__ImageBase), MAKEINTRESOURCEW(APPICON));
             RegisterClassExW(&wc);
@@ -351,8 +481,11 @@ void run_bug_report_dialog(const std::wstring& toolPath, const std::function<voi
 
     DialogState st;
     st.dpi = GetDpiForSystem();
-    st.hFont = MakeFont(st.dpi, false);
-    st.hHeaderFont = MakeFont(st.dpi, true);
+    Overseer::Refresh();
+    UpdateBrushes(&st);
+    Overseer::LoadGdiFonts(reinterpret_cast<HINSTANCE>(&__ImageBase));
+    st.hFont = Overseer::CreateGdiFont(Overseer::kBodyFace, 15.0f, st.dpi);
+    st.hHeaderFont = Overseer::CreateGdiFont(Overseer::kDisplayFace, 22.0f, st.dpi);
 
     const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU;
     const DWORD exStyle = WS_EX_DLGMODALFRAME | WS_EX_APPWINDOW;
@@ -416,6 +549,7 @@ void run_bug_report_dialog(const std::wstring& toolPath, const std::function<voi
         return;
     }
 
+    Overseer::ApplyWindowChrome(hwnd);
     g_dialogWnd.store(hwnd);
     ShowWindow(hwnd, SW_SHOW);
     ForceForeground(hwnd);

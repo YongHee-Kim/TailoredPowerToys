@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Paint", "exe": ["mspaint.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "File",
+          "shortcuts": [
+            { "name": "New picture", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "Open", "keys": ["Ctrl+O"] },
+            { "name": "Save", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save as", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Print", "keys": ["Ctrl+P"] }
+          ]
+        },
+        {
+          "name": "Edit",
+          "shortcuts": [
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Delete selection", "keys": ["Delete"] },
+            { "name": "Move selection", "keys": ["Arrows"] }
+          ]
+        },
+        {
+          "name": "View",
+          "shortcuts": [
+            { "name": "Zoom in", "keys": ["Ctrl+PageUp"], "essential": true },
+            { "name": "Zoom out", "keys": ["Ctrl+PageDown"], "essential": true },
+            { "name": "Show or hide gridlines", "keys": ["Ctrl+G"] },
+            { "name": "Show or hide rulers", "keys": ["Ctrl+R"] },
+            { "name": "Full screen", "keys": ["F11"] }
+          ]
+        },
+        {
+          "name": "Image",
+          "shortcuts": [
+            { "name": "Image properties", "keys": ["Ctrl+E"] },
+            { "name": "Resize and skew", "keys": ["Ctrl+W"] },
+            { "name": "Crop to selection", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Invert colors", "keys": ["Ctrl+Shift+I"] }
+          ]
+        },
+        {
+          "name": "Tools",
+          "shortcuts": [
+            { "name": "Increase brush or tool width", "keys": ["Ctrl+Plus"] },
+            { "name": "Decrease brush or tool width", "keys": ["Ctrl+Minus"] },
+            { "name": "Text tool", "keys": ["Ctrl+T"] }
+          ]
+        },
+        {
+          "name": "Text tool",
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

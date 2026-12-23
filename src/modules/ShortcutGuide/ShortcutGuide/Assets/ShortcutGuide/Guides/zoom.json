@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Zoom Workspace", "exe": ["zoom.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "General",
+          "shortcuts": [
+            { "name": "Navigate between Zoom windows", "keys": ["F6"] },
+            { "name": "Show or hide floating meeting controls", "keys": ["Ctrl+Alt+Shift+H"] }
+          ]
+        },
+        {
+          "name": "View",
+          "shortcuts": [
+            { "name": "Switch to active speaker view", "keys": ["Alt+F1"] },
+            { "name": "Switch to gallery view", "keys": ["Alt+F2"] },
+            { "name": "Enter or exit full screen", "keys": ["Alt+F"] },
+            { "name": "View previous page in gallery", "keys": ["PageUp"] },
+            { "name": "View next page in gallery", "keys": ["PageDown"] }
+          ]
+        },
+        {
+          "name": "Meeting controls",
+          "shortcuts": [
+            { "name": "Mute or unmute audio", "keys": ["Alt+A"], "essential": true },
+            { "name": "Start or stop video", "keys": ["Alt+V"], "essential": true },
+            { "name": "Raise or lower hand", "keys": ["Alt+Y"] },
+            { "name": "Open invite window", "keys": ["Alt+I"] },
+            { "name": "Open share screen window or stop sharing", "keys": ["Alt+S"], "essential": true },
+            { "name": "Pause or resume screen sharing", "keys": ["Alt+T"] },
+            { "name": "Prompt to leave or end meeting", "keys": ["Alt+Q"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

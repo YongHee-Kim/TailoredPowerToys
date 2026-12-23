@@ -61,6 +61,9 @@ namespace SettingsGui
         std::string preferredLanguage;
         LocalizationTable i18n;
 
+        // "theme" in the general settings, shared by all PowerToys windows.
+        Overseer::Preference colorScheme = Overseer::Preference::System;
+
         UiState uiState{};
         bool uiStateDirty = false;
         int64_t uiStateDirtySinceMs = 0;
@@ -68,7 +71,6 @@ namespace SettingsGui
         std::array<ModuleSlotInfo, kGridSlotCount> slots{};
         std::array<std::string, kGridSlotCount> displayNamesUtf8{};
         std::array<std::string, kGridSlotCount> descriptionsUtf8{};
-        std::array<std::string, kGridSlotCount> shortcutSummariesUtf8{};
         std::array<bool, kGridSlotCount> slotWriteError{};
         std::array<std::string, kGridSlotCount> slotWriteErrorMsg{};
 
@@ -76,25 +78,20 @@ namespace SettingsGui
         std::vector<ShortcutRowState> shortcutRowStates;
         size_t internalConflictCount = 0;
 
-        // Shortcut ledger filter state.
+        // Shortcut panel.
         std::array<char, 256> ledgerFilterBuf{};
         bool ledgerConflictsOnly = false;
-        std::wstring ledgerModuleFilter;
         bool requestFocusFilter = false;
-        std::wstring scrollToModuleKey;
+        bool ledgerScrolls = false;
 
-        // Status grid interaction state.
-        int focusedSlot = 0;
-        int pressedSlot = -1;
-        int dragSourceSlot = -1;
-        bool draggedThisPress = false;
-        bool tileDragActive = false;
+        // Module list.
+        bool moduleDragged = false; // Stays set until the mouse button is released.
         int lastHoveredSlot = -1;
-        int pendingContextMenuSlot = -1;
 
         // Modal / toast / animations / sound.
         bool requestOpenAbout = false;
         bool aboutOpen = false;
+        bool requestOpenResetKeymap = false;
         bool requestOpenUpdate = false;
         bool updateOpen = false;
         bool updateSwapperTriggered = false;
@@ -106,7 +103,6 @@ namespace SettingsGui
         bool animationsEnabled = true;
         bool bootSplashActive = false;
         int64_t bootSplashStartMs = 0;
-        int64_t captureCursorBlinkStopMs = 0;
 
         // Render loop state.
         UINT dpi = 96;

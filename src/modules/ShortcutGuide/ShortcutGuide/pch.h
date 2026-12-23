@@ -1,29 +1,41 @@
-﻿#pragma once
+#pragma once
+
+#define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <windows.h>
+#include <d3d11.h>
+#include <dwmapi.h>
+#include <dxgi.h>
+#include <objbase.h>
+#include <shellapi.h>
+#include <shlwapi.h>
+#include <windowsx.h>
+#include <wrl/client.h>
+
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
-#include <Windows.h>
-#include <dxgi1_3.h>
-#include <d3d11_2.h>
-#include <d2d1_3.h>
-#include <d2d1_3helper.h>
-#include <d2d1helper.h>
-#include <dwrite.h>
-#include <dcomp.h>
-#include <dwmapi.h>
-#include <Shobjidl.h>
-#include <Shlwapi.h>
-#include <string>
+
+#include <wil/resource.h>
+
+#include <imgui.h>
+#include <imgui_impl_dx11.h>
+#include <imgui_impl_win32.h>
+
 #include <algorithm>
+#include <array>
 #include <chrono>
-#include <mutex>
-#include <thread>
-#include <functional>
-#include <condition_variable>
-#include <stdexcept>
-#include <tuple>
-#include <unordered_set>
-#include <string>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <filesystem>
+#include <format>
+#include <functional>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
 #include <common/logger/logger.h>

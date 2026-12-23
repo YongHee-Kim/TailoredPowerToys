@@ -51,9 +51,10 @@ namespace SettingsGui
     }
     bool IsValidBinding(const HotkeyChord& chord) noexcept;
 
-    std::string VkCodeToKeyName(uint32_t vk);
+    std::string VkCodeToKeyName(uint32_t vk);  // As written in the settings files.
+    std::string VkCodeToKeyLabel(uint32_t vk); // As shown on a keycap.
     std::vector<std::string> ToChips(const HotkeyChord& chord);
-    std::string ToDisplayString(const HotkeyChord& chord);
+    std::string ToDisplayString(const HotkeyChord& chord); // Empty when unassigned.
 
     bool TryParseHotkeyFromJson(const JsonValue& node, HotkeyChord& outChord);
     JsonValue SerializeHotkeyToJson(const HotkeyChord& chord, bool wrappedInValue);

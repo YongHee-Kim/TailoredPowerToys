@@ -56,6 +56,8 @@
     <ClInclude Include="Updater.h" />
     <ClInclude Include="UpdaterModel.h" />
     <ClInclude Include="Views\Views.h" />
+    <ClInclude Include="Views\Widgets.h" />
+    <ClInclude Include="PanelLayout.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="App.cpp" />
@@ -91,10 +93,13 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Views\AboutModal.cpp" />
-    <ClCompile Include="Views\MenuBar.cpp" />
-    <ClCompile Include="Views\ShortcutLedger.cpp" />
-    <ClCompile Include="Views\StatusGrid.cpp" />
+    <ClCompile Include="Views\HeaderFooter.cpp" />
+    <ClCompile Include="Views\ModuleList.cpp" />
+    <ClCompile Include="Views\Overlays.cpp" />
+    <ClCompile Include="Views\ResetKeymapModal.cpp" />
+    <ClCompile Include="Views\ShortcutPanel.cpp" />
     <ClCompile Include="Views\UpdateModal.cpp" />
+    <ClCompile Include="Views\Widgets.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SettingsUI.rc" />

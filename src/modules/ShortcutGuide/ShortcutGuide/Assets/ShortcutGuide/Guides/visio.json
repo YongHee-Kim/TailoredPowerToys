@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Visio", "exe": ["visio.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Enter full-screen view", "keys": ["F5"], "essential": true },
+            { "name": "Exit full-screen view", "keys": ["Esc"] },
+            { "name": "Open the Home tab on the ribbon", "keys": ["Alt+H"] },
+            { "name": "Open the Text dialog box", "keys": ["F11"] },
+            { "name": "Open the Format Shape task pane", "keys": ["F3"] },
+            { "name": "Select Pointer Tool", "keys": ["Ctrl+1"], "essential": true },
+            { "name": "Select Text tool", "keys": ["Ctrl+2"] },
+            { "name": "Select Connector tool", "keys": ["Ctrl+3"] },
+            { "name": "Select text block tool", "keys": ["Ctrl+Shift+4"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigate",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Next page in the drawing", "keys": ["PageDown"] },
+            { "name": "Previous page in the drawing", "keys": ["PageUp"] },
+            { "name": "Cycle through open drawings", "keys": ["Ctrl+Tab"] },
+            { "name": "Cycle through open drawings in reverse", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Cycle focus through pages", "keys": ["Ctrl+PageDown"] },
+            { "name": "Cycle focus through pages in reverse", "keys": ["Ctrl+PageUp"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Format text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"], "essential": true },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] },
+            { "name": "Double underline", "keys": ["Ctrl+Shift+D"] },
+            { "name": "All caps", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Small caps", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Subscript", "keys": ["Ctrl+="] },
+            { "name": "Superscript", "keys": ["Ctrl+Shift+="] },
+            { "name": "Align text left", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Center text horizontally", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Align text right", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Justify text", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Top-align text vertically", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Center text vertically", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Bottom-align text vertically", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Select all text in a text block", "keys": ["Ctrl+A"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shapes",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Group selected shapes", "keys": ["Ctrl+G"], "essential": true },
+            { "name": "Ungroup shapes", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Bring shape to front", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Send shape to back", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Rotate shape left", "keys": ["Ctrl+L"] },
+            { "name": "Rotate shape right", "keys": ["Ctrl+R"] },
+            { "name": "Flip shape horizontally", "keys": ["Ctrl+H"] },
+            { "name": "Flip shape vertically", "keys": ["Ctrl+J"] },
+            { "name": "Open Align Shapes dialog", "keys": ["F8"] },
+            { "name": "Nudge one pixel", "keys": ["Shift+Arrows"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tools and zoom",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle Format Painter", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Select rectangle tool", "keys": ["Ctrl+8"] },
+            { "name": "Select ellipse tool", "keys": ["Ctrl+9"] },
+            { "name": "Select line tool", "keys": ["Ctrl+6"] },
+            { "name": "Select arc tool", "keys": ["Ctrl+7"] },
+            { "name": "Select freeform tool", "keys": ["Ctrl+5"] },
+            { "name": "Select pencil tool", "keys": ["Ctrl+4"] },
+            { "name": "Zoom in", "keys": ["Alt+F6"] },
+            { "name": "Zoom out", "keys": ["Alt+Shift+F6"] },
+            { "name": "Fit view to window", "keys": ["Ctrl+Shift+W"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

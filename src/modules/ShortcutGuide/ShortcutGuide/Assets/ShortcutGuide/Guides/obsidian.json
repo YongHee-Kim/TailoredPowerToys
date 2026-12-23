@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Obsidian", "exe": ["Obsidian.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "Navigation",
+          "shortcuts": [
+            { "name": "Open command palette", "keys": ["Ctrl+P"], "essential": true },
+            { "name": "Open quick switcher", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Search in all files", "keys": ["Ctrl+Shift+F"], "essential": true },
+            { "name": "Toggle reading/editing view", "keys": ["Ctrl+E"] }
+          ]
+        },
+        {
+          "name": "Tabs",
+          "shortcuts": [
+            { "name": "New tab", "keys": ["Ctrl+T"] },
+            { "name": "Next tab", "keys": ["Ctrl+Tab"] },
+            { "name": "Previous tab", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Switch to tab at position (1–8)", "keys": ["Ctrl+1-8"] },
+            { "name": "Switch to last tab", "keys": ["Ctrl+9"] },
+            { "name": "Reopen last closed tab", "keys": ["Ctrl+Shift+T"] }
+          ]
+        },
+        {
+          "name": "Editing",
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Y Ctrl+Shift+Z"] },
+            { "name": "Paste without formatting", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Delete current line", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Delete previous word", "keys": ["Ctrl+Backspace"] },
+            { "name": "Delete next word", "keys": ["Ctrl+Delete"] },
+            { "name": "Move cursor to beginning of note", "keys": ["Ctrl+Home"] },
+            { "name": "Move cursor to end of note", "keys": ["Ctrl+End"] },
+            { "name": "Add file property", "keys": ["Ctrl+;"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

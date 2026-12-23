@@ -16,6 +16,8 @@ namespace SettingsGui
         constexpr uint32_t kVkLMenu = 0xA4U;
         constexpr uint32_t kVkRMenu = 0xA5U;
 
+        constexpr uint32_t kVkNumpad0 = 0x60U;
+        constexpr uint32_t kVkNumpad9 = 0x69U;
         constexpr uint32_t kVkF1 = 0x70U;
         constexpr uint32_t kVkF24 = 0x87U;
 
@@ -140,6 +142,73 @@ namespace SettingsGui
         }
     }
 
+    std::string VkCodeToKeyLabel(uint32_t vk)
+    {
+        if (vk >= kVkNumpad0 && vk <= kVkNumpad9)
+        {
+            return "Num " + std::to_string(vk - kVkNumpad0);
+        }
+
+        switch (vk)
+        {
+        case 0x20U: return "Space";
+        case 0x09U: return "Tab";
+        case 0x0DU: return "Enter";
+        case 0x1BU: return "Esc";
+        case 0x08U: return "Backspace";
+        case 0x2EU: return "Delete";
+        case 0x2DU: return "Insert";
+        case 0x24U: return "Home";
+        case 0x23U: return "End";
+        case 0x21U: return "Page Up";
+        case 0x22U: return "Page Down";
+        case 0x25U: return "Left";
+        case 0x26U: return "Up";
+        case 0x27U: return "Right";
+        case 0x28U: return "Down";
+        case 0x03U: return "Break";
+        case 0x0CU: return "Clear";
+        case 0x13U: return "Pause";
+        case 0x14U: return "Caps Lock";
+        case 0x15U: return "Han/Eng";
+        case 0x19U: return "Hanja";
+        case 0x29U: return "Select";
+        case 0x2AU: return "Print";
+        case 0x2BU: return "Execute";
+        case 0x2CU: return "Print Screen";
+        case 0x2FU: return "Help";
+        case 0x5DU: return "Menu";
+        case 0x5FU: return "Sleep";
+        case 0x6AU: return "Num *";
+        case 0x6BU: return "Num +";
+        case 0x6CU: return "Num Separator";
+        case 0x6DU: return "Num -";
+        case 0x6EU: return "Num .";
+        case 0x6FU: return "Num /";
+        case 0x90U: return "Num Lock";
+        case 0x91U: return "Scroll Lock";
+        case 0xA6U: return "Browser Back";
+        case 0xA7U: return "Browser Forward";
+        case 0xA8U: return "Browser Refresh";
+        case 0xA9U: return "Browser Stop";
+        case 0xAAU: return "Browser Search";
+        case 0xABU: return "Browser Favorites";
+        case 0xACU: return "Browser Home";
+        case 0xADU: return "Mute";
+        case 0xAEU: return "Volume Down";
+        case 0xAFU: return "Volume Up";
+        case 0xB0U: return "Next Track";
+        case 0xB1U: return "Previous Track";
+        case 0xB2U: return "Media Stop";
+        case 0xB3U: return "Play/Pause";
+        case 0xB4U: return "Mail";
+        case 0xB5U: return "Media Select";
+        case 0xB6U: return "App 1";
+        case 0xB7U: return "App 2";
+        default:    return VkCodeToKeyName(vk);
+        }
+    }
+
     std::vector<std::string> ToChips(const HotkeyChord& chord)
     {
         std::vector<std::string> chips;
@@ -151,21 +220,21 @@ namespace SettingsGui
         chips.reserve(5U);
         if (chord.win)
         {
-            chips.emplace_back("WIN");
+            chips.emplace_back("Win");
         }
         if (chord.ctrl)
         {
-            chips.emplace_back("CTRL");
+            chips.emplace_back("Ctrl");
         }
         if (chord.alt)
         {
-            chips.emplace_back("ALT");
+            chips.emplace_back("Alt");
         }
         if (chord.shift)
         {
-            chips.emplace_back("SHIFT");
+            chips.emplace_back("Shift");
         }
-        chips.push_back(VkCodeToKeyName(chord.code));
+        chips.push_back(VkCodeToKeyLabel(chord.code));
         return chips;
     }
 
@@ -173,7 +242,7 @@ namespace SettingsGui
     {
         if (IsUnassigned(chord))
         {
-            return "\xE2\x80\x94 UNASSIGNED \xE2\x80\x94";
+            return {};
         }
 
         const std::vector<std::string> chips = ToChips(chord);
@@ -182,7 +251,7 @@ namespace SettingsGui
         {
             if (i > 0U)
             {
-                result.push_back('+');
+                result.append(" + ");
             }
             result.append(chips[i]);
         }

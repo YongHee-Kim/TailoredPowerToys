@@ -52,7 +52,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <AdditionalLibraryDirectories>$(BinRoot);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>PowerRenameLib.lib;logger.lib;SettingsAPI.lib;Themes.lib;Display.lib;Version.lib;d3d11.lib;dxgi.lib;dwmapi.lib;shcore.lib;shlwapi.lib;shell32.lib;windowscodecs.lib;propsys.lib;ole32.lib;oleaut32.lib;comctl32.lib;RuntimeObject.lib;user32.lib;gdi32.lib;advapi32.lib;uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>PowerRenameLib.lib;logger.lib;SettingsAPI.lib;Display.lib;Version.lib;d3d11.lib;dxgi.lib;dwmapi.lib;shcore.lib;shlwapi.lib;shell32.lib;windowscodecs.lib;propsys.lib;ole32.lib;oleaut32.lib;comctl32.lib;RuntimeObject.lib;user32.lib;gdi32.lib;advapi32.lib;uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -85,9 +85,6 @@
     <ProjectReference Include="$(RepoRoot)src\common\SettingsAPI\SettingsAPI.vcxproj">
       <Project>{6955446d-23f7-4023-9bb3-8657f904af99}</Project>
     </ProjectReference>
-    <ProjectReference Include="$(RepoRoot)src\common\Themes\Themes.vcxproj">
-      <Project>{98537082-0fdb-40de-abd8-0dc5a4269bab}</Project>
-    </ProjectReference>
     <ProjectReference Include="$(RepoRoot)src\common\Display\Display.vcxproj">
       <Project>{caba8dfb-823b-4bf2-93ac-3f31984150d9}</Project>
     </ProjectReference>
@@ -95,6 +92,7 @@
       <Project>{cc6e41ac-8174-4e8a-8d22-85dd7f4851df}</Project>
     </ProjectReference>
   </ItemGroup>
+  <Import Project="$(RepoRoot)src\settings-ui\SettingsUI\VisualIdentity.props" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Import Project="$(RepoRoot)deps\spdlog.props" />
   <ImportGroup Label="ExtensionTargets">

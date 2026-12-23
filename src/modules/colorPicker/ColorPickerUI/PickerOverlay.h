@@ -82,6 +82,7 @@ namespace ColorPickerUI
         wil::com_ptr<ID2D1HwndRenderTarget> m_renderTarget;
         wil::com_ptr<ID2D1Bitmap> m_captureBitmap;
         wil::com_ptr<ID2D1SolidColorBrush> m_brush;
+        wil::com_ptr<IDWriteFontCollection> m_fonts;
         wil::com_ptr<IDWriteTextFormat> m_valueTextFormat;
         wil::com_ptr<IDWriteTextFormat> m_badgeTextFormat;
         wil::com_ptr<IDWriteTextFormat> m_nameTextFormat;

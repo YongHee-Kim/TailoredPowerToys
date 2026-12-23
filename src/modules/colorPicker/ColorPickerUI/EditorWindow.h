@@ -95,7 +95,6 @@ namespace ColorPickerUI
 
         HWND m_hwnd = nullptr;
         UINT m_dpi = 96;
-        bool m_isDark = true;
         bool m_trackingMouse = false;
 
         ColorPickerCore::ColorPickerSettings m_settings{};
@@ -113,12 +112,11 @@ namespace ColorPickerUI
 
         wil::com_ptr<ID2D1HwndRenderTarget> m_renderTarget;
         wil::com_ptr<ID2D1SolidColorBrush> m_brush;
+        wil::com_ptr<IDWriteFontCollection> m_fonts;
         wil::com_ptr<IDWriteTextFormat> m_headingFormat;
         wil::com_ptr<IDWriteTextFormat> m_sectionFormat;
         wil::com_ptr<IDWriteTextFormat> m_bodyFormat;
-        wil::com_ptr<IDWriteTextFormat> m_monoFormat;
         wil::com_ptr<IDWriteTextFormat> m_buttonFormat;
-        wil::com_ptr<IDWriteTextFormat> m_badgeFormat;
         wil::com_ptr<IDWriteTextFormat> m_smallFormat;
     };
 }

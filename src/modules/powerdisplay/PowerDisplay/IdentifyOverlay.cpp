@@ -6,7 +6,7 @@
 #include "IdentifyOverlay.h"
 
 #include <common/Display/dpi_aware.h>
-#include <common/Themes/windows_colors.h>
+#include <common/Themes/overseer_gdi.h>
 
 namespace PowerDisplayApp
 {
@@ -17,8 +17,8 @@ namespace PowerDisplayApp
         constexpr UINT kDisplayDurationMs = 2500;
         constexpr int kBadgeLogicalWidth = 180;
         constexpr int kBadgeLogicalHeight = 132;
-        constexpr int kBadgeLogicalRadius = 20;
-        constexpr int kBadgeFontLogicalPt = 64;
+        constexpr int kBadgeLogicalRadius = 2;
+        constexpr float kBadgeFontLogicalSize = 92.0f;
         constexpr BYTE kBadgeAlpha = 232;
 
         IdentifyOverlay* g_activeOverlay = nullptr;
@@ -56,9 +56,11 @@ namespace PowerDisplayApp
         }
     }
 
-    void IdentifyOverlay::Show(const std::vector<PowerDisplayCore::MonitorState>& monitors, HINSTANCE hInstance, bool darkMode)
+    void IdentifyOverlay::Show(const std::vector<PowerDisplayCore::MonitorState>& monitors, HINSTANCE hInstance)
     {
         Dismiss();
+        Overseer::LoadGdiFonts(hInstance);
+        Overseer::Refresh();
 
         if (!m_classRegistered)
         {
@@ -145,7 +147,6 @@ namespace PowerDisplayApp
             auto info = std::make_unique<BadgeWindow>();
             info->displayIndex = target.displayIndex;
             info->dpi = target.dpi;
-            info->darkMode = darkMode;
 
             constexpr DWORD kExStyle = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE;
             HWND hwnd = CreateWindowExW(
@@ -234,10 +235,10 @@ namespace PowerDisplayApp
         const int radius = static_cast<int>(std::lround(kBadgeLogicalRadius * scale));
         const int borderWidth = std::max(1, static_cast<int>(std::lround(2.0f * scale)));
 
-        const COLORREF bgColor = info.darkMode ? RGB(28, 28, 32) : RGB(248, 248, 252);
-        const COLORREF textColor = info.darkMode ? RGB(245, 245, 250) : RGB(22, 22, 28);
-        const DWORD accentRgb = WindowsColors::rgb_color(WindowsColors::get_accent_color());
-        const COLORREF borderColor = static_cast<COLORREF>(accentRgb);
+        const Overseer::Palette& palette = Overseer::Current();
+        const COLORREF bgColor = Overseer::ToColorRef(palette.bgPanel);
+        const COLORREF textColor = Overseer::ToColorRef(palette.fgHot);
+        const COLORREF borderColor = Overseer::ToColorRef(palette.fgPrimary);
 
         wil::unique_hbrush bgBrush(CreateSolidBrush(bgColor));
         FillRect(hdc, &rc, bgBrush.get());
@@ -249,28 +250,12 @@ namespace PowerDisplayApp
         SelectObject(hdc, oldBrush);
         SelectObject(hdc, oldPen);
 
-        const int fontHeight = -MulDiv(kBadgeFontLogicalPt, static_cast<int>(info.dpi), 72);
-        wil::unique_hfont font(CreateFontW(
-            fontHeight,
-            0,
-            0,
-            0,
-            FW_BOLD,
-            FALSE,
-            FALSE,
-            FALSE,
-            DEFAULT_CHARSET,
-            OUT_DEFAULT_PRECIS,
-            CLIP_DEFAULT_PRECIS,
-            CLEARTYPE_QUALITY,
-            DEFAULT_PITCH | FF_SWISS,
-            L"Segoe UI"));
-
+        wil::unique_hfont font(Overseer::CreateGdiFont(Overseer::kDisplayFace, kBadgeFontLogicalSize, info.dpi));
         HGDIOBJ oldFont = font ? SelectObject(hdc, font.get()) : nullptr;
         SetBkMode(hdc, TRANSPARENT);
         SetTextColor(hdc, textColor);
 
-        const std::wstring label = std::format(L"#{}", info.displayIndex);
+        const std::wstring label = std::to_wstring(info.displayIndex);
         DrawTextW(hdc, label.c_str(), static_cast<int>(label.size()), &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
         if (oldFont != nullptr)

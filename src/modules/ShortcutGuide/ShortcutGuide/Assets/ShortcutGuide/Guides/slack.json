@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Slack", "exe": ["slack.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Slack basics",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Compose a new message", "keys": ["Ctrl+Shift+K"], "essential": true },
+            { "name": "Compose a new message (alt)", "keys": ["Ctrl+N"] },
+            { "name": "Unsend a message", "keys": ["Ctrl+Z"] },
+            { "name": "Set your status", "keys": ["Ctrl+Shift+Y"] },
+            { "name": "Open your preferences", "keys": ["Ctrl+Comma"] },
+            { "name": "Hide the right sidebar", "keys": ["Ctrl+Period"] },
+            { "name": "Create a new canvas", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Upload a file", "keys": ["Ctrl+O"] },
+            { "name": "View all downloaded files", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Create a new snippet", "keys": ["Ctrl+Shift+Enter"] },
+            { "name": "Start a search", "keys": ["Ctrl+G"], "essential": true },
+            { "name": "Search in current conversation", "keys": ["Ctrl+F"] },
+            { "name": "Start, join, leave or end a huddle", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Toggle mute on a huddle", "keys": ["Ctrl+Shift+Space"] },
+            { "name": "Toggle full-screen view", "keys": ["F11"] },
+            { "name": "Close window", "keys": ["Ctrl+W"] },
+            { "name": "Reopen last closed window", "keys": ["Ctrl+Shift+W"] },
+            { "name": "Open the People view", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Quit Slack", "keys": ["Ctrl+Q"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigate conversations",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Jump to a conversation", "keys": ["Ctrl+K"], "essential": true },
+            { "name": "Jump to a conversation (alt)", "keys": ["Ctrl+T"] },
+            { "name": "Jump to most recent unread message", "keys": ["Ctrl+J"] },
+            { "name": "Jump to previous unread channel or DM", "keys": ["Alt+Shift+Up"] },
+            { "name": "Jump to next unread channel or DM", "keys": ["Alt+Shift+Down"] },
+            { "name": "Jump to previous channel or DM in sidebar", "keys": ["Alt+Up"] },
+            { "name": "Jump to next channel or DM in sidebar", "keys": ["Alt+Down"] },
+            { "name": "Go back in history", "keys": ["Alt+Left"] },
+            { "name": "Go forwards in history", "keys": ["Alt+Right"] },
+            { "name": "Open the Home view", "keys": ["Ctrl+Shift+1"] },
+            { "name": "Browse DMs", "keys": ["Ctrl+Shift+2"] },
+            { "name": "Open the Activity view", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Open the More view", "keys": ["Ctrl+Shift+0"] },
+            { "name": "Open the Threads view", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Browse channels", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Open conversation details", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Move focus to next section", "keys": ["F6"] },
+            { "name": "Move focus to previous section", "keys": ["Shift+F6"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mark messages read or unread",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Mark all messages in current conversation as read", "keys": ["Esc"] },
+            { "name": "Mark all messages as read", "keys": ["Shift+Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "All unread",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open the All unread view", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Mark a group of messages as read", "keys": ["Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Switch workspaces",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Expand or collapse the workspace switcher", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Switch to previous workspace", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Switch to next workspace", "keys": ["Ctrl+Tab"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Switch tabs",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Switch to previous tab", "keys": ["Ctrl+PageUp"] },
+            { "name": "Switch to next tab", "keys": ["Ctrl+PageDown"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Take actions on messages",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Edit a message you sent", "keys": ["E"] },
+            { "name": "Delete a message you sent", "keys": ["Delete"] },
+            { "name": "Open or reply to a thread", "keys": ["T"] },
+            { "name": "Forward a message", "keys": ["F"] },
+            { "name": "Pin or unpin a message", "keys": ["P"] },
+            { "name": "Save a message (or remove from Later)", "keys": ["A"] },
+            { "name": "Mark all messages above as unread", "keys": ["U"] },
+            { "name": "Create a reminder about a message", "keys": ["M"] },
+            { "name": "Add an emoji reaction", "keys": ["R"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Format messages",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select text to beginning of line", "keys": ["Shift+Up"] },
+            { "name": "Select text to end of line", "keys": ["Shift+Down"] },
+            { "name": "New line", "keys": ["Shift+Enter"] },
+            { "name": "Bold selected text", "keys": ["Ctrl+B"] },
+            { "name": "Italicise selected text", "keys": ["Ctrl+I"] },
+            { "name": "Strikethrough selected text", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Hyperlink selected text", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Quote selected text", "keys": ["Ctrl+Shift+9"] },
+            { "name": "Inline code selected text", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Codeblock selected text", "keys": ["Ctrl+Alt+Shift+C"] },
+            { "name": "Bulleted list", "keys": ["Ctrl+Shift+8"] },
+            { "name": "Numbered list", "keys": ["Ctrl+Shift+7"] },
+            { "name": "Apply markdown formatting", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Undo formatting", "keys": ["Ctrl+Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Format text in a canvas",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Paragraph", "keys": ["Ctrl+Alt+0"] },
+            { "name": "Big heading", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Medium heading", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Small heading", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Checklist", "keys": ["Ctrl+Shift+0"] },
+            { "name": "Bulleted list", "keys": ["Ctrl+Shift+8"] },
+            { "name": "Numbered list", "keys": ["Ctrl+Shift+7"] },
+            { "name": "Toggle heading and list styles", "keys": ["Ctrl+Tilde"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigate a canvas",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "View comment thread", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Show reader or edit view", "keys": ["Ctrl+Alt+R"] },
+            { "name": "Open context menu", "keys": ["Shift+F10"] },
+            { "name": "Find text in the canvas", "keys": ["Ctrl+F"] },
+            { "name": "Find next", "keys": ["Ctrl+G"] },
+            { "name": "Find previous", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Find and replace", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Copy anchor link to section", "keys": ["Ctrl+Alt+Q"] },
+            { "name": "Undo last action", "keys": ["Ctrl+Z"] },
+            { "name": "Redo last action", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Move item in list up", "keys": ["Ctrl+Alt+Up"] },
+            { "name": "Move item in list down", "keys": ["Ctrl+Alt+Down"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -22,18 +22,14 @@ void Trace::SendGuideSession(const __int64 duration_ms, const wchar_t* close_typ
         TraceLoggingKeyword(PROJECT_KEYWORD_MEASURE));
 }
 
-void Trace::SendSettings(ShortcutGuideSettings settings) noexcept
+void Trace::SendSettings(const ShortcutGuideSettings& settings) noexcept
 {
     TraceLoggingWriteWrapper(
         g_hProvider,
         "ShortcutGuide_Settings",
         TraceLoggingWideString(settings.hotkey.c_str(), "Hotkey"),
-        TraceLoggingInt32(settings.overlayOpacity, "OverlayOpacity"),
-        TraceLoggingWideString(settings.theme.c_str(), "Theme"),
         TraceLoggingWideString(settings.disabledApps.c_str(), "DisabledApps"),
         TraceLoggingBoolean(settings.shouldReactToPressedWinKey, "ShouldReactToPressedWinKey"),
-        TraceLoggingInt32(settings.windowsKeyPressTimeForGlobalWindowsShortcuts, "WindowsKeyPressTimeForGlobalWindowsShortcuts"),
-        TraceLoggingInt32(settings.windowsKeyPressTimeForTaskbarIconShortcuts, "WindowsKeyPressTimeForTaskbarIconShortcuts"),
         ProjectTelemetryPrivacyDataTag(ProjectTelemetryTag_ProductAndServicePerformance),
         TraceLoggingBoolean(TRUE, "UTCReplace_AppSessionGuid"),
         TraceLoggingKeyword(PROJECT_KEYWORD_MEASURE));

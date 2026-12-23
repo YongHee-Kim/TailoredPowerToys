@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Access", "exe": ["msaccess.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "Frequently used",
+          "shortcuts": [
+            { "name": "Open an existing database", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Create a new database", "keys": ["Ctrl+N"] },
+            { "name": "Save a database object", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Print the current or selected object", "keys": ["Ctrl+P"] },
+            { "name": "Show or hide the Navigation Pane", "keys": ["F11"] },
+            { "name": "Show or hide a property sheet", "keys": ["F4"] },
+            { "name": "Move focus to a different pane of the window", "keys": ["F6"] },
+            { "name": "Switch between Edit and Navigation mode", "keys": ["F2"] },
+            { "name": "Open Find tab", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Open Help", "keys": ["F1"] },
+            { "name": "Exit Access", "keys": ["Alt+F4"] },
+            { "name": "Display shortcut menu for selected item", "keys": ["Shift+F10"] },
+            { "name": "Switch to Form View from Design View", "keys": ["F5"] },
+            { "name": "Open the Save As dialog", "keys": ["F12"] }
+          ]
+        },
+        {
+          "name": "Edit text and data",
+          "shortcuts": [
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] }
+          ]
+        },
+        {
+          "name": "Navigate databases",
+          "shortcuts": [
+            { "name": "Switch to next database window", "keys": ["Ctrl+F6"] },
+            { "name": "Switch to previous database window", "keys": ["Ctrl+Shift+F6"] },
+            { "name": "Close the active database window", "keys": ["Ctrl+W"] },
+            { "name": "Switch to Visual Basic Editor", "keys": ["Alt+F11"] },
+            { "name": "Display the Immediate window", "keys": ["Ctrl+G"] }
+          ]
+        },
+        {
+          "name": "Datasheet navigation",
+          "shortcuts": [
+            { "name": "Move to next field", "keys": ["Tab"] },
+            { "name": "Move to previous field", "keys": ["Shift+Tab"] },
+            { "name": "Move to first field in current record", "keys": ["Home"] },
+            { "name": "Move to last field in current record", "keys": ["End"] },
+            { "name": "Move to first record", "keys": ["Ctrl+Home"] },
+            { "name": "Move to last record", "keys": ["Ctrl+End"] },
+            { "name": "Move to same field in next record", "keys": ["Ctrl+Down"] },
+            { "name": "Move to same field in previous record", "keys": ["Ctrl+Up"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

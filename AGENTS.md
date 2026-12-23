@@ -35,6 +35,7 @@ For detailed coding conventions, see:
 
 These instruction files are automatically applied when working in their respective areas:
 
+- [Visual identity](docs/specs/visual-identity.md) – colours, type, layout, components and wording. Read it before you add or change a window
 - [Runner & Settings UI](.github/instructions/runner-settings-ui.instructions.md) – IPC contracts, schema migrations
 - [Common Libraries](.github/instructions/common-libraries.instructions.md) – ABI stability, shared code guidelines
 - [Monaco Editor](.github/instructions/monaco.instructions.md) – npm bundle rules and upgrade steps
@@ -167,6 +168,7 @@ Before finishing, verify:
 - [ ] No unintended ABI breaks or schema changes
 - [ ] IPC contracts consistent between runner and settings-ui
 - [ ] New dependencies added to `NOTICE.md`
+- [ ] Windows follow the [visual identity checklist](docs/specs/visual-identity.md#12-review-checklist)
 - [ ] PR is atomic (one logical change), with issue linked
 - [ ] Visible PR description left for the human to write; any AI text is inside `<details>`
 

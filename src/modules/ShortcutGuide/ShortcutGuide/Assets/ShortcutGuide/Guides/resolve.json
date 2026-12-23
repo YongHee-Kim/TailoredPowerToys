@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "DaVinci Resolve", "exe": ["Resolve.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Popular shortcuts",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Edit", "keys": ["F5"] },
+            { "name": "Color", "keys": ["F6"] },
+            { "name": "Fairlight", "keys": ["F7"] },
+            { "name": "Deliver", "keys": ["F8"] },
+            { "name": "Play / Pause", "keys": ["Space"] },
+            { "name": "Play Reverse", "keys": ["J"] },
+            { "name": "Stop", "keys": ["K"] },
+            { "name": "Play Forward", "keys": ["L"] },
+            { "name": "Import Media", "keys": ["Ctrl+I"] },
+            { "name": "Export / Deliver", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Save Project", "keys": ["Ctrl+S"] },
+            { "name": "Cut Clip", "keys": ["Ctrl+B"] },
+            { "name": "Blade Edit", "keys": ["Ctrl+Backslash"] },
+            { "name": "Ripple Delete", "keys": ["Shift+Delete"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Mark In", "keys": ["I"] },
+            { "name": "Mark Out", "keys": ["O"] },
+            { "name": "Marker", "keys": ["M"] },
+            { "name": "Select All", "keys": ["Ctrl+A"] },
+            { "name": "Go to Beginning", "keys": ["Home"] },
+            { "name": "Go to End", "keys": ["End"] },
+            { "name": "Snapping", "keys": ["N"] },
+            { "name": "Selection Mode", "keys": ["A"] },
+            { "name": "Trim Mode", "keys": ["T"] },
+            { "name": "Change Clip Speed", "keys": ["Ctrl+R"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Timeline navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Go to Next Frame", "keys": ["Right"] },
+            { "name": "Go to Previous Frame", "keys": ["Left"] },
+            { "name": "Jump Forward 5 Frames", "keys": ["Shift+Right"] },
+            { "name": "Jump Back 5 Frames", "keys": ["Shift+Left"] },
+            { "name": "Go to Next Clip", "keys": ["Shift+Up"] },
+            { "name": "Go to Previous Clip", "keys": ["Shift+Down"] },
+            { "name": "Go to Next Track", "keys": ["Down"] },
+            { "name": "Go to Previous Track", "keys": ["Up"] },
+            { "name": "Zoom In Timeline", "keys": ["Equals"] },
+            { "name": "Zoom Out Timeline", "keys": ["Minus"] },
+            { "name": "Full Screen Playback", "keys": ["Shift+Space"] },
+            { "name": "Go to Previous Edit Point", "keys": ["PageUp"] },
+            { "name": "Go to Next Edit Point", "keys": ["PageDown"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Delete", "keys": ["Delete"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Duplicate Clip", "keys": ["Ctrl+D"] },
+            { "name": "Render in Place", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Add Edit", "keys": ["Ctrl+Backslash"] },
+            { "name": "Append to End of Timeline", "keys": ["End"] },
+            { "name": "Replace Clip", "keys": ["R"] },
+            { "name": "Move Clip Up One Track", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Move Clip Down One Track", "keys": ["Ctrl+Shift+Down"] },
+            { "name": "Split Clip", "keys": ["Ctrl+B"] },
+            { "name": "Link Clips", "keys": ["Ctrl+L"] },
+            { "name": "Create Compound Clip", "keys": ["Ctrl+G"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Color",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Add Serial Node", "keys": ["Alt+S"] },
+            { "name": "Add Parallel Node", "keys": ["Alt+P"] },
+            { "name": "Add Layer Node", "keys": ["Alt+L"] },
+            { "name": "Select Node 1", "keys": ["1"] },
+            { "name": "Select Node 2", "keys": ["2"] },
+            { "name": "Select Node 3", "keys": ["3"] },
+            { "name": "Select Node 4", "keys": ["4"] },
+            { "name": "Select Node 5", "keys": ["5"] },
+            { "name": "Enable/Disable Current Grade", "keys": ["D"] },
+            { "name": "Preview Mode", "keys": ["Shift+W"] },
+            { "name": "Grade All Frames in Clip", "keys": ["Ctrl+D"] },
+            { "name": "Keyframe Mode", "keys": ["K"] },
+            { "name": "Select Color Wheels", "keys": ["1"] },
+            { "name": "Select Curves", "keys": ["2"] },
+            { "name": "Select Qualifier", "keys": ["3"] },
+            { "name": "Select Power Window", "keys": ["4"] },
+            { "name": "Select Tracking", "keys": ["5"] },
+            { "name": "Reset Color Grade", "keys": ["Ctrl+U"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fairlight",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Mute Track", "keys": ["M"] },
+            { "name": "Solo Track", "keys": ["S"] },
+            { "name": "Automation Mode", "keys": ["F"] },
+            { "name": "Record Arm Selected Track", "keys": ["R"] },
+            { "name": "Headphones Solo", "keys": ["H"] },
+            { "name": "Add Marker", "keys": ["Insert"] },
+            { "name": "Add Audio Track", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Bounce Mix", "keys": ["Ctrl+Shift+X"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fusion",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Switch Between Spline and Keyframes", "keys": ["K"] },
+            { "name": "Add Keyframe", "keys": ["Shift"] },
+            { "name": "View Current Tool", "keys": ["1"] },
+            { "name": "View Node Flow", "keys": ["2"] },
+            { "name": "View Keyframes", "keys": ["3"] },
+            { "name": "View Spline", "keys": ["4"] },
+            { "name": "Merge Selected Tools", "keys": ["Ctrl+N"] },
+            { "name": "Bypass Selected Tool", "keys": ["1"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Reveal in Explorer", "keys": ["Ctrl+E"] },
+            { "name": "Smart Bin", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Rename Clip", "keys": ["F2"] },
+            { "name": "Import XML / AAF", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Create New Bin", "keys": ["Ctrl+N"] },
+            { "name": "Add Clip to Timeline", "keys": ["Enter"] },
+            { "name": "Viewer Zoom In", "keys": ["Ctrl+Equals"] },
+            { "name": "Viewer Zoom Out", "keys": ["Ctrl+Minus"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deliver",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Add to Render Queue", "keys": ["Ctrl+Enter"] },
+            { "name": "Start Render", "keys": ["Ctrl+Shift+Enter"] },
+            { "name": "Select Preset", "keys": ["F2"] },
+            { "name": "Render Settings", "keys": ["Ctrl+E"] },
+            { "name": "Browse Output Location", "keys": ["Ctrl+B"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

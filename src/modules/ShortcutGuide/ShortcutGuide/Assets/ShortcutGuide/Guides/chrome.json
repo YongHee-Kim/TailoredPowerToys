@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Google Chrome", "exe": ["chrome.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Tabs and windows",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New window", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "New incognito window", "keys": ["Ctrl+Shift+N"], "essential": true },
+            { "name": "New tab", "keys": ["Ctrl+T"], "essential": true },
+            { "name": "Reopen previously closed tab", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Jump to next tab", "keys": ["Ctrl+Tab"] },
+            { "name": "Jump to previous tab", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Jump to specific tab (1–8)", "keys": ["Ctrl+1"] },
+            { "name": "Jump to rightmost tab", "keys": ["Ctrl+9"] },
+            { "name": "Open home page in current tab", "keys": ["Alt+Home"] },
+            { "name": "Open previous page in history", "keys": ["Alt+Left"] },
+            { "name": "Open next page in history", "keys": ["Alt+Right"] },
+            { "name": "Close current tab", "keys": ["Ctrl+W"] },
+            { "name": "Close current window", "keys": ["Ctrl+Shift+W"] },
+            { "name": "Move tab right", "keys": ["Ctrl+Shift+PageDown"] },
+            { "name": "Move tab left", "keys": ["Ctrl+Shift+PageUp"] },
+            { "name": "Turn full-screen mode on/off", "keys": ["F11"] },
+            { "name": "Open split view in active tab", "keys": ["Alt+Shift+N"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chrome features",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open the Chrome menu", "keys": ["Alt+F"] },
+            { "name": "Show or hide bookmarks bar", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Open Bookmarks Manager", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Open History page", "keys": ["Ctrl+H"] },
+            { "name": "Open Downloads page", "keys": ["Ctrl+J"] },
+            { "name": "Open Chrome Task Manager", "keys": ["Shift+Esc"] },
+            { "name": "Open Find Bar", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Find next match", "keys": ["Ctrl+G"] },
+            { "name": "Find previous match", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Open Developer Tools", "keys": ["Ctrl+Shift+I"], "essential": true },
+            { "name": "Open Developer Tools (alt)", "keys": ["F12"] },
+            { "name": "Clear Browsing Data", "keys": ["Ctrl+Shift+Delete"] },
+            { "name": "Open Help Center", "keys": ["F1"] },
+            { "name": "Switch user / browse as guest", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Open feedback form", "keys": ["Alt+Shift+I"] },
+            { "name": "Toggle caret browsing", "keys": ["F7"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Address bar",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Jump to address bar", "keys": ["Ctrl+L"], "essential": true },
+            { "name": "Jump to address bar (alt)", "keys": ["Alt+D"] },
+            { "name": "Add www. and .com and open in current tab", "keys": ["Ctrl+Enter"] },
+            { "name": "Add www. and .com and open in new window", "keys": ["Ctrl+Shift+Enter"] },
+            { "name": "Open new tab and search", "keys": ["Alt+Enter"] },
+            { "name": "Search from anywhere on the page", "keys": ["Ctrl+K"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Web page",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Print current page", "keys": ["Ctrl+P"] },
+            { "name": "Save current page", "keys": ["Ctrl+S"] },
+            { "name": "Reload current page", "keys": ["F5"] },
+            { "name": "Reload, ignoring cache", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Stop loading", "keys": ["Esc"] },
+            { "name": "Open file in Chrome", "keys": ["Ctrl+O"] },
+            { "name": "View page source", "keys": ["Ctrl+U"] },
+            { "name": "Bookmark current page", "keys": ["Ctrl+D"] },
+            { "name": "Bookmark all open tabs", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset zoom", "keys": ["Ctrl+0"] },
+            { "name": "Scroll down a screen", "keys": ["Space"] },
+            { "name": "Scroll up a screen", "keys": ["Shift+Space"] },
+            { "name": "Go to top of page", "keys": ["Home"] },
+            { "name": "Go to bottom of page", "keys": ["End"] },
+            { "name": "Move cursor to start of previous word", "keys": ["Ctrl+Left"] },
+            { "name": "Move cursor to next word", "keys": ["Ctrl+Right"] },
+            { "name": "Delete previous word in text field", "keys": ["Ctrl+Backspace"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

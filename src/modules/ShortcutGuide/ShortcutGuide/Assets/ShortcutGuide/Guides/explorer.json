@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "File Explorer", "exe": ["explorer.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "General",
+          "shortcuts": [
+            { "name": "Open File Explorer", "keys": ["Win+E"], "essential": true },
+            { "name": "Select the address bar", "keys": ["Alt+D", "Ctrl+L", "F4"] },
+            { "name": "Select the search box", "keys": ["Ctrl+E", "F3", "Ctrl+F"] },
+            { "name": "Refresh the window", "keys": ["F5"] },
+            { "name": "Cycle through elements in the active window", "keys": ["F6"] },
+            { "name": "Maximize or restore the active window", "keys": ["F11"] }
+          ]
+        },
+        {
+          "name": "Navigation",
+          "shortcuts": [
+            { "name": "Navigate to the previous folder", "keys": ["Alt+Left", "Backspace"] },
+            { "name": "Navigate to the next folder", "keys": ["Alt+Right"] },
+            { "name": "Move up a level in the folder path", "keys": ["Alt+Up"] }
+          ]
+        },
+        {
+          "name": "Window management",
+          "shortcuts": [
+            { "name": "Open a new window", "keys": ["Ctrl+N"] },
+            { "name": "Open a new tab", "keys": ["Ctrl+T"], "essential": true },
+            { "name": "Close the current active tab", "keys": ["Ctrl+W"] },
+            { "name": "Move to the next tab", "keys": ["Ctrl+Tab"] },
+            { "name": "Move to the previous tab", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Move to that tab number", "keys": ["Ctrl+1-9"] },
+            { "name": "Show/Hide the preview pane", "keys": ["Alt+P"] },
+            { "name": "Show/Hide the details pane", "keys": ["Alt+Shift+P"] },
+            { "name": "Resize all columns to fit text", "keys": ["Ctrl+Plus"] },
+            { "name": "Expand all folders", "keys": ["Ctrl+Shift+E"] }
+          ]
+        },
+        {
+          "name": "File management",
+          "shortcuts": [
+            { "name": "Display properties for the selected item", "keys": ["Alt+Enter"] },
+            { "name": "Delete the selected item", "keys": ["Delete", "Ctrl+D"] },
+            { "name": "Delete the selected item permanently", "keys": ["Ctrl+D"] },
+            { "name": "Create a new folder", "keys": ["Ctrl+Shift+N"], "essential": true },
+            { "name": "Rename the selected item", "keys": ["F2"] },
+            { "name": "Select multiple items", "keys": ["Ctrl+Arrows"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Notepad", "exe": ["Notepad.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "File",
+          "shortcuts": [
+            { "name": "New tab", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "New window", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Open", "keys": ["Ctrl+O"] },
+            { "name": "Save", "keys": ["Ctrl+S"] },
+            { "name": "Save As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Save all", "keys": ["Ctrl+Alt+S"] },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Close tab", "keys": ["Ctrl+W"] },
+            { "name": "Close window", "keys": ["Ctrl+Shift+W"] }
+          ]
+        },
+        {
+          "name": "Edit",
+          "shortcuts": [
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Alt+Z"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Search with Bing", "keys": ["Ctrl+E"] },
+            { "name": "Find", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Find next", "keys": ["F3"] },
+            { "name": "Find previous", "keys": ["Shift+F3"] },
+            { "name": "Replace", "keys": ["Ctrl+H"] },
+            { "name": "Go to", "keys": ["Ctrl+G"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Time/Date", "keys": ["Ctrl+F5"] }
+          ]
+        },
+        {
+          "name": "View",
+          "shortcuts": [
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset zoom", "keys": ["Ctrl+0"] }
+          ]
+        },
+        {
+          "name": "Formatting",
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Insert link", "keys": ["Ctrl+K"] },
+            { "name": "Clear formatting", "keys": ["Ctrl+Space"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

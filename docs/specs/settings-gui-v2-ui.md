@@ -26,7 +26,7 @@ Update `src/settings-ui/SettingsUI/SettingsUI.vcxproj`:
 Keep pure core files from `TS.6` (`JsonDoc`, `Hotkey`, `ModuleCatalog`, `GridLayout`, `SettingsModel`) untouched unless a tiny helper getter is needed. Add/refactor:
 
 ### 1. `Theme.h` / `Theme.cpp`
-- **Locked palette: Overseer (dark only).** NO Phosphor Green, NO Amber, NO light/dark sync, NO palette switcher, **NO CRT scanlines**.
+- **Locked palette: Overseer (dark only; a light scheme was added on 2026-12-23, see [visual-identity.md](visual-identity.md#3-colour)).** NO Phosphor Green, NO Amber, NO light/dark sync, NO palette switcher, **NO CRT scanlines**.
 - Exact tokens (single struct/table in `Theme.h`, no raw hex scattered in view code):
   - `bgVoid` = `#08111F` (`ImVec4` + `RGB(0x08, 0x11, 0x1F)` for DWM `COLORREF` — remember `COLORREF` is `0x00BBGGRR`!)
   - `bgPanel` = `#0E1B30`
@@ -99,62 +99,40 @@ Keep pure core files from `TS.6` (`JsonDoc`, `Hotkey`, `ModuleCatalog`, `GridLay
 - **State files:**
   - General: `%LOCALAPPDATA%\Microsoft\PowerToys\settings.json` (watched via `FileWatcher`, 500 ms self-write suppression, 150 ms debounce).
   - Per-module: `%LOCALAPPDATA%\Microsoft\PowerToys\<ModuleKey>\settings.json` (read all on startup & on reload; atomic write on shortcut/enum/bool edit + `RunnerLink::SendCopyDataJson` using `BuildRunnerPowertoysIpcJson`).
-  - UI state: `%LOCALAPPDATA%\Microsoft\PowerToys\SettingsUI\ui_state.json` (loaded on startup; saved atomically with 300 ms debounce on grid swap/move/reset, splitter resize, boot splash, sound, volume).
+  - UI state: `%LOCALAPPDATA%\Microsoft\PowerToys\SettingsUI\ui_state.json` (loaded on startup; saved atomically with 300 ms debounce on module order change/reset, boot splash, sound, volume).
 - **Idle CPU & Animations:**
   - `io.IniFilename = nullptr; io.LogFilename = nullptr;`
   - Low-CPU `MsgWaitForMultipleObjects` loop (wait when idle, wake on Win32 input/timers/watcher/active capture timeout/toast/animation).
   - Check `SPI_GETCLIENTAREAANIMATION` (if disabled, animations are instant).
   - Optional 600 ms boot splash (OFF by default; any key/click skips immediately).
-  - Keep a brief bottom-right toast banner (e.g., `MODULE NOT INSTALLED`, `SAVED`, `WRITE FAILED`) that auto-dismisses after ~2.2 s and stops requesting frames once expired.
+  - Keep a brief bottom-right toast banner above the footer (e.g., `This module is not installed`, `Saved`, `Couldn't save`) that auto-dismisses after ~2.2 s and stops requesting frames once expired.
 
 ### 7. Views (`src/settings-ui/SettingsUI/Views/`)
-1. **`MenuBar.cpp`**:
-   - Top-level menus **ONLY**: `Main` and `About`.
-   - `Main`:
-     - `Open settings.json`
-     - `Open settings folder` (`%LOCALAPPDATA%\Microsoft\PowerToys\`)
-     - `Appearance ▸`: `Boot splash` (checkbox), separator, `Sound effects` (checkbox), `Volume` slider (`0–100`)
-     - `Reset grid layout`
-     - separator
-     - `Close PowerToys`
-   - `About`: opens `AboutModal`.
-2. **`ShortcutLedger.cpp`** (Left panel — draggable splitter clamped `[320, 520] × scale`):
-   - Header: `SHORTCUT LEDGER` (`displayFont`) + `ui_keycap` icon.
-   - Filter input (`Ctrl+F` focuses) matching module name, action label, or chord display string.
-   - `⚠ N CONFLICTS` toggle pill (shown when `internalConflicts > 0`; click toggles conflict-only filter) + active module filter chip (`<ModuleName> ×`) when filtered from a tile's `Show shortcuts` context menu.
-   - Grouped by module (in catalog order), showing module `IconAtlas` icon + name + subtle `ON`/`OFF`/`NOT INSTALLED` pip (and `"No shortcuts"` muted line for `Awake`, `File Explorer`, `PowerRename`, `Image Resizer` when matching filter).
-   - Row rendering:
-     - **Chord row:** action label + clickable keycap chip button (`[WIN] [CTRL] [T]` or `[ — UNASSIGNED — ]`). Clicking or pressing Enter starts `HotkeyCapture` (shows `> PRESS NEW SHORTCUT_` with blinking `_` cursor capped at 10 s so idle CPU stays 0!). Plays `UiCaptureStart` / `UiCaptureSaved` / `UiCancel` / `UiError`. Conflict badge (`ui_warning` + tooltip) for internal clashes and system `RegisterHotKey` clashes. Right-click context menu: `Reset to default`, `Clear`.
-     - **Enum row (`GrabAndMove`):** compact Overseer dropdown combo (`Alt`/`Win`, `Ctrl`/`Shift`/`Off`).
-     - **Bool row (`Shortcut Guide`):** checkbox (`Hold Win key to open`).
-   - Dim rows when module is `OFF`; disable editing (read-only) when module is `NOT INSTALLED`.
-   - On every commit: read latest `<ModuleKey>\settings.json`, patch via `WriteModuleHotkeyInJson` / `Int` / `Bool`, write atomically, push `BuildRunnerPowertoysIpcJson` via `RunnerLink::SendCopyDataJson`, recompute conflicts, show brief status toast (`SAVED` or `WRITE FAILED`).
-3. **`StatusGrid.cpp`** (Right panel — **NO individual module settings pages!**):
-   - Header: `STATUS` (`displayFont`) + `<built> / 14 INSTALLED` summary.
-   - **4×4 grid** of 16 **identical-size square tiles** (`side = max(88 * scale, floor(min((avail.x - gap*3)/4, (avail.y - gap*3)/4)))`), centered horizontally and vertically; scrollable if viewport is too small.
-   - Tile visuals (Overseer):
-     - **ON:** filled `fgPrimary` (`#F5C518`), subtle 2 px outer glow at 25% alpha, icon + uppercase name + `[ ONLINE ]` in `bgVoid` (`#08111F`). Color Picker droplet renders `#005CE6`!
-     - **OFF:** filled `bgRaised` (`#152742`), 1 px `lineDim` border, icon + name + `[ OFFLINE ]` in `fgMid` (`#8FA8CC`). Color Picker droplet renders `#38B6FF`!
-     - **NOT INSTALLED:** `bgPanel` fill, dashed `lineDim` border, icon at 35% alpha, name dimmed, `[ NOT INSTALLED ]` in `stateWarn` (`#FF9F43`).
-     - **Empty slot:** faint dotted `lineDim` outline (drop target only).
-     - **Keyboard focus:** 2 px `fgHot` (`#FFF1B0`) focus ring.
-     - **Error pip:** `stateError` border + tooltip on last write failure.
-   - Interactions (use `InvisibleButton` + explicit `draggedThisPress` guard so dragging NEVER toggles!):
-     - Left click release (without drag): toggle enabled (`ReadFileUtf8` → `ToggleModuleInJson` → mark self-write → `WriteFileUtf8Atomic` → mark self-write → `SendReloadSettingsCommand()`), play `UiTileOn`/`UiTileOff`. Clicking a `NOT INSTALLED` tile does not toggle; shows toast `MODULE NOT INSTALLED` + plays `UiError`.
-     - Drag-and-drop (`BeginDragDropSource(SourceNoPreviewTooltip)` payload `"TPT_TILE"` = `int slotIndex`): draws translucent ghost tile on `GetForegroundDrawList()` + dashed `fgHot` outline on hovered drop cell; dropping swaps via `SwapGridSlots`, saves `ui_state.json` (debounced), plays `UiDragPickup`/`UiDropSwap`.
-     - Right-click / Shift+F10 / Menu key opens context menu (**NO `Go to settings` page**):
-       - `Turn on` / `Turn off` (disabled if not installed)
-       - `Show shortcuts` (sets ledger module filter!)
-       - separator
-       - `Move to ▸` (4×4 mini-grid picker)
-       - `Reset position`
-       - separator
-       - `Open module settings.json`
-       - `Open module log folder` (if exists)
-     - Keyboard: Arrow keys move focus, `Space`/`Enter` toggles, `Ctrl+Arrow` swaps focused tile with neighbor.
-     - Hover tooltip: module description, shortcut summary, install state.
-4. **`AboutModal.cpp`**:
-   - Centered Overseer terminal modal: `"TAILOR-TEC INDUSTRIES — UNIFIED UTILITY TERMINAL"`, version (`get_product_version()`), target `Windows 11 (x64 / ARM64) — Pure Native C++23`, `<built> / 14 MODULES INSTALLED`, Dear ImGui credit (`ImGui::GetVersion()`), embedded fonts credit (`Share Tech Mono`, `VT323` — SIL OFL 1.1), and `[ CLOSE ]` button.
+The look is defined in [visual-identity.md](visual-identity.md). The window has the same frame as the [Shortcut Guide](shortcut-guide.md). Both take their sizes and the column layout from `PanelLayout.h`, so change them there. Default size `1240×740`, minimum `860×600` logical pixels.
+
+1. **`HeaderFooter.cpp`**:
+   - Header (48 px): the `Main` and `About` menus, a search box, and `Conflicts: N` at the right edge when there are any (click to show only those rows).
+   - `Main`: `Open settings.json`, `Open settings folder`, `Appearance ▸` (boot splash, sound effects, volume, language), `Reset module order`, `Close PowerToys`.
+   - `About`: `Update`, `About Tailored PowerToys`.
+   - Search (`Ctrl+F`): every word must match the module name, the action or the keys. `ctrl+shift s` is three words.
+   - Footer (36 px): a hint at the left and `Reset keymap to default` at the right.
+2. **`ModuleList.cpp`** (left, fixed 232 px, not resizable):
+   - One 32 px row per module: icon, name, switch. No state text. On = `fgHot` text and a yellow switch, off = `fgMid`, not installed = dimmed without a switch.
+   - Click, `Space` or `Enter` toggles (`ToggleModuleSlot`, `UiTileOn`/`UiTileOff`). A module that is not installed shows the toast `This module is not installed`.
+   - Drag changes the order (`MoveGridSlot`, saved as `grid` in `ui_state.json`). The shortcuts at the right follow the same order.
+   - Right-click shows one item, `Go To Settings`. It is disabled until the module has a settings page.
+   - Tooltip: description, not-installed note, last write error.
+3. **`ShortcutPanel.cpp`** (right):
+   - All shortcuts, grouped by module, in up to three balanced columns. No tabs. Modules without shortcuts have no group. Rows of a module that is off are dimmed but editable; rows of a module that is not installed are disabled.
+   - **Chord row:** click to capture (`UiCaptureStart`), then press the keys. `Esc` cancels, `Backspace` clears, a second click cancels.
+   - **Enum row:** click for a list. **Bool row:** click to switch.
+   - A reset icon appears on every row that differs from its default.
+   - Red keys and `ui_warning`: another row uses the same keys. Orange: `RegisterHotKey` reports that the keys are taken.
+   - On every commit: read the latest `<ModuleKey>\settings.json`, patch it, write atomically, push it with `RunnerLink::SendCopyDataJson`, recompute conflicts, show a toast. An existing file that can't be read is never replaced.
+4. **`ResetKeymapModal.cpp`**: reloads from disk, then lists every row that differs from its default (`Shortcut`, `Now`, `Default`) with `Cancel` (focused) and `Reset`. `Esc` cancels. `ResetKeymapToDefault` writes only the modules that changed and keeps their other settings.
+5. **`Overlays.cpp`**: toast and boot splash. **`Widgets.cpp`**: keycaps, switch, headings, dialogs and buttons, shared with module windows.
+6. **`AboutModal.cpp`**: brand line, version, supported Windows, number of installed modules, credits for Dear ImGui and the fonts, and `Close`.
+7. **`UpdateModal.cpp`**: installed and latest version, one line that says what is happening, a progress bar while downloading, and the release notes without Markdown marks. `Check again` and `View on GitHub` at the left, `Close` (`Cancel` while busy) at the right. `Download and install` is the main action; `Reinstall` is a plain button.
 
 ## Verification (Worker)
 Build ONLY `SettingsUI.vcxproj` in `x64 Debug` (do NOT touch `PowerToys.slnx` or rebuild `src/common/`):

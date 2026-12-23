@@ -2,6 +2,8 @@
 
 Committed asset package for `PowerToys.Settings.exe` (`TS.5` icon deliverables).
 
+The rules for using these icons, colours and fonts are in [visual-identity.md](../../../../docs/specs/visual-identity.md).
+
 ## Locked Visual Decisions (2026-12-21)
 
 - **Theme / palette:** **Overseer** (dark only, single locked palette — no multi-palette switcher):

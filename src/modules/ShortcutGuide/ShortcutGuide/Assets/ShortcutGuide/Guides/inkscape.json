@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Inkscape", "exe": ["inkscape.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Selector tool", "keys": ["S"] },
+            { "name": "Node tool", "keys": ["N"] },
+            { "name": "Rectangle tool", "keys": ["R"] },
+            { "name": "Ellipse / arc tool", "keys": ["E"] },
+            { "name": "Spiral tool", "keys": ["I"] },
+            { "name": "Pencil (Freehand) tool", "keys": ["P"] },
+            { "name": "Calligraphy tool", "keys": ["C"] },
+            { "name": "Text tool", "keys": ["T"] },
+            { "name": "Dropper tool", "keys": ["D"] },
+            { "name": "Paint Bucket tool", "keys": ["U"] },
+            { "name": "Tweak tool", "keys": ["W"] },
+            { "name": "Spray tool", "keys": ["A"] },
+            { "name": "Eraser tool", "keys": ["Shift+E"] },
+            { "name": "Measure tool", "keys": ["M"] },
+            { "name": "Zoom tool", "keys": ["Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dialogs",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Fill and Stroke", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Swatches", "keys": ["Ctrl+Shift+W"] },
+            { "name": "Text and Font", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Transform", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Layers and Objects", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Symbols", "keys": ["Ctrl+Shift+Y"] },
+            { "name": "Align and Distribute", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Object Properties", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Undo History", "keys": ["Ctrl+Shift+H"] },
+            { "name": "XML Editor", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Selectors and CSS", "keys": ["Ctrl+Shift+Q"] },
+            { "name": "Document Properties", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Inkscape Preferences", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Export", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Find and Replace", "keys": ["Ctrl+F"] },
+            { "name": "Toggle dialog visibility", "keys": ["F12"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "File",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New document", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "Open from template", "keys": ["Ctrl+Alt+N"] },
+            { "name": "Open document", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Save", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Save a copy", "keys": ["Ctrl+Alt+Shift+S"] },
+            { "name": "Import", "keys": ["Ctrl+I"] },
+            { "name": "Export", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Quit Inkscape", "keys": ["Ctrl+Q"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Window",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle rulers", "keys": ["Ctrl+R"] },
+            { "name": "Toggle scrollbars", "keys": ["Ctrl+B"] },
+            { "name": "Toggle palette", "keys": ["Alt+Shift+P"] },
+            { "name": "Toggle full-screen", "keys": ["F11"] },
+            { "name": "Toggle toolbars", "keys": ["Shift+F11"] },
+            { "name": "Main menu", "keys": ["F10"] },
+            { "name": "Context menu", "keys": ["Shift+F10"] },
+            { "name": "Close document window", "keys": ["Ctrl+W Ctrl+F4"] },
+            { "name": "Next document window", "keys": ["Ctrl+Tab"] },
+            { "name": "Previous document window", "keys": ["Ctrl+Shift+Tab"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Copy selection", "keys": ["Ctrl+C"] },
+            { "name": "Cut selection", "keys": ["Ctrl+X"] },
+            { "name": "Paste clipboard", "keys": ["Ctrl+V"] },
+            { "name": "Paste in place", "keys": ["Ctrl+Alt+V"] },
+            { "name": "Paste style", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Duplicate selection", "keys": ["Ctrl+D"] },
+            { "name": "Duplicate and transform", "keys": ["Ctrl+Alt+D"] },
+            { "name": "Reapply transform", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Clone object", "keys": ["Alt+D"] },
+            { "name": "Unlink clone", "keys": ["Alt+Shift+D"] },
+            { "name": "Select original", "keys": ["Shift+D"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Layers",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Create new layer", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Move to layer above", "keys": ["Shift+PageUp"] },
+            { "name": "Move to layer below", "keys": ["Shift+PageDown"] },
+            { "name": "Raise layer", "keys": ["Ctrl+Shift+PageUp"] },
+            { "name": "Lower layer", "keys": ["Ctrl+Shift+PageDown"] },
+            { "name": "Raise layer to top", "keys": ["Ctrl+Shift+Home"] },
+            { "name": "Lower layer to bottom", "keys": ["Ctrl+Shift+End"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Object",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Group selected objects", "keys": ["Ctrl+G"] },
+            { "name": "Ungroup selected groups", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Set clip", "keys": ["Ctrl+M"] },
+            { "name": "Release clip", "keys": ["Alt+M"] },
+            { "name": "Raise selection to top", "keys": ["Home"] },
+            { "name": "Lower selection to bottom", "keys": ["End"] },
+            { "name": "Raise selection one step", "keys": ["PageUp"] },
+            { "name": "Lower selection one step", "keys": ["PageDown"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Path",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Convert object to path", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Convert stroke to path", "keys": ["Ctrl+Alt+C"] },
+            { "name": "Combine paths", "keys": ["Ctrl+K"] },
+            { "name": "Break paths apart", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Simplify", "keys": ["Ctrl+L"] },
+            { "name": "Create dynamic offset", "keys": ["Ctrl+J"] },
+            { "name": "Create linked offset", "keys": ["Ctrl+Alt+J"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "OneNote", "exe": ["onenote.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open notebook", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Open a new OneNote window", "keys": ["Ctrl+M"] },
+            { "name": "Create a Quick Note", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Dock the OneNote window", "keys": ["Ctrl+Alt+D"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Select all on page", "keys": ["Ctrl+A"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste text only", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Check spelling", "keys": ["F7"] },
+            { "name": "Print current page", "keys": ["Ctrl+P"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Format",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"], "essential": true },
+            { "name": "Italic", "keys": ["Ctrl+I"], "essential": true },
+            { "name": "Underline", "keys": ["Ctrl+U"], "essential": true },
+            { "name": "Strikethrough", "keys": ["Alt+Minus"] },
+            { "name": "Superscript", "keys": ["Ctrl+Shift+Plus"] },
+            { "name": "Subscript", "keys": ["Ctrl+Shift+Minus"] },
+            { "name": "Highlight selected text", "keys": ["Ctrl+Alt+H"] },
+            { "name": "Insert hyperlink", "keys": ["Ctrl+K"] },
+            { "name": "Bulleted list", "keys": ["Ctrl+."] },
+            { "name": "Numbered list", "keys": ["Ctrl+/"] },
+            { "name": "Apply Heading 1", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Apply Heading 2", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Apply Heading 3", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Clear all formatting", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Align left", "keys": ["Ctrl+L"] },
+            { "name": "Align right", "keys": ["Ctrl+R"] },
+            { "name": "Copy formatting", "keys": ["Ctrl+Alt+C"] },
+            { "name": "Paste formatting", "keys": ["Ctrl+Alt+V"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Insert",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Insert current date", "keys": ["Alt+Shift+D"] },
+            { "name": "Insert current time", "keys": ["Alt+Shift+T"] },
+            { "name": "Insert current date and time", "keys": ["Alt+Shift+F"] },
+            { "name": "Start math equation", "keys": ["Alt+="] },
+            { "name": "Insert line break", "keys": ["Shift+Enter"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tags",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "To Do tag", "keys": ["Ctrl+1"] },
+            { "name": "Important tag", "keys": ["Ctrl+2"] },
+            { "name": "Question tag", "keys": ["Ctrl+3"] },
+            { "name": "Remember for later tag", "keys": ["Ctrl+4"] },
+            { "name": "Definition tag", "keys": ["Ctrl+5"] },
+            { "name": "Remove all note tags", "keys": ["Ctrl+0"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pages and sections",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Add a new page", "keys": ["Ctrl+N"] },
+            { "name": "Create a new section", "keys": ["Ctrl+T"] },
+            { "name": "Go to next section", "keys": ["Ctrl+Tab"] },
+            { "name": "Go to previous section", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Next page in section", "keys": ["Ctrl+PageDown"] },
+            { "name": "Previous page in section", "keys": ["Ctrl+PageUp"] },
+            { "name": "First page in section", "keys": ["Alt+Home"] },
+            { "name": "Last page in section", "keys": ["Alt+End"] },
+            { "name": "Enable or disable full page view", "keys": ["F11"] },
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Search all notebooks", "keys": ["Ctrl+E"], "essential": true },
+            { "name": "Search current page", "keys": ["Ctrl+F"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

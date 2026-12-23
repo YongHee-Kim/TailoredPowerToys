@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Figma", "exe": ["figma.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Essentials",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Show / Hide UI", "keys": ["Ctrl+\\"] },
+            { "name": "Pick color", "keys": ["Ctrl+C"] },
+            { "name": "Quick actions", "keys": ["Ctrl+/"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move tool", "keys": ["V"] },
+            { "name": "Frame tool", "keys": ["F"] },
+            { "name": "Pen tool", "keys": ["P"] },
+            { "name": "Pencil tool", "keys": ["Shift+P"] },
+            { "name": "Text tool", "keys": ["T"] },
+            { "name": "Rectangle tool", "keys": ["R"] },
+            { "name": "Ellipse tool", "keys": ["O"] },
+            { "name": "Line tool", "keys": ["L"] },
+            { "name": "Arrow tool", "keys": ["Shift+L"] },
+            { "name": "Add comment", "keys": ["C"] },
+            { "name": "Pick color", "keys": ["I"] },
+            { "name": "Slice cool", "keys": ["S"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "View",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Show / Hide UI", "keys": ["Ctrl+\\"] },
+            { "name": "Multiplayer cursors", "keys": ["Alt+Ctrl+\\"] },
+            { "name": "Rulers", "keys": ["Shift+R"] },
+            { "name": "Outlines", "keys": ["Ctrl+O"] },
+            { "name": "Pixel preview", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Layout grids", "keys": ["Shift+G"] },
+            { "name": "Pixel grid", "keys": ["Shift+`"] },
+            { "name": "Open layers panel", "keys": ["Alt+1"] },
+            { "name": "Open assets panel", "keys": ["Alt+2"] },
+            { "name": "Open design panel", "keys": ["Alt+8"] },
+            { "name": "Open prototype panel", "keys": ["Alt+9"] },
+            { "name": "Open inspect panel", "keys": ["Alt+0"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zoom",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Zoom out", "keys": ["Minus"] },
+            { "name": "Zoom to 100%", "keys": ["Shift+0"] },
+            { "name": "Zoom to fit", "keys": ["Shift+1"] },
+            { "name": "Zoom to selection", "keys": ["Shift+2"] },
+            { "name": "Zoom to previous frame", "keys": ["Shift+N"] },
+            { "name": "Zoom to next frame", "keys": ["N"] },
+            { "name": "Previous page", "keys": ["PageUp"] },
+            { "name": "Next page", "keys": ["PageDown"] },
+            { "name": "Find previous frame", "keys": ["Home"] },
+            { "name": "Find next frame", "keys": ["End"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] },
+            { "name": "Create link", "keys": ["Ctrl+K"] },
+            { "name": "Strikethrough", "keys": ["Shift+Ctrl+X"] },
+            { "name": "Turn into a list", "keys": ["Shift+Ctrl+7"] },
+            { "name": "Text align left", "keys": ["Alt+Ctrl+L"] },
+            { "name": "Text align center", "keys": ["Alt+Ctrl+T"] },
+            { "name": "Text align right", "keys": ["Alt+Ctrl+R"] },
+            { "name": "Text align justified", "keys": ["Alt+Ctrl+J"] },
+            { "name": "Adjust font size", "keys": ["Shift+Ctrl"] },
+            { "name": "Adjust font weight", "keys": ["Alt+Ctrl"] },
+            { "name": "Adjust letter spacing", "keys": ["Alt"] },
+            { "name": "Adjust line height", "keys": ["Shift+Alt"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shape",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Pen", "keys": ["P"] },
+            { "name": "Pencil", "keys": ["Shift+P"] },
+            { "name": "Paint bucket", "keys": ["B"] },
+            { "name": "Bend tool", "keys": ["Ctrl"] },
+            { "name": "Remove fill", "keys": ["Alt+/"] },
+            { "name": "Remove stroke", "keys": ["Slash"] },
+            { "name": "Swap fill and stroke", "keys": ["Shift+X"] },
+            { "name": "Outline stroke", "keys": ["Shift+Ctrl+O"] },
+            { "name": "Flatten selection", "keys": ["Ctrl+E"] },
+            { "name": "Join selection", "keys": ["Ctrl+J"] },
+            { "name": "Smooth join selection", "keys": ["Shift+Ctrl+J"] },
+            { "name": "Delete and heal selection", "keys": ["Shift+Delete"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selection",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Select inverse", "keys": ["Shift+Ctrl+A"] },
+            { "name": "Select none", "keys": ["Esc"] },
+            { "name": "Select children", "keys": ["Enter"] },
+            { "name": "Select parent", "keys": ["Shift+Enter"] },
+            { "name": "Select next sibling", "keys": ["Tab"] },
+            { "name": "Select previous sibling", "keys": ["Shift+Tab"] },
+            { "name": "Group selections", "keys": ["Ctrl+G"] },
+            { "name": "Ungroup selection", "keys": ["Shift+Ctrl+G"] },
+            { "name": "Frame selection", "keys": ["Alt+Ctrl+G"] },
+            { "name": "Show / Hide selection", "keys": ["Shift+Ctrl+H"] },
+            { "name": "Lock / Unlock selection", "keys": ["Shift+Ctrl+L"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cursor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Measure to selection (while pointing)", "keys": ["Alt"] },
+            { "name": "Duplicate selection (while moving)", "keys": ["Alt"] },
+            { "name": "Resize from center (while dragging)", "keys": ["Alt"] },
+            { "name": "Resize proportionally (while dragging)", "keys": ["Shift"] },
+            { "name": "Move while resizing (while dragging)", "keys": ["Space"] },
+            { "name": "Ignore constraints (frames only, while dragging)", "keys": ["Ctrl"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste over selection", "keys": ["Shift+Ctrl+V"] },
+            { "name": "Duplicate", "keys": ["Ctrl+D"] },
+            { "name": "Rename selection", "keys": ["Ctrl+R"] },
+            { "name": "Export", "keys": ["Shift+Ctrl+E"] },
+            { "name": "Copy properties", "keys": ["Alt+Ctrl+C"] },
+            { "name": "Paste properties", "keys": ["Alt+Ctrl+V"] },
+            { "name": "Copy as PNG", "keys": ["Shift+Ctrl+C"] },
+            { "name": "Copy Page Link to Clipboard", "keys": ["Ctrl+L"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transform",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Flip horizontal", "keys": ["Shift+H"] },
+            { "name": "Flip vertical", "keys": ["Shift+V"] },
+            { "name": "Use a mask", "keys": ["Ctrl+Ctrl+M"] },
+            { "name": "Edit shape or image", "keys": ["Enter"] },
+            { "name": "Place image", "keys": ["Shift+Ctrl+K"] },
+            { "name": "Set opacity to 10", "keys": ["1"] },
+            { "name": "Set opacity to 50", "keys": ["5"] },
+            { "name": "Set opacity to 100", "keys": ["0"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arrange",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bring forward", "keys": ["Ctrl+]"] },
+            { "name": "Send backward", "keys": ["Ctrl+["] },
+            { "name": "Bring to front", "keys": ["Alt+Ctrl+["] },
+            { "name": "Send to back", "keys": ["Alt+Ctrl+]"] },
+            { "name": "Align left", "keys": ["Alt+A"] },
+            { "name": "Align right", "keys": ["Alt+D"] },
+            { "name": "Align top", "keys": ["Alt+W"] },
+            { "name": "Align bottom", "keys": ["Alt+S"] },
+            { "name": "Tidy up", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Add auto layout", "keys": ["Shift+A"] },
+            { "name": "Remove auto layout", "keys": ["Alt+Shift+A"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Components",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Show assets", "keys": ["Alt+2"] },
+            { "name": "Team library", "keys": ["Alt+Ctrl+O"] },
+            { "name": "Create component", "keys": ["Alt+Ctrl+K"] },
+            { "name": "Detach intense", "keys": ["Alt+Ctrl+B"] },
+            { "name": "Swap component instance", "keys": ["Alt"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

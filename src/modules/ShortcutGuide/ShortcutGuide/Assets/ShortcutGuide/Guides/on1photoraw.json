@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "ON1 Photo RAW", "exe": ["ON1PhotoRAW.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Module navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Browse", "keys": ["G"] },
+            { "name": "Develop", "keys": ["D"] },
+            { "name": "Effects", "keys": ["S"] },
+            { "name": "Portrait", "keys": ["I"] },
+            { "name": "Local Adjustments", "keys": ["A"] },
+            { "name": "Resize", "keys": ["Y"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "File operations",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Quick export", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Quit", "keys": ["Ctrl+Q"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Image navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"], "essential": true },
+            { "name": "Zoom out", "keys": ["Ctrl+-"], "essential": true },
+            { "name": "Fit to screen", "keys": ["Ctrl+0"] },
+            { "name": "Zoom to 100%", "keys": ["Ctrl+Alt+0"] },
+            { "name": "Pan photo", "keys": ["Space"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "View",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Grid view", "keys": ["G"] },
+            { "name": "Photo view", "keys": ["E"] },
+            { "name": "Filmstrip view", "keys": ["F"] },
+            { "name": "Compare view", "keys": ["C"] },
+            { "name": "Hide/show all panels", "keys": ["Tab"] },
+            { "name": "Hide right panel", "keys": ["Ctrl+Right"] },
+            { "name": "Hide left panel", "keys": ["Ctrl+Left"] },
+            { "name": "Split-screen compare", "keys": ["Ctrl+Y"] },
+            { "name": "Toggle original view", "keys": ["\\"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Browse module",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Browse a folder", "keys": ["Ctrl+B"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Deselect all", "keys": ["Ctrl+D"] },
+            { "name": "Search", "keys": ["Ctrl+F"] },
+            { "name": "Enable filters", "keys": ["Ctrl+L"] },
+            { "name": "Increase thumbnail size", "keys": ["Plus"] },
+            { "name": "Decrease thumbnail size", "keys": ["-"] },
+            { "name": "Set rating 1", "keys": ["1"] },
+            { "name": "Set rating 2", "keys": ["2"] },
+            { "name": "Set rating 3", "keys": ["3"] },
+            { "name": "Set rating 4", "keys": ["4"] },
+            { "name": "Set rating 5", "keys": ["5"] },
+            { "name": "Mark as liked", "keys": ["P"] },
+            { "name": "Mark as disliked", "keys": ["X"] },
+            { "name": "Clear like/dislike", "keys": ["U"] },
+            { "name": "Delete", "keys": ["Delete"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Editing settings",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Rotate 90° clockwise", "keys": ["Ctrl+]"] },
+            { "name": "Rotate 90° counter-clockwise", "keys": ["Ctrl+["] },
+            { "name": "Reset all settings", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Copy settings", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Paste settings", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Sync settings", "keys": ["Alt+Shift+S"] },
+            { "name": "Create version", "keys": ["Ctrl+'"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Crop", "keys": ["C"] },
+            { "name": "Adjustment brush", "keys": ["K"] },
+            { "name": "Adjustable gradient", "keys": ["Shift+K"] },
+            { "name": "Perfect Eraser", "keys": ["Q"] },
+            { "name": "Retouch brush", "keys": ["R"] },
+            { "name": "Clone stamp", "keys": ["S"] },
+            { "name": "Masking brush", "keys": ["B"] },
+            { "name": "Gradient mask", "keys": ["M"] },
+            { "name": "Refine mask", "keys": ["N"] },
+            { "name": "Zoom/Pan tool", "keys": ["Z"] },
+            { "name": "Move/Transform tool", "keys": ["V"] },
+            { "name": "Text tool", "keys": ["T"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Brush adjustments",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bigger brush", "keys": ["]"] },
+            { "name": "Smaller brush", "keys": ["["] },
+            { "name": "Increase brush feather", "keys": ["Shift+]"] },
+            { "name": "Decrease brush feather", "keys": ["Shift+["] },
+            { "name": "Increase brush opacity", "keys": ["Alt+]"] },
+            { "name": "Decrease brush opacity", "keys": ["Alt+["] },
+            { "name": "Toggle Perfect Brush", "keys": ["Ctrl+R"] },
+            { "name": "Toggle paint-in/paint-out", "keys": ["Shift+X"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Masking",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Invert mask", "keys": ["Ctrl+I"] },
+            { "name": "Show/hide mask", "keys": ["O"] },
+            { "name": "Show clipping", "keys": ["J"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

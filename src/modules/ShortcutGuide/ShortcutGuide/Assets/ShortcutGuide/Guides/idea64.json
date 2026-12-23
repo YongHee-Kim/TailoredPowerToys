@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "IntelliJ IDEA", "exe": ["idea64.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Top shortcuts",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Find Action", "keys": ["Ctrl+Shift+A"], "essential": true },
+            { "name": "Show Project window", "keys": ["Alt+1"] },
+            { "name": "Show Intention Actions", "keys": ["Alt+Enter"], "essential": true },
+            { "name": "Recent Files", "keys": ["Ctrl+E"] },
+            { "name": "Find Usages", "keys": ["Alt+F7"] },
+            { "name": "Settings", "keys": ["Ctrl+Alt+S"] },
+            { "name": "Generate", "keys": ["Alt+Insert"] },
+            { "name": "Refactor This", "keys": ["Ctrl+Alt+Shift+T"] },
+            { "name": "Reformat Code", "keys": ["Ctrl+Alt+L"] },
+            { "name": "Build Project", "keys": ["Ctrl+F9"] },
+            { "name": "Rebuild", "keys": ["Ctrl+Shift+F9"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Basic editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste from history", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Save All", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Duplicate Line or Selection", "keys": ["Ctrl+D"] },
+            { "name": "Delete Line", "keys": ["Ctrl+Y"] },
+            { "name": "Join Lines", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Toggle Case", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Auto-Indent Lines", "keys": ["Ctrl+Alt+I"] },
+            { "name": "Start New Line", "keys": ["Shift+Enter"] },
+            { "name": "Start New Line Before Current", "keys": ["Ctrl+Alt+Enter"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caret navigation and selection",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move caret to previous word", "keys": ["Ctrl+Left"] },
+            { "name": "Move caret to next word", "keys": ["Ctrl+Right"] },
+            { "name": "Move caret to line start", "keys": ["Home"] },
+            { "name": "Move caret to line end", "keys": ["End"] },
+            { "name": "Move caret to text start", "keys": ["Ctrl+Home"] },
+            { "name": "Move caret to text end", "keys": ["Ctrl+End"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Extend selection", "keys": ["Ctrl+W"] },
+            { "name": "Shrink selection", "keys": ["Ctrl+Shift+W"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Code completion and assistance",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Basic completion", "keys": ["Ctrl+Space"] },
+            { "name": "Type-matching completion", "keys": ["Ctrl+Shift+Space"] },
+            { "name": "Complete current statement", "keys": ["Ctrl+Shift+Enter"] },
+            { "name": "Parameter info", "keys": ["Ctrl+P"] },
+            { "name": "Quick documentation", "keys": ["Ctrl+Q"] },
+            { "name": "Move statement up", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Move statement down", "keys": ["Ctrl+Shift+Down"] },
+            { "name": "Move line up", "keys": ["Alt+Shift+Up"] },
+            { "name": "Move line down", "keys": ["Alt+Shift+Down"] },
+            { "name": "Comment with line comment", "keys": ["Ctrl+Slash"] },
+            { "name": "Comment with block comment", "keys": ["Ctrl+Shift+Slash"] },
+            { "name": "Surround with", "keys": ["Ctrl+Alt+T"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Find everything",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Find", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Find Next", "keys": ["F3"] },
+            { "name": "Find Previous", "keys": ["Shift+F3"] },
+            { "name": "Replace", "keys": ["Ctrl+R"] },
+            { "name": "Find in Files", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Replace in Files", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Go to File", "keys": ["Ctrl+Shift+N"] },
+            { "name": "File Structure", "keys": ["Ctrl+F12"] },
+            { "name": "Go to Symbol", "keys": ["Ctrl+Alt+Shift+N"] },
+            { "name": "Find Action", "keys": ["Ctrl+Shift+A"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigate from symbols",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Find Usages", "keys": ["Alt+F7"] },
+            { "name": "Go to Declaration or Usages", "keys": ["Ctrl+B"] },
+            { "name": "Go to Type Declaration", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Go to Super Method", "keys": ["Ctrl+U"] },
+            { "name": "Go to Implementation", "keys": ["Ctrl+Alt+B"] },
+            { "name": "Go to Test", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Highlight Usages in File", "keys": ["Ctrl+Shift+F7"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Run and debug",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Run context configuration", "keys": ["Shift+F10"] },
+            { "name": "Run", "keys": ["Alt+Shift+F10"] },
+            { "name": "Debug context configuration", "keys": ["Shift+F9"] },
+            { "name": "Debug", "keys": ["Alt+Shift+F9"] },
+            { "name": "Stop", "keys": ["Ctrl+F2"] },
+            { "name": "Resume Program", "keys": ["F9"] },
+            { "name": "Step Over", "keys": ["F8"] },
+            { "name": "Step Into", "keys": ["F7"] },
+            { "name": "Step Out", "keys": ["Shift+F8"] },
+            { "name": "Run To Cursor", "keys": ["Alt+F9"] },
+            { "name": "Evaluate Expression", "keys": ["Alt+F8"] },
+            { "name": "Toggle Line Breakpoint", "keys": ["Ctrl+F8"] },
+            { "name": "View Breakpoints", "keys": ["Ctrl+Shift+F8"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Refactorings",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Rename", "keys": ["Shift+F6"] },
+            { "name": "Change Signature", "keys": ["Ctrl+F6"] },
+            { "name": "Inline", "keys": ["Ctrl+Alt+N"] },
+            { "name": "Move", "keys": ["F6"] },
+            { "name": "Extract Method", "keys": ["Ctrl+Alt+M"] },
+            { "name": "Introduce Field", "keys": ["Ctrl+Alt+F"] },
+            { "name": "Introduce Parameter", "keys": ["Ctrl+Alt+P"] },
+            { "name": "Introduce Variable", "keys": ["Ctrl+Alt+V"] },
+            { "name": "Safe Delete", "keys": ["Alt+Delete"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Version control",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "VCS Operations Popup", "keys": ["Alt+Tilde"] },
+            { "name": "Commit", "keys": ["Ctrl+K"] },
+            { "name": "Update Project", "keys": ["Ctrl+T"] },
+            { "name": "Push", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Rollback", "keys": ["Ctrl+Alt+Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tool windows",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Hide Active Tool Window", "keys": ["Shift+Esc"] },
+            { "name": "Hide All Tool Windows", "keys": ["Ctrl+Shift+F12"] },
+            { "name": "Jump to Last Tool Window", "keys": ["F12"] },
+            { "name": "Show Project window", "keys": ["Alt+1"] },
+            { "name": "Show Bookmarks window", "keys": ["Alt+2"] },
+            { "name": "Show Find window", "keys": ["Alt+3"] },
+            { "name": "Show Run window", "keys": ["Alt+4"] },
+            { "name": "Show Debug window", "keys": ["Alt+5"] },
+            { "name": "Show Problems window", "keys": ["Alt+6"] },
+            { "name": "Show Structure window", "keys": ["Alt+7"] },
+            { "name": "Show Services window", "keys": ["Alt+8"] },
+            { "name": "Show Version Control window", "keys": ["Alt+9"] },
+            { "name": "Show Commit window", "keys": ["Alt+0"] },
+            { "name": "Show Terminal window", "keys": ["Alt+F12"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

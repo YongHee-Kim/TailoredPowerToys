@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Ableton Live", "exe": ["Ableton Live 12 Suite.exe", "Ableton Live 12 Standard.exe", "Ableton Live 12 Intro.exe", "Ableton Live 12 Lite.exe", "Ableton Live 11 Suite.exe", "Ableton Live 11 Standard.exe", "Ableton Live 11 Intro.exe", "Ableton Live 11 Lite.exe", "Ableton Live 10 Suite.exe", "Ableton Live 10 Standard.exe", "Ableton Live 10 Intro.exe", "Ableton Live 10 Lite.exe", "Ableton Live 9 Suite.exe", "Ableton Live 9 Standard.exe", "Ableton Live 9 Intro.exe", "Ableton Live 9 Lite.exe", "Live.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "General",
+          "shortcuts": [
+            { "name": "New Live Set", "keys": ["Ctrl+N"] },
+            { "name": "Open Live Set", "keys": ["Ctrl+O"] },
+            { "name": "Save Live Set", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save Live Set As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Preferences", "keys": ["Ctrl+,"], "essential": true },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Duplicate", "keys": ["Ctrl+D"], "essential": true },
+            { "name": "Select All", "keys": ["Ctrl+A"] }
+          ]
+        },
+        {
+          "name": "Views and Navigation",
+          "shortcuts": [
+            { "name": "Toggle Session / Arrangement View", "keys": ["Tab"], "essential": true },
+            { "name": "Toggle Clip / Device View", "keys": ["Shift+Tab"], "essential": true },
+            { "name": "Toggle Browser", "keys": ["Ctrl+Alt+B"] },
+            { "name": "Toggle Detail View", "keys": ["Ctrl+Alt+L"] },
+            { "name": "Toggle Info View", "keys": ["Shift+?"] },
+            { "name": "Full Screen", "keys": ["F11"] }
+          ]
+        },
+        {
+          "name": "Playback and Recording",
+          "shortcuts": [
+            { "name": "Play / Stop", "keys": ["Space"], "essential": true },
+            { "name": "Continue Play from Stop Point", "keys": ["Shift+Space"] },
+            { "name": "Play from Selection", "keys": ["Alt+Space"] },
+            { "name": "Record", "keys": ["F9"], "essential": true },
+            { "name": "Capture MIDI", "keys": ["Ctrl+Shift+C"] }
+          ]
+        },
+        {
+          "name": "Editing and Tracks",
+          "shortcuts": [
+            { "name": "Insert Audio Track", "keys": ["Ctrl+T"], "essential": true },
+            { "name": "Insert MIDI Track", "keys": ["Ctrl+Shift+T"], "essential": true },
+            { "name": "Insert Return Track", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Group Tracks / Clips", "keys": ["Ctrl+G"] },
+            { "name": "Ungroup Tracks / Clips", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Split Clip at Selection", "keys": ["Ctrl+E"], "essential": true },
+            { "name": "Consolidate", "keys": ["Ctrl+J"] },
+            { "name": "Rename", "keys": ["Ctrl+R"] },
+            { "name": "Quantize", "keys": ["Ctrl+U"] },
+            { "name": "Quantize Settings", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Deactivate / Mute Clip or Note", "keys": ["0"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

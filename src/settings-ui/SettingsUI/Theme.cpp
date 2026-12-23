@@ -6,12 +6,8 @@ namespace SettingsGui::Theme
 {
     namespace
     {
-        constexpr OverseerPalette kOverseer{};
-
-        constexpr DWORD kDwmwaUseImmersiveDarkMode = 20;
-        constexpr DWORD kDwmwaWindowCornerPreference = 33;
-        constexpr DWORD kDwmwaBorderColor = 34;
-        constexpr DWORD kDwmwaCaptionColor = 35;
+        constexpr OverseerPalette kDark = MakePalette(Overseer::kDark);
+        constexpr OverseerPalette kLight = MakePalette(Overseer::kLight);
 
         ImVec4 Blend(const ImVec4& a, const ImVec4& b, float t) noexcept
         {
@@ -38,9 +34,9 @@ namespace SettingsGui::Theme
         return ImGui::ColorConvertFloat4ToU32(HexColor(rgb, alpha));
     }
 
-    const OverseerPalette& GetOverseerPalette() noexcept
+    const OverseerPalette& GetOverseerPalette()
     {
-        return kOverseer;
+        return Overseer::Current().light ? kLight : kDark;
     }
 
     void ApplyOverseerStyle(float dpiScale)
@@ -50,7 +46,7 @@ namespace SettingsGui::Theme
         const ImVec4 raisedActive = Blend(p.bgRaised, p.fgPrimary, 0.25f);
 
         ImGuiStyle style;
-        ImGui::StyleColorsDark(&style);
+        p.light ? ImGui::StyleColorsLight(&style) : ImGui::StyleColorsDark(&style);
 
         style.WindowBorderSize = 0.0f;
         style.WindowRounding = 0.0f;
@@ -112,36 +108,47 @@ namespace SettingsGui::Theme
         colors[ImGuiCol_ResizeGripHovered] = WithAlpha(p.fgPrimary, 0.70f);
         colors[ImGuiCol_ResizeGripActive] = p.fgPrimary;
 
+        colors[ImGuiCol_InputTextCursor] = p.fgHot;
+        colors[ImGuiCol_Tab] = p.bgVoid;
+        colors[ImGuiCol_TabHovered] = raisedHover;
+        colors[ImGuiCol_TabSelected] = p.bgRaised;
+        colors[ImGuiCol_TabSelectedOverline] = p.fgPrimary;
+        colors[ImGuiCol_TabDimmed] = p.bgVoid;
+        colors[ImGuiCol_TabDimmedSelected] = p.bgRaised;
+        colors[ImGuiCol_TabDimmedSelectedOverline] = p.lineDim;
+        colors[ImGuiCol_PlotLines] = p.fgMid;
+        colors[ImGuiCol_PlotLinesHovered] = p.fgHot;
+        colors[ImGuiCol_PlotHistogram] = p.fgPrimary;
+        colors[ImGuiCol_PlotHistogramHovered] = p.fgHot;
+        colors[ImGuiCol_TableHeaderBg] = p.bgPanel;
+        colors[ImGuiCol_TableBorderStrong] = p.lineDim;
+        colors[ImGuiCol_TableBorderLight] = p.lineDim;
+        colors[ImGuiCol_TableRowBg] = WithAlpha(p.bgRaised, 0.0f);
+        colors[ImGuiCol_TableRowBgAlt] = WithAlpha(p.bgRaised, 0.45f);
+        colors[ImGuiCol_TextLink] = p.fgHot;
+        colors[ImGuiCol_TreeLines] = p.lineDim;
+        colors[ImGuiCol_DragDropTargetBg] = WithAlpha(p.fgPrimary, 0.16f);
+        colors[ImGuiCol_UnsavedMarker] = p.fgHot;
+
         colors[ImGuiCol_TextSelectedBg] = WithAlpha(p.fgPrimary, 0.30f);
         colors[ImGuiCol_DragDropTarget] = p.fgHot;
         colors[ImGuiCol_NavCursor] = p.fgHot;
         colors[ImGuiCol_NavWindowingHighlight] = p.fgHot;
-        colors[ImGuiCol_NavWindowingDimBg] = WithAlpha(p.bgVoid, 0.55f);
-        colors[ImGuiCol_ModalWindowDimBg] = WithAlpha(p.bgVoid, 0.72f);
+        colors[ImGuiCol_NavWindowingDimBg] = WithAlpha(p.scrim, 0.55f);
+        colors[ImGuiCol_ModalWindowDimBg] = p.scrim;
 
         style.ScaleAllSizes(dpiScale);
         style.FontScaleDpi = dpiScale;
         ImGui::GetStyle() = style;
     }
 
-    void ApplyOverseerWindowChrome(HWND hwnd) noexcept
+    void ApplyOverseerWindowChrome(HWND hwnd)
     {
-        if (hwnd == nullptr)
-        {
-            return;
-        }
+        Overseer::ApplyWindowChrome(hwnd);
+    }
 
-        const OverseerPalette& p = GetOverseerPalette();
-        const BOOL darkMode = TRUE;
-        DwmSetWindowAttribute(hwnd, kDwmwaUseImmersiveDarkMode, &darkMode, sizeof(darkMode));
-
-        const DWM_WINDOW_CORNER_PREFERENCE cornerPreference = DWMWCP_ROUND;
-        DwmSetWindowAttribute(hwnd, kDwmwaWindowCornerPreference, &cornerPreference, sizeof(cornerPreference));
-
-        const COLORREF borderColor = p.borderColorRef;
-        DwmSetWindowAttribute(hwnd, kDwmwaBorderColor, &borderColor, sizeof(borderColor));
-
-        const COLORREF captionColor = p.captionColorRef;
-        DwmSetWindowAttribute(hwnd, kDwmwaCaptionColor, &captionColor, sizeof(captionColor));
+    bool OnWindowMessage(HWND hwnd, UINT message, WPARAM wParam)
+    {
+        return Overseer::OnWindowMessage(hwnd, message, wParam);
     }
 }

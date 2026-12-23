@@ -3,6 +3,8 @@
 #include <windows.h>
 #include <imgui.h>
 
+#include <common/Themes/overseer.h>
+
 #include <cstdint>
 
 namespace SettingsGui::Theme
@@ -21,47 +23,59 @@ namespace SettingsGui::Theme
         return ImVec4(color.x, color.y, color.z, alpha);
     }
 
-    constexpr COLORREF HexToColorRef(uint32_t rgb) noexcept
-    {
-        return RGB(
-            static_cast<BYTE>((rgb >> 16) & 0xFFU),
-            static_cast<BYTE>((rgb >> 8) & 0xFFU),
-            static_cast<BYTE>(rgb & 0xFFU));
-    }
-
     ImU32 ToU32(const ImVec4& color) noexcept;
     ImU32 ToU32(const ImVec4& color, float alpha) noexcept;
     ImU32 HexColorU32(uint32_t rgb, float alpha = 1.0f) noexcept;
 
+    // The colours of the current scheme, dark or light. The values are in common/Themes/overseer.h.
     struct OverseerPalette
     {
-        // Locked Overseer palette (dark only, no scanlines, no switcher).
-        static constexpr uint32_t kBgVoidHex     = 0x08111FU;
-        static constexpr uint32_t kBgPanelHex    = 0x0E1B30U;
-        static constexpr uint32_t kBgRaisedHex   = 0x152742U;
-        static constexpr uint32_t kLineDimHex    = 0x2C4A78U;
-        static constexpr uint32_t kFgMidHex      = 0x8FA8CCU;
-        static constexpr uint32_t kFgPrimaryHex  = 0xF5C518U;
-        static constexpr uint32_t kFgHotHex      = 0xFFF1B0U;
-        static constexpr uint32_t kStateWarnHex  = 0xFF9F43U;
-        static constexpr uint32_t kStateErrorHex = 0xFF5A4DU;
-
-        ImVec4 bgVoid     = HexColor(kBgVoidHex);
-        ImVec4 bgPanel    = HexColor(kBgPanelHex);
-        ImVec4 bgRaised   = HexColor(kBgRaisedHex);
-        ImVec4 lineDim    = HexColor(kLineDimHex);
-        ImVec4 fgMid      = HexColor(kFgMidHex);
-        ImVec4 fgPrimary  = HexColor(kFgPrimaryHex);
-        ImVec4 fgHot      = HexColor(kFgHotHex);
-        ImVec4 stateWarn  = HexColor(kStateWarnHex);
-        ImVec4 stateError = HexColor(kStateErrorHex);
-
-        COLORREF borderColorRef  = HexToColorRef(kLineDimHex);
-        COLORREF captionColorRef = HexToColorRef(kBgVoidHex);
+        ImVec4 bgVoid;
+        ImVec4 bgPanel;
+        ImVec4 bgRaised;
+        ImVec4 lineDim;
+        ImVec4 fgMid;
+        ImVec4 fgPrimary;
+        ImVec4 fgHot;
+        ImVec4 accentFill;
+        ImVec4 accentHover;
+        ImVec4 onAccent;
+        ImVec4 accentEdge;
+        ImVec4 stateWarn;
+        ImVec4 stateError;
+        ImVec4 scrim;
+        float offAlpha = 1.0f;
+        bool light = false;
     };
 
-    const OverseerPalette& GetOverseerPalette() noexcept;
+    constexpr OverseerPalette MakePalette(const Overseer::Palette& p) noexcept
+    {
+        return OverseerPalette{
+            .bgVoid = HexColor(p.bgVoid),
+            .bgPanel = HexColor(p.bgPanel),
+            .bgRaised = HexColor(p.bgRaised),
+            .lineDim = HexColor(p.lineDim),
+            .fgMid = HexColor(p.fgMid),
+            .fgPrimary = HexColor(p.fgPrimary),
+            .fgHot = HexColor(p.fgHot),
+            .accentFill = HexColor(p.accentFill),
+            .accentHover = HexColor(p.accentHover),
+            .onAccent = HexColor(p.onAccent),
+            .accentEdge = HexColor(p.accentEdge),
+            .stateWarn = HexColor(p.stateWarn),
+            .stateError = HexColor(p.stateError),
+            .scrim = HexColor(p.scrim, p.scrimAlpha),
+            .offAlpha = p.offAlpha,
+            .light = p.light,
+        };
+    }
 
+    const OverseerPalette& GetOverseerPalette();
+
+    // Not between ImGui::NewFrame and ImGui::Render. Call it again after the scale or the colours changed.
     void ApplyOverseerStyle(float dpiScale);
-    void ApplyOverseerWindowChrome(HWND hwnd) noexcept;
+    void ApplyOverseerWindowChrome(HWND hwnd);
+
+    // Call it for every message of the window. When it returns true, apply the style again and draw.
+    bool OnWindowMessage(HWND hwnd, UINT message, WPARAM wParam);
 }

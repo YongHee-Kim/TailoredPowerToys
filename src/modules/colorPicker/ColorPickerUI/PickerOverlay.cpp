@@ -3,7 +3,7 @@
 
 #include <common/Display/dpi_aware.h>
 #include <common/logger/logger.h>
-#include <common/Themes/windows_colors.h>
+#include <common/Themes/overseer_dwrite.h>
 
 #include <algorithm>
 #include <atomic>
@@ -22,8 +22,8 @@ namespace ColorPickerUI
         constexpr float kCardWidthDip = 188.0f;
         constexpr float kMagnifierSizeDip = 168.0f;
         constexpr float kPaddingDip = 10.0f;
-        constexpr float kFooterHeightBaseDip = 44.0f;
-        constexpr float kFooterHeightWithNameDip = 62.0f;
+        constexpr float kFooterHeightBaseDip = 32.0f;
+        constexpr float kFooterHeightWithNameDip = 48.0f;
         constexpr int kCursorOffsetPx = 22;
 
         std::atomic<HHOOK> g_mouseHook{ nullptr };
@@ -204,15 +204,19 @@ namespace ColorPickerUI
             m_renderTarget->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::White), m_brush.put());
         }
 
+        if (!m_fonts)
+        {
+            m_fonts = Overseer::LoadFontCollection(m_dwriteFactory, GetModuleHandleW(nullptr));
+        }
         if (!m_valueTextFormat)
         {
             m_dwriteFactory->CreateTextFormat(
-                L"Consolas",
-                nullptr,
-                DWRITE_FONT_WEIGHT_SEMI_BOLD,
+                Overseer::kBodyFace,
+                m_fonts.get(),
+                DWRITE_FONT_WEIGHT_NORMAL,
                 DWRITE_FONT_STYLE_NORMAL,
                 DWRITE_FONT_STRETCH_NORMAL,
-                12.5f,
+                14.0f,
                 L"en-US",
                 m_valueTextFormat.put());
             if (m_valueTextFormat)
@@ -224,12 +228,12 @@ namespace ColorPickerUI
         if (!m_badgeTextFormat)
         {
             m_dwriteFactory->CreateTextFormat(
-                L"Segoe UI Variable Text",
-                nullptr,
-                DWRITE_FONT_WEIGHT_SEMI_BOLD,
+                Overseer::kBodyFace,
+                m_fonts.get(),
+                DWRITE_FONT_WEIGHT_NORMAL,
                 DWRITE_FONT_STYLE_NORMAL,
                 DWRITE_FONT_STRETCH_NORMAL,
-                10.5f,
+                13.0f,
                 L"en-US",
                 m_badgeTextFormat.put());
             if (m_badgeTextFormat)
@@ -242,12 +246,12 @@ namespace ColorPickerUI
         if (!m_nameTextFormat)
         {
             m_dwriteFactory->CreateTextFormat(
-                L"Segoe UI Variable Text",
-                nullptr,
+                Overseer::kBodyFace,
+                m_fonts.get(),
                 DWRITE_FONT_WEIGHT_NORMAL,
                 DWRITE_FONT_STYLE_NORMAL,
                 DWRITE_FONT_STRETCH_NORMAL,
-                11.0f,
+                13.0f,
                 L"en-US",
                 m_nameTextFormat.put());
             if (m_nameTextFormat)
@@ -283,6 +287,7 @@ namespace ColorPickerUI
             return false;
         }
 
+        Overseer::Refresh();
         m_active = true;
         g_swallowUpMask.store(0);
         g_overlayHwnd.store(m_hwnd);
@@ -620,12 +625,12 @@ namespace ColorPickerUI
             return;
         }
 
-        const bool isDark = WindowsColors::is_dark_mode();
-        const D2D1_COLOR_F bgColor = isDark ? D2D1::ColorF(0.12f, 0.12f, 0.13f, 1.0f) : D2D1::ColorF(0.97f, 0.97f, 0.98f, 1.0f);
-        const D2D1_COLOR_F borderColor = isDark ? D2D1::ColorF(0.28f, 0.28f, 0.31f, 1.0f) : D2D1::ColorF(0.78f, 0.78f, 0.82f, 1.0f);
-        const D2D1_COLOR_F textColor = isDark ? D2D1::ColorF(0.96f, 0.96f, 0.97f, 1.0f) : D2D1::ColorF(0.10f, 0.10f, 0.12f, 1.0f);
-        const D2D1_COLOR_F mutedText = isDark ? D2D1::ColorF(0.70f, 0.70f, 0.74f, 1.0f) : D2D1::ColorF(0.38f, 0.38f, 0.42f, 1.0f);
-        const D2D1_COLOR_F badgeBg = isDark ? D2D1::ColorF(0.22f, 0.22f, 0.25f, 1.0f) : D2D1::ColorF(0.88f, 0.88f, 0.92f, 1.0f);
+        const Overseer::Palette& palette = Overseer::Current();
+        const D2D1_COLOR_F bgColor = D2D1::ColorF(palette.bgPanel);
+        const D2D1_COLOR_F borderColor = D2D1::ColorF(palette.lineDim);
+        const D2D1_COLOR_F textColor = D2D1::ColorF(palette.fgHot);
+        const D2D1_COLOR_F mutedText = D2D1::ColorF(palette.fgMid);
+        const D2D1_COLOR_F badgeBg = D2D1::ColorF(palette.bgPanel);
 
         m_renderTarget->BeginDraw();
         m_renderTarget->Clear(bgColor);
@@ -691,8 +696,8 @@ namespace ColorPickerUI
         // Zoom badge inside top-right corner of magnifier
         const D2D1_ROUNDED_RECT badgeRect = D2D1::RoundedRect(
             D2D1::RectF(magRect.right - 34.0f, magRect.top + 6.0f, magRect.right - 6.0f, magRect.top + 24.0f),
-            4.0f,
-            4.0f);
+            2.0f,
+            2.0f);
         m_brush->SetColor(D2D1::ColorF(badgeBg.r, badgeBg.g, badgeBg.b, 0.90f));
         m_renderTarget->FillRoundedRectangle(badgeRect, m_brush.get());
         if (m_badgeTextFormat)
@@ -711,8 +716,8 @@ namespace ColorPickerUI
         const float footerTop = magRect.bottom + 10.0f;
         const D2D1_ROUNDED_RECT swatchRect = D2D1::RoundedRect(
             D2D1::RectF(kPaddingDip, footerTop, kPaddingDip + 28.0f, footerTop + 28.0f),
-            5.0f,
-            5.0f);
+            2.0f,
+            2.0f);
         m_brush->SetColor(ToD2DColor(m_currentColor));
         m_renderTarget->FillRoundedRectangle(swatchRect, m_brush.get());
         m_brush->SetColor(borderColor);

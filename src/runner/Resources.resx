@@ -187,7 +187,7 @@
     <value>Bug report .zip file has been created on your Desktop.</value>
   </data>
   <data name="BUGREPORT_DIALOG_TITLE" xml:space="preserve">
-    <value>PowerToys Bug Report</value>
+    <value>PowerToys bug report</value>
   </data>
   <data name="BUGREPORT_GENERATING" xml:space="preserve">
     <value>Generating bug report</value>

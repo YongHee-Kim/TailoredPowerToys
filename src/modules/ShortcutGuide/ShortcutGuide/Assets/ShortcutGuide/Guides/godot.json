@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Godot", "exe": ["Godot.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General editor actions",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open 2D Workspace", "keys": ["Ctrl+F1"] },
+            { "name": "Open 3D Workspace", "keys": ["Ctrl+F2"] },
+            { "name": "Open Script Editor", "keys": ["Ctrl+F3"] },
+            { "name": "Search Help", "keys": ["F1"] },
+            { "name": "Distraction Free Mode", "keys": ["Ctrl+Shift+F11"] },
+            { "name": "Next Scene Tab", "keys": ["Ctrl+Tab"] },
+            { "name": "Previous Scene Tab", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Filter Files", "keys": ["Ctrl+Alt+P"] },
+            { "name": "Open Scene", "keys": ["Ctrl+O"] },
+            { "name": "Close Scene", "keys": ["Ctrl+Shift+W"] },
+            { "name": "Reopen Closed Scene", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Save Scene", "keys": ["Ctrl+S"] },
+            { "name": "Save Scene As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Save All Scenes", "keys": ["Ctrl+Alt+Shift+S"] },
+            { "name": "Quick Open", "keys": ["Alt+Shift+O"] },
+            { "name": "Quick Open Scene", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Quick Open Script", "keys": ["Ctrl+Alt+O"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Quit", "keys": ["Ctrl+Q"] },
+            { "name": "Quit to Project List", "keys": ["Ctrl+Shift+Q"] },
+            { "name": "Take Screenshot", "keys": ["Ctrl+F12"] },
+            { "name": "Toggle Fullscreen", "keys": ["Shift+F11"] },
+            { "name": "Play", "keys": ["F5"] },
+            { "name": "Pause Scene", "keys": ["F7"] },
+            { "name": "Stop", "keys": ["F8"] },
+            { "name": "Play Scene", "keys": ["F6"] },
+            { "name": "Play Custom Scene", "keys": ["Ctrl+Shift+F5"] },
+            { "name": "Expand Bottom Panel", "keys": ["Shift+F12"] },
+            { "name": "Command Palette", "keys": ["Ctrl+Shift+P"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bottom panels",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle Last Opened Panel", "keys": ["Ctrl+J"] },
+            { "name": "Toggle Animation Bottom Panel", "keys": ["Alt+N"] },
+            { "name": "Toggle Audio Bottom Panel", "keys": ["Alt+A"] },
+            { "name": "Toggle Debugger Bottom Panel", "keys": ["Alt+D"] },
+            { "name": "Toggle FileSystem Bottom Panel", "keys": ["Alt+F"] },
+            { "name": "Toggle Output Bottom Panel", "keys": ["Alt+O"] },
+            { "name": "Toggle Shader Editor Bottom Panel", "keys": ["Alt+S"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2D / CanvasItem editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Zoom In", "keys": ["Ctrl+="] },
+            { "name": "Zoom Out", "keys": ["Ctrl+-"] },
+            { "name": "Zoom Reset", "keys": ["Ctrl+0"] },
+            { "name": "Pan View", "keys": ["Space"] },
+            { "name": "Select Mode", "keys": ["Q"] },
+            { "name": "Move Mode", "keys": ["W"] },
+            { "name": "Rotate Mode", "keys": ["E"] },
+            { "name": "Scale Mode", "keys": ["S"] },
+            { "name": "Ruler Mode", "keys": ["R"] },
+            { "name": "Use Smart Snap", "keys": ["Shift+S"] },
+            { "name": "Use Grid Snap", "keys": ["Shift+G"] },
+            { "name": "Multiply grid step by 2", "keys": ["NumMultiply"] },
+            { "name": "Divide grid step by 2", "keys": ["NumDivide"] },
+            { "name": "Always Show Grid", "keys": ["G"] },
+            { "name": "Show Helpers", "keys": ["H"] },
+            { "name": "Show Guides", "keys": ["Y"] },
+            { "name": "Center Selection", "keys": ["F"] },
+            { "name": "Frame Selection", "keys": ["Shift+F"] },
+            { "name": "Preview Canvas Scale", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Insert Key", "keys": ["Insert"] },
+            { "name": "Insert Key (Existing Tracks)", "keys": ["Ctrl+Insert"] },
+            { "name": "Make Custom Bones from Nodes", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Clear Pose", "keys": ["Shift+K"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3D / Spatial editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle Freelook", "keys": ["Shift+F"] },
+            { "name": "Freelook Left", "keys": ["A"] },
+            { "name": "Freelook Right", "keys": ["D"] },
+            { "name": "Freelook Forward", "keys": ["W"] },
+            { "name": "Freelook Backwards", "keys": ["S"] },
+            { "name": "Freelook Up", "keys": ["E"] },
+            { "name": "Freelook Down", "keys": ["Q"] },
+            { "name": "Freelook Speed Modifier", "keys": ["Shift"] },
+            { "name": "Freelook Slow Modifier", "keys": ["Alt"] },
+            { "name": "Select Mode", "keys": ["Q"] },
+            { "name": "Move Mode", "keys": ["W"] },
+            { "name": "Rotate Mode", "keys": ["E"] },
+            { "name": "Scale Mode", "keys": ["R"] },
+            { "name": "Use Local Space", "keys": ["T"] },
+            { "name": "Use Snap", "keys": ["Y"] },
+            { "name": "Snap Object to Floor", "keys": ["PageDown"] },
+            { "name": "Top View", "keys": ["Num7"] },
+            { "name": "Bottom View", "keys": ["Alt+Num7"] },
+            { "name": "Front View", "keys": ["Num1"] },
+            { "name": "Rear View", "keys": ["Alt+Num1"] },
+            { "name": "Right View", "keys": ["Num3"] },
+            { "name": "Left View", "keys": ["Alt+Num3"] },
+            { "name": "Switch Perspective/Orthogonal View", "keys": ["Num5"] },
+            { "name": "Insert Animation Key", "keys": ["K"] },
+            { "name": "Focus Origin", "keys": ["O"] },
+            { "name": "Focus Selection", "keys": ["F"] },
+            { "name": "Align Transform with View", "keys": ["Ctrl+Alt+M"] },
+            { "name": "Align Rotation with View", "keys": ["Ctrl+Alt+F"] },
+            { "name": "1 Viewport", "keys": ["Ctrl+1"] },
+            { "name": "2 Viewports", "keys": ["Ctrl+2"] },
+            { "name": "2 Viewports (Alt)", "keys": ["Ctrl+Alt+2"] },
+            { "name": "3 Viewports", "keys": ["Ctrl+3"] },
+            { "name": "3 Viewports (Alt)", "keys": ["Ctrl+Alt+3"] },
+            { "name": "4 Viewports", "keys": ["Ctrl+4"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Text editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Select All", "keys": ["Ctrl+A"] },
+            { "name": "Find", "keys": ["Ctrl+F"] },
+            { "name": "Find Next", "keys": ["F3"] },
+            { "name": "Find Previous", "keys": ["Shift+F3"] },
+            { "name": "Find in Files", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Replace", "keys": ["Ctrl+R"] },
+            { "name": "Replace in Files", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Move Up", "keys": ["Alt+Up"] },
+            { "name": "Move Down", "keys": ["Alt+Down"] },
+            { "name": "Delete Line", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Toggle Comment", "keys": ["Ctrl+K"] },
+            { "name": "Fold/Unfold Line", "keys": ["Alt+F"] },
+            { "name": "Duplicate Lines", "keys": ["Ctrl+Alt+Down"] },
+            { "name": "Duplicate Selection", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Select Down", "keys": ["Ctrl+Shift+Down"] },
+            { "name": "Select Up", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Select Next Occurrence", "keys": ["Ctrl+D"] },
+            { "name": "Complete Symbol", "keys": ["Ctrl+Space"] },
+            { "name": "Evaluate Selection", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Trim Trailing Whitespace", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Uppercase", "keys": ["Shift+F4"] },
+            { "name": "Lowercase", "keys": ["Shift+F5"] },
+            { "name": "Capitalize", "keys": ["Shift+F6"] },
+            { "name": "Convert Indent to Spaces", "keys": ["Ctrl+Shift+Y"] },
+            { "name": "Convert Indent to Tabs", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Auto Indent", "keys": ["Ctrl+I"] },
+            { "name": "Toggle Bookmark", "keys": ["Ctrl+Alt+B"] },
+            { "name": "Go to Next Bookmark", "keys": ["Ctrl+B"] },
+            { "name": "Go to Previous Bookmark", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Go to Function", "keys": ["Ctrl+Alt+F"] },
+            { "name": "Go to Line", "keys": ["Ctrl+G"] },
+            { "name": "Toggle Breakpoint", "keys": ["F9"] },
+            { "name": "Remove All Breakpoints", "keys": ["Ctrl+Shift+F9"] },
+            { "name": "Go to Next Breakpoint", "keys": ["Ctrl+."] },
+            { "name": "Go to Previous Breakpoint", "keys": ["Ctrl+,"] },
+            { "name": "Contextual Help", "keys": ["Alt+F1"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Script editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Find", "keys": ["Ctrl+F"] },
+            { "name": "Find Next", "keys": ["F3"] },
+            { "name": "Find Previous", "keys": ["Shift+F3"] },
+            { "name": "Find in Files", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Move Up", "keys": ["Alt+Shift+Up"] },
+            { "name": "Move Down", "keys": ["Alt+Shift+Down"] },
+            { "name": "Next Script", "keys": ["Ctrl+Shift+."] },
+            { "name": "Previous Script", "keys": ["Ctrl+Shift+,"] },
+            { "name": "Reopen Closed Script", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Save", "keys": ["Ctrl+Alt+S"] },
+            { "name": "Save All", "keys": ["Ctrl+Alt+Shift+S"] },
+            { "name": "Soft Reload Script", "keys": ["Ctrl+Shift+R"] },
+            { "name": "History Previous", "keys": ["Alt+Left"] },
+            { "name": "History Next", "keys": ["Alt+Right"] },
+            { "name": "Close", "keys": ["Ctrl+W"] },
+            { "name": "Run", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Toggle Scripts Panel", "keys": ["Ctrl+\\"] },
+            { "name": "Zoom In", "keys": ["Ctrl+="] },
+            { "name": "Zoom Out", "keys": ["Ctrl+-"] },
+            { "name": "Reset Zoom", "keys": ["Ctrl+0"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Editor output",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy Selection", "keys": ["Ctrl+C"] },
+            { "name": "Clear Output", "keys": ["Ctrl+Shift+K"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Debugger",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Step Into", "keys": ["F11"] },
+            { "name": "Step Over", "keys": ["F10"] },
+            { "name": "Continue", "keys": ["F12"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "File dialog",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Go Back", "keys": ["Alt+Left"] },
+            { "name": "Go Forward", "keys": ["Alt+Right"] },
+            { "name": "Go Up", "keys": ["Alt+Up"] },
+            { "name": "Refresh", "keys": ["F5"] },
+            { "name": "Toggle Hidden Files", "keys": ["Ctrl+H"] },
+            { "name": "Toggle Favorite", "keys": ["Alt+F"] },
+            { "name": "Toggle Mode", "keys": ["Alt+V"] },
+            { "name": "Create Folder", "keys": ["Ctrl+N"] },
+            { "name": "Delete", "keys": ["Delete"] },
+            { "name": "Focus Path", "keys": ["Ctrl+L"] },
+            { "name": "Move Favorite Up", "keys": ["Ctrl+Up"] },
+            { "name": "Move Favorite Down", "keys": ["Ctrl+Down"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "FileSystem dock",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy Path", "keys": ["Ctrl+C"] },
+            { "name": "Duplicate", "keys": ["Ctrl+D"] },
+            { "name": "Delete", "keys": ["Delete"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scene tree dock",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Add Child Node", "keys": ["Ctrl+A"] },
+            { "name": "Batch Rename", "keys": ["Ctrl+F2"] },
+            { "name": "Copy Node Path", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Delete", "keys": ["Delete"] },
+            { "name": "Force Delete", "keys": ["Shift+Delete"] },
+            { "name": "Duplicate", "keys": ["Ctrl+D"] },
+            { "name": "Move Up", "keys": ["Ctrl+Up"] },
+            { "name": "Move Down", "keys": ["Ctrl+Down"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Animation track editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Duplicate Selection", "keys": ["Ctrl+D"] },
+            { "name": "Duplicate Transposed", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Delete Selection", "keys": ["Delete"] },
+            { "name": "Go to Next Step", "keys": ["Ctrl+Right"] },
+            { "name": "Go to Previous Step", "keys": ["Ctrl+Left"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TileMap editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select", "keys": ["S"] },
+            { "name": "Cut Selection", "keys": ["Ctrl+X"] },
+            { "name": "Copy Selection", "keys": ["Ctrl+C"] },
+            { "name": "Paste Selection", "keys": ["Ctrl+V"] },
+            { "name": "Delete Selection", "keys": ["Delete"] },
+            { "name": "Cancel", "keys": ["Esc"] },
+            { "name": "Paint", "keys": ["D"] },
+            { "name": "Line", "keys": ["L"] },
+            { "name": "Rect", "keys": ["R"] },
+            { "name": "Bucket", "keys": ["B"] },
+            { "name": "Picker", "keys": ["P"] },
+            { "name": "Eraser", "keys": ["E"] },
+            { "name": "Flip Horizontally", "keys": ["C"] },
+            { "name": "Flip Vertically", "keys": ["V"] },
+            { "name": "Rotate Left", "keys": ["Z"] },
+            { "name": "Rotate Right", "keys": ["X"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TileSet Editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Next Coordinate", "keys": ["PageDown"] },
+            { "name": "Previous Coordinate", "keys": ["PageUp"] },
+            { "name": "Region Mode", "keys": ["1"] },
+            { "name": "Collision Mode", "keys": ["2"] },
+            { "name": "Occlusion Mode", "keys": ["3"] },
+            { "name": "Navigation Mode", "keys": ["4"] },
+            { "name": "Bitmask Mode", "keys": ["5"] },
+            { "name": "Priority Mode", "keys": ["6"] },
+            { "name": "Icon Mode", "keys": ["7"] },
+            { "name": "Z Index Mode", "keys": ["8"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GridMap Editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Previous Floor", "keys": ["1"] },
+            { "name": "Next Floor", "keys": ["3"] },
+            { "name": "Edit X Axis", "keys": ["Shift+Z"] },
+            { "name": "Edit Y Axis", "keys": ["Shift+X"] },
+            { "name": "Edit Z Axis", "keys": ["Shift+C"] },
+            { "name": "Transform", "keys": ["T"] },
+            { "name": "Selection", "keys": ["Q"] },
+            { "name": "Erase", "keys": ["W"] },
+            { "name": "Paint", "keys": ["E"] },
+            { "name": "Pick", "keys": ["R"] },
+            { "name": "Fill", "keys": ["Z"] },
+            { "name": "Move", "keys": ["X"] },
+            { "name": "Duplicate", "keys": ["C"] },
+            { "name": "Delete", "keys": ["V"] },
+            { "name": "Cursor Rotate X", "keys": ["A"] },
+            { "name": "Cursor Rotate Y", "keys": ["S"] },
+            { "name": "Cursor Rotate Z", "keys": ["D"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Project manager",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New Project", "keys": ["Ctrl+N"] },
+            { "name": "Import Project", "keys": ["Ctrl+I"] },
+            { "name": "Scan for Projects", "keys": ["Ctrl+S"] },
+            { "name": "Edit Project", "keys": ["Ctrl+E"] },
+            { "name": "Run Project", "keys": ["Ctrl+R"] },
+            { "name": "Rename Project", "keys": ["F2"] },
+            { "name": "Remove Project", "keys": ["Delete"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

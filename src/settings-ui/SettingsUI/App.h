@@ -25,10 +25,10 @@ namespace SettingsGui::App
 
     void ReloadAllFromDisk(AppState& state);
     void RecomputeConflicts(AppState& state);
-    void RebuildShortcutSummaries(AppState& state);
     void RebuildSlotsFromUiState(AppState& state);
 
     void ApplyLanguagePreference(AppState& state, std::string_view preferredLangTag, bool persist = true);
+    bool ApplyColorScheme(AppState& state, Overseer::Preference preference);
     const char* LocalizedModuleName(const AppState& state, std::wstring_view settingsKey, const char* fallbackUtf8 = nullptr);
     const char* LocalizedModuleDesc(const AppState& state, std::wstring_view settingsKey, const char* fallbackUtf8 = nullptr);
     const char* LocalizedShortcutLabel(const AppState& state, const ShortcutRowDescriptor& desc);
@@ -40,13 +40,9 @@ namespace SettingsGui::App
 
     void OpenSettingsJsonInEditor(AppState& state);
     void OpenSettingsFolder(AppState& state);
-    void OpenModuleSettingsJson(AppState& state, const std::wstring& moduleKey);
-    bool DoesModuleLogFolderExist(const std::wstring& moduleKey);
-    void OpenModuleLogFolder(AppState& state, const std::wstring& moduleKey);
 
-    void ResetGridLayout(AppState& state);
-    void SwapSlotsAndPersist(AppState& state, int slotA, int slotB);
-    void ResetModuleSlotToDefault(AppState& state, const std::wstring& moduleKey);
+    void ResetModuleOrder(AppState& state);
+    void MoveModule(AppState& state, int fromSlot, int toSlot);
     void ClosePowerToysAndSettings(AppState& state) noexcept;
 
     bool ToggleModuleSlot(AppState& state, int slotIndex);
@@ -54,4 +50,8 @@ namespace SettingsGui::App
     bool CommitEnumEdit(AppState& state, size_t rowIndex, int newValue);
     bool CommitBoolEdit(AppState& state, size_t rowIndex, bool newValue);
     void StartHotkeyCapture(AppState& state, size_t rowIndex);
+
+    bool IsRowAtDefault(const AppState& state, size_t rowIndex);
+    bool ResetRowToDefault(AppState& state, size_t rowIndex);
+    bool ResetKeymapToDefault(AppState& state);
 }

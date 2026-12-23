@@ -204,32 +204,13 @@ namespace SettingsGui
         const IconAccentInfo& accent,
         const ImVec2& pMin,
         const ImVec2& pMax,
-        bool isOn,
-        bool isInstalled) const
+        const ImVec4& color,
+        float alpha) const
     {
-        const auto& p = Theme::GetOverseerPalette();
-        const ImU32 baseTint = isInstalled
-            ? (isOn ? Theme::ToU32(p.bgVoid) : Theme::ToU32(p.fgMid))
-            : Theme::ToU32(p.fgMid, 0.35f);
-
-        DrawIcon(dl, atlasIndex, pMin, pMax, baseTint);
-
+        DrawIcon(dl, atlasIndex, pMin, pMax, Theme::ToU32(color, alpha));
         if (accent.atlasIndex >= 0)
         {
-            const uint32_t accentRgb = isOn ? accent.colorOnRgb : accent.colorOffRgb;
-            const float accentAlpha = isInstalled ? 1.0f : 0.35f;
-            DrawIcon(dl, accent.atlasIndex, pMin, pMax, Theme::HexColorU32(accentRgb, accentAlpha));
+            DrawIcon(dl, accent.atlasIndex, pMin, pMax, Theme::HexColorU32(Theme::GetOverseerPalette().light ? accent.colorOnRgb : accent.colorOffRgb, alpha));
         }
-    }
-
-    void IconAtlas::DrawModuleIcon(
-        ImDrawList* dl,
-        const ModuleDescriptor& desc,
-        const ImVec2& pMin,
-        const ImVec2& pMax,
-        bool isOn,
-        bool isInstalled) const
-    {
-        DrawModuleIcon(dl, desc.atlasIndex, desc.accent, pMin, pMax, isOn, isInstalled);
     }
 }

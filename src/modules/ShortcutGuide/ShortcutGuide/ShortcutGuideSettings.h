@@ -1,13 +1,19 @@
 #pragma once
+
 #include <string>
+#include <vector>
 
 struct ShortcutGuideSettings
 {
-    std::wstring hotkey = L"shift+win+/";
-    int overlayOpacity = 90;
-    std::wstring theme = L"system";
-    std::wstring disabledApps = L"";
+    std::wstring hotkey = L"win+shift+/";
+    std::wstring disabledApps;
     bool shouldReactToPressedWinKey = false;
-    int windowsKeyPressTimeForGlobalWindowsShortcuts = 900;
-    int windowsKeyPressTimeForTaskbarIconShortcuts = 900;
 };
+
+namespace ShortcutGuide
+{
+    // Missing or malformed fields keep their defaults.
+    ShortcutGuideSettings LoadSettings();
+
+    bool IsAppDisabled(const ShortcutGuideSettings& settings, const std::wstring& exePath);
+}

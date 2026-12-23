@@ -1,6 +1,10 @@
 #include "pch.h"
 #include "resource.h"
 
+#include <Fonts.h>
+#include <Theme.h>
+#include <Views/Widgets.h>
+
 #include <ResizeMath.h>
 #include <ResizeModels.h>
 #include <ResizeSettings.h>
@@ -12,6 +16,9 @@
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
+namespace Theme = SettingsGui::Theme;
+namespace Widgets = SettingsGui::Views::Widgets;
+
 namespace
 {
     constexpr wchar_t kWindowClass[] = L"PowerToys_ImGui_ImageResizer";
@@ -21,7 +28,8 @@ namespace
     constexpr UINT WM_APP_DONE = WM_APP + 2;
     constexpr int kBaseWidth = 520;
     constexpr int kBaseHeight = 520;
-    constexpr float kBaseFontSize = 15.0f;
+    constexpr int kMinWidth = 460;
+    constexpr int kMinHeight = 360;
 
     constexpr const char* kFitLabels[] = { "Fill", "Fit", "Stretch" };
     constexpr const char* kUnitLabels[] = { "Centimeters", "Inches", "Percent", "Pixels" };
@@ -245,6 +253,8 @@ namespace
 
     struct AppState
     {
+        SettingsGui::AppFonts fonts;
+        bool popupWasOpen = false; // In the last frame.
         HWND hwnd = nullptr;
         Microsoft::WRL::ComPtr<ID3D11Device> device;
         Microsoft::WRL::ComPtr<ID3D11DeviceContext> context;
@@ -321,35 +331,24 @@ namespace
 
     void ApplyStyle(AppState& st)
     {
-        ImGuiStyle style;
-        ImGui::StyleColorsDark(&style);
-        style.WindowRounding = 0.0f;
-        style.FrameRounding = 4.0f;
-        style.GrabRounding = 4.0f;
-        style.WindowPadding = ImVec2(16.0f, 14.0f);
-        style.FramePadding = ImVec2(8.0f, 5.0f);
-        style.ItemSpacing = ImVec2(8.0f, 8.0f);
-        style.ScaleAllSizes(st.dpiScale);
-        style.FontScaleDpi = st.dpiScale;
-        style.Colors[ImGuiCol_WindowBg] = ImVec4(0.08f, 0.09f, 0.11f, 1.0f);
-        style.Colors[ImGuiCol_FrameBg] = ImVec4(0.14f, 0.16f, 0.19f, 1.0f);
-        style.Colors[ImGuiCol_Button] = ImVec4(0.18f, 0.22f, 0.27f, 1.0f);
-        style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.24f, 0.30f, 0.38f, 1.0f);
-        style.Colors[ImGuiCol_Header] = ImVec4(0.18f, 0.25f, 0.35f, 1.0f);
-        ImGui::GetStyle() = style;
+        Theme::ApplyOverseerStyle(st.dpiScale);
         st.needStyleRescale = false;
     }
 
     std::string FormatSizeSummary(const imageresizer::ResizeSize& sz)
     {
         const std::string name = WideToUtf8(imageresizer::ResolvePresetDisplayName(sz.name));
-        const char* fit = kFitLabels[std::clamp(static_cast<int>(sz.fit), 0, 2)];
-        const char* unit = kUnitLabels[std::clamp(static_cast<int>(sz.unit), 0, 3)];
+        const auto lower = [](std::string text) {
+            text[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(text[0])));
+            return text;
+        };
+        const std::string fit = lower(kFitLabels[std::clamp(static_cast<int>(sz.fit), 0, 2)]);
+        const std::string unit = lower(kUnitLabels[std::clamp(static_cast<int>(sz.unit), 0, 3)]);
         if (sz.unit == imageresizer::ResizeUnit::Percent)
         {
-            return std::format("{} ({} {:.0f}% x {:.0f}%)", name, fit, sz.width, sz.height);
+            return std::format("{}, {} {:.0f}% x {:.0f}%", name, fit, sz.width, sz.height);
         }
-        return std::format("{} ({} {:.0f} x {:.0f} {})", name, fit, sz.width, sz.height, unit);
+        return std::format("{}, {} {:.0f} x {:.0f} {}", name, fit, sz.width, sz.height, unit);
     }
 
     void StartResize(AppState& st)
@@ -421,26 +420,34 @@ namespace
     void RenderInputView(AppState& st)
     {
         const size_t n = st.inputFiles.size();
-        ImGui::TextColored(ImVec4(0.42f, 0.78f, 1.0f, 1.0f), n == 1 ? "Resize 1 picture" : "Resize %zu pictures", n);
+        const float scale = st.dpiScale;
+        Widgets::SectionHeading(st.fonts.Display(), n == 1 ? "Resize 1 picture" : std::format("Resize {} pictures", n).c_str(), scale);
+
+        // The buttons stay at the bottom, also while the settings scroll.
+        const float footerHeight = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.y * 2.0f;
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, Theme::GetOverseerPalette().bgVoid);
+        // Rows light up a little outside their text, so they need room at the sides.
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(std::floor(8.0f * scale), 0.0f));
+        ImGui::BeginChild("##settings", ImVec2(0.0f, -footerHeight), ImGuiChildFlags_NavFlattened | ImGuiChildFlags_AlwaysUseWindowPadding);
+        ImGui::PopStyleVar();
+        ImGui::PopStyleColor();
+
         if (!st.destinationDir.empty())
         {
-            ImGui::TextDisabled("Destination: %s", WideToUtf8(st.destinationDir).c_str());
+            Widgets::Hint(std::format("Saves to {}", WideToUtf8(st.destinationDir)).c_str());
         }
         if (n == 0)
         {
+            ImGui::TextWrapped("%s", "There are no pictures to resize. Right-click pictures in File Explorer and choose Image Resizer.");
             ImGui::Spacing();
-            ImGui::TextWrapped("No input files were provided. Launch Image Resizer from File Explorer's context menu or pass image paths on the command line.");
         }
-
-        ImGui::Separator();
-        ImGui::Spacing();
 
         const int customIdx = static_cast<int>(st.settings.sizes.size());
         const bool isCustom = (st.settings.selectedSizeIndex >= customIdx);
         const std::string preview = isCustom ? FormatSizeSummary(st.settings.customSize) : FormatSizeSummary(st.settings.sizes[static_cast<size_t>(st.settings.selectedSizeIndex)]);
 
-        ImGui::TextUnformatted("Select a size:");
-        ImGui::SetNextItemWidth(-1.0f);
+        ImGui::TextUnformatted("Size");
+        ImGui::SetNextItemWidth(-FLT_MIN);
         if (ImGui::BeginCombo("##preset", preview.c_str()))
         {
             for (size_t i = 0; i < st.settings.sizes.size(); ++i)
@@ -487,32 +494,45 @@ namespace
                 st.settings.customSize.height = std::max(0.0, h);
             }
             ImGui::SameLine();
-            ImGui::SetNextItemWidth(-1.0f);
+            ImGui::SetNextItemWidth(-FLT_MIN);
             if (ImGui::Combo("##unit", &unit, kUnitLabels, ARRAYSIZE(kUnitLabels)))
             {
                 st.settings.customSize.unit = static_cast<imageresizer::ResizeUnit>(unit);
             }
-            ImGui::TextDisabled("Enter 0 for width or height to calculate automatically.");
+            Widgets::Hint("With 0, the width or height follows from the other one.");
         }
 
         ImGui::Spacing();
-        ImGui::Checkbox("Make pictures smaller but not larger", &st.settings.shrinkOnly);
-        ImGui::Checkbox("Ignore the orientation of pictures", &st.settings.ignoreOrientation);
-        ImGui::Checkbox("Resize the original pictures (don't create copies)", &st.settings.replace);
-        ImGui::Checkbox("Remove metadata that doesn't affect rendering", &st.settings.removeMetadata);
-        ImGui::Checkbox("Keep date modified", &st.settings.keepDateModified);
+        Widgets::SwitchRow("Make pictures smaller but not larger", &st.settings.shrinkOnly, scale);
+        Widgets::SwitchRow("Ignore the orientation of pictures", &st.settings.ignoreOrientation, scale);
+        Widgets::SwitchRow("Replace the original pictures", &st.settings.replace, scale);
+        Widgets::SwitchRow("Remove metadata that doesn't affect the picture", &st.settings.removeMetadata, scale);
+        Widgets::SwitchRow("Keep the date modified", &st.settings.keepDateModified, scale);
 
         ImGui::Spacing();
-        if (ImGui::CollapsingHeader("Encoding & filename options"))
+        if (ImGui::CollapsingHeader("More options"))
         {
-            ImGui::SliderInt("JPEG quality", &st.settings.jpegQualityLevel, 1, 100);
+            const auto field = [&](const char* label) {
+                ImGui::AlignTextToFramePadding();
+                ImGui::TextUnformatted(label);
+                ImGui::SameLine(170.0f * scale);
+                ImGui::SetNextItemWidth(-FLT_MIN);
+            };
+            const float valueWidth = ImGui::CalcTextSize("100").x + 10.0f * scale;
+            field("JPEG quality");
+            Widgets::Slider("##jpeg", &st.settings.jpegQualityLevel, 1, 100, ImGui::GetContentRegionAvail().x - valueWidth, scale);
+            ImGui::SameLine();
+            ImGui::AlignTextToFramePadding();
+            ImGui::Text("%d", st.settings.jpegQualityLevel);
             int interlace = static_cast<int>(st.settings.pngInterlaceOption);
-            if (ImGui::Combo("PNG interlacing", &interlace, kInterlaceLabels, ARRAYSIZE(kInterlaceLabels)))
+            field("PNG interlacing");
+            if (ImGui::Combo("##png", &interlace, kInterlaceLabels, ARRAYSIZE(kInterlaceLabels)))
             {
                 st.settings.pngInterlaceOption = static_cast<imageresizer::PngInterlaceOption>(interlace);
             }
             int tiff = static_cast<int>(st.settings.tiffCompressOption);
-            if (ImGui::Combo("TIFF compression", &tiff, kTiffLabels, ARRAYSIZE(kTiffLabels)))
+            field("TIFF compression");
+            if (ImGui::Combo("##tiff", &tiff, kTiffLabels, ARRAYSIZE(kTiffLabels)))
             {
                 st.settings.tiffCompressOption = static_cast<imageresizer::TiffCompressOption>(tiff);
             }
@@ -525,7 +545,8 @@ namespace
                     break;
                 }
             }
-            if (ImGui::BeginCombo("Fallback encoder", kEncoderOptions[encIdx].label))
+            field("Fallback encoder");
+            if (ImGui::BeginCombo("##encoder", kEncoderOptions[encIdx].label))
             {
                 for (size_t i = 0; i < kEncoderOptions.size(); ++i)
                 {
@@ -536,20 +557,24 @@ namespace
                 }
                 ImGui::EndCombo();
             }
-            ImGui::InputText("Filename format", st.fileNameBuf.data(), st.fileNameBuf.size());
-            ImGui::TextDisabled("%1=name  %2=size  %3/%4=selected W/H  %5/%6=actual W/H");
+            field("File name");
+            ImGui::InputText("##filename", st.fileNameBuf.data(), st.fileNameBuf.size());
+            Widgets::Hint("%1 name, %2 size, %3 and %4 chosen width and height, %5 and %6 actual width and height");
 
-            ImGui::Separator();
-            ImGui::TextUnformatted("Saved presets:");
+            ImGui::Spacing();
+            Widgets::SectionHeading(st.fonts.Display(), "Saved sizes", scale);
             int removeIdx = -1;
             for (size_t i = 0; i < st.settings.sizes.size(); ++i)
             {
                 ImGui::PushID(static_cast<int>(i));
-                ImGui::TextUnformatted(FormatSizeSummary(st.settings.sizes[i]).c_str());
+                const float deleteWidth = ImGui::CalcTextSize("Delete").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+                ImGui::AlignTextToFramePadding();
+                ImGui::TextUnformatted(Widgets::Ellipsize(FormatSizeSummary(st.settings.sizes[i]), ImGui::GetContentRegionAvail().x - deleteWidth).c_str());
                 if (st.settings.sizes.size() > 1)
                 {
                     ImGui::SameLine();
-                    if (ImGui::SmallButton("Delete"))
+                    Widgets::AlignRight(deleteWidth);
+                    if (ImGui::Button("Delete"))
                     {
                         removeIdx = static_cast<int>(i);
                     }
@@ -564,9 +589,11 @@ namespace
                     st.settings.selectedSizeIndex = 0;
                 }
             }
-            ImGui::InputTextWithHint("##newpreset", "New preset name", st.newPresetNameBuf.data(), st.newPresetNameBuf.size());
+            const float addWidth = ImGui::CalcTextSize("Save custom size").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+            ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - addWidth - ImGui::GetStyle().ItemSpacing.x);
+            ImGui::InputTextWithHint("##newpreset", "Name for the custom size", st.newPresetNameBuf.data(), st.newPresetNameBuf.size());
             ImGui::SameLine();
-            if (ImGui::Button("Add from Custom"))
+            if (ImGui::Button("Save custom size"))
             {
                 std::wstring name = Utf8ToWide(st.newPresetNameBuf.data());
                 if (!name.empty())
@@ -580,38 +607,36 @@ namespace
             }
         }
 
-        ImGui::Spacing();
+        ImGui::EndChild();
+
+        const float cancelWidth = Widgets::DialogButtonWidth("Cancel", scale);
+        const float resizeWidth = Widgets::DialogButtonWidth("Resize", scale);
         ImGui::Separator();
-        ImGui::Spacing();
-
-        const float btnW = 110.0f * st.dpiScale;
-        const float avail = ImGui::GetContentRegionAvail().x;
-        ImGui::SetCursorPosX(std::max(0.0f, avail - btnW * 2.0f - ImGui::GetStyle().ItemSpacing.x + ImGui::GetCursorPosX()));
-
+        Widgets::AlignRight(cancelWidth + ImGui::GetStyle().ItemSpacing.x + resizeWidth);
+        if (ImGui::Button("Cancel", ImVec2(cancelWidth, 0.0f)))
+        {
+            PostMessageW(st.hwnd, WM_CLOSE, 0, 0);
+        }
+        ImGui::SameLine();
         ImGui::BeginDisabled(n == 0);
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.11f, 0.45f, 0.78f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.16f, 0.54f, 0.90f, 1.0f));
-        if (ImGui::Button("Resize", ImVec2(btnW, 0.0f)))
+        if (Widgets::PrimaryButton("Resize", ImVec2(resizeWidth, 0.0f)))
         {
             StartResize(st);
         }
-        ImGui::PopStyleColor(2);
         ImGui::EndDisabled();
 
-        ImGui::SameLine();
-        if (ImGui::Button("Cancel", ImVec2(btnW, 0.0f)))
-        {
-            PostMessageW(st.hwnd, WM_CLOSE, 0, 0);
-        }
-
-        if (n > 0 && !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_Enter))
+        // Keys that a list, a text field or a focused control uses don't start or close anything.
+        const ImGuiIO& io = ImGui::GetIO();
+        const bool keysFree = !st.popupWasOpen && !io.WantTextInput;
+        if (n > 0 && keysFree && !(io.NavVisible && ImGui::IsAnyItemFocused()) && ImGui::IsKeyPressed(ImGuiKey_Enter, false))
         {
             StartResize(st);
         }
-        if (ImGui::IsKeyPressed(ImGuiKey_Escape))
+        if (keysFree && ImGui::IsKeyPressed(ImGuiKey_Escape, false))
         {
             PostMessageW(st.hwnd, WM_CLOSE, 0, 0);
         }
+        st.popupWasOpen = ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
     }
 
     void RenderProgressView(AppState& st)
@@ -626,15 +651,19 @@ namespace
             curFile = st.currentFileUtf8;
         }
         const float frac = static_cast<float>(done) / static_cast<float>(total);
-        ImGui::TextColored(ImVec4(0.42f, 0.78f, 1.0f, 1.0f), "Resizing pictures... (%zu / %zu)", done, total);
+        Widgets::SectionHeading(st.fonts.Display(), std::format("Resizing, {} of {} done", done, total).c_str(), st.dpiScale);
         ImGui::Spacing();
-        ImGui::ProgressBar(frac, ImVec2(-1.0f, 22.0f * st.dpiScale));
+        ImGui::PushStyleColor(ImGuiCol_PlotHistogram, Theme::GetOverseerPalette().accentFill);
+        ImGui::ProgressBar(frac, ImVec2(-FLT_MIN, 14.0f * st.dpiScale), "");
+        ImGui::PopStyleColor();
         if (!curFile.empty())
         {
-            ImGui::TextDisabled("%s", curFile.c_str());
+            Widgets::Hint(curFile.c_str());
         }
-        ImGui::Spacing();
-        if (ImGui::Button("Cancel", ImVec2(110.0f * st.dpiScale, 0.0f)))
+        const float cancelWidth = Widgets::DialogButtonWidth("Cancel", st.dpiScale);
+        ImGui::SetCursorPosY(ImGui::GetWindowContentRegionMax().y - ImGui::GetFrameHeight());
+        Widgets::AlignRight(cancelWidth);
+        if (ImGui::Button("Cancel", ImVec2(cancelWidth, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Escape, false))
         {
             st.cancelFlag.store(true);
         }
@@ -649,16 +678,21 @@ namespace
             errors = st.errors;
             total = st.results.size();
         }
-        ImGui::TextColored(ImVec4(1.0f, 0.50f, 0.40f, 1.0f), "Completed %zu of %zu with %zu error(s)", total - errors.size(), total, errors.size());
-        ImGui::Separator();
-        ImGui::BeginChild("##errors", ImVec2(0.0f, -44.0f * st.dpiScale), ImGuiChildFlags_Borders);
+        Widgets::SectionHeading(st.fonts.Display(), std::format("{} of {} pictures resized", total - errors.size(), total).c_str(), st.dpiScale);
+        ImGui::TextUnformatted("These pictures couldn't be resized:");
+        const float footerHeight = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.y;
+        ImGui::BeginChild("##errors", ImVec2(0.0f, -footerHeight), ImGuiChildFlags_Borders);
         for (const auto& err : errors)
         {
-            ImGui::TextColored(ImVec4(1.0f, 0.78f, 0.45f, 1.0f), "%s", WideToUtf8(std::filesystem::path(err.inputPath).filename().wstring()).c_str());
-            ImGui::TextWrapped("  %s", WideToUtf8(err.errorMessage).c_str());
+            ImGui::TextWrapped("%s", WideToUtf8(std::filesystem::path(err.inputPath).filename().wstring()).c_str());
+            ImGui::PushStyleColor(ImGuiCol_Text, Theme::GetOverseerPalette().stateError);
+            ImGui::TextWrapped("%s", WideToUtf8(err.errorMessage).c_str());
+            ImGui::PopStyleColor();
         }
         ImGui::EndChild();
-        if (ImGui::Button("Close", ImVec2(110.0f * st.dpiScale, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+        const float closeWidth = Widgets::DialogButtonWidth("Close", st.dpiScale);
+        Widgets::AlignRight(closeWidth);
+        if (ImGui::Button("Close", ImVec2(closeWidth, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_Enter, false))
         {
             PostMessageW(st.hwnd, WM_CLOSE, 0, 0);
         }
@@ -666,11 +700,20 @@ namespace
 
     LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     {
+        auto* st = reinterpret_cast<AppState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (st != nullptr && Theme::OnWindowMessage(hwnd, msg, wParam))
+        {
+            st->needStyleRescale = true;
+            st->RequestFrames(3);
+        }
         if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wParam, lParam))
         {
+            if (st != nullptr)
+            {
+                st->RequestFrames(2);
+            }
             return 1;
         }
-        auto* st = reinterpret_cast<AppState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         if (msg == WM_NCCREATE)
         {
             const auto* cs = reinterpret_cast<const CREATESTRUCTW*>(lParam);
@@ -684,6 +727,12 @@ namespace
 
         switch (msg)
         {
+        case WM_GETMINMAXINFO:
+        {
+            auto* limits = reinterpret_cast<MINMAXINFO*>(lParam);
+            limits->ptMinTrackSize = { static_cast<LONG>(kMinWidth * st->dpiScale), static_cast<LONG>(kMinHeight * st->dpiScale) };
+            return 0;
+        }
         case WM_SIZE:
             if (wParam != SIZE_MINIMIZED)
             {
@@ -791,8 +840,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
 
     if (st.hwnd != nullptr)
     {
-        BOOL dark = TRUE;
-        DwmSetWindowAttribute(st.hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+        Theme::ApplyOverseerWindowChrome(st.hwnd);
 
         if (InitD3D(st))
         {
@@ -800,14 +848,8 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
             ImGui::CreateContext();
             ImGuiIO& io = ImGui::GetIO();
             io.IniFilename = nullptr;
-            io.Fonts->AddFontDefaultVector();
-            // Load Segoe UI when available for crisp UI text.
-            const std::wstring segoePath = L"C:\\Windows\\Fonts\\segoeui.ttf";
-            if (GetFileAttributesW(segoePath.c_str()) != INVALID_FILE_ATTRIBUTES)
-            {
-                io.Fonts->Clear();
-                io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", kBaseFontSize);
-            }
+            io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+            st.fonts.LoadEmbeddedFonts(hInstance);
 
             ImGui_ImplWin32_Init(st.hwnd);
             ImGui_ImplDX11_Init(st.device.Get(), st.context.Get());
@@ -875,7 +917,8 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
                 ImGui::End();
                 ImGui::Render();
 
-                constexpr float clearColor[4] = { 0.08f, 0.09f, 0.11f, 1.0f };
+                const ImVec4& background = Theme::GetOverseerPalette().bgVoid;
+                const float clearColor[4] = { background.x, background.y, background.z, 1.0f };
                 ID3D11RenderTargetView* rtv = st.rtv.Get();
                 st.context->OMSetRenderTargets(1, &rtv, nullptr);
                 st.context->ClearRenderTargetView(rtv, clearColor);

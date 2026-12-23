@@ -6,6 +6,12 @@
 #include "Constants.h"
 #include "resource.h"
 
+// The visual identity shared with the settings window (docs/specs/visual-identity.md).
+#include <Fonts.h>
+#include <PanelLayout.h>
+#include <Theme.h>
+#include <Views/Widgets.h>
+
 #include <common/logger/logger.h>
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -14,9 +20,17 @@ namespace mwbrt
 {
     namespace
     {
-        constexpr float kBaseFontSize = 15.0f;
-        constexpr int kLogicalWidth = 620;
-        constexpr int kLogicalHeight = 560;
+        namespace Panel = SettingsGui::Panel;
+        namespace Theme = SettingsGui::Theme;
+        namespace Widgets = SettingsGui::Views::Widgets;
+
+        constexpr int kLogicalWidth = 660;
+        constexpr int kLogicalHeight = 680;
+        constexpr int kMinLogicalWidth = 560;
+        constexpr int kMinLogicalHeight = 420;
+        constexpr float kLabelWidth = 130.0f;
+        constexpr int kFramesAfterInput = 8;
+        constexpr DWORD kIdleRedrawMs = 510; // Just over the refresh interval of the connection state.
         constexpr size_t kTextBuffer = 256;
 
         struct DialogState
@@ -31,6 +45,8 @@ namespace mwbrt
             bool minimized = false;
             float dpiScale = 1.0f;
             bool rescale = false;
+            int activeFrames = kFramesAfterInput;
+            SettingsGui::AppFonts fonts;
 
             // UI state.
             PairingInfo info;
@@ -100,18 +116,7 @@ namespace mwbrt
 
         void ApplyStyle(DialogState& st)
         {
-            ImGuiStyle style;
-            ImGui::StyleColorsDark(&style);
-            style.WindowRounding = 0.0f;
-            style.FrameRounding = 5.0f;
-            style.GrabRounding = 6.0f;
-            style.PopupRounding = 6.0f;
-            style.WindowPadding = ImVec2(14.0f, 14.0f);
-            style.FramePadding = ImVec2(8.0f, 4.0f);
-            style.ItemSpacing = ImVec2(8.0f, 7.0f);
-            style.ScaleAllSizes(st.dpiScale);
-            style.FontScaleDpi = st.dpiScale;
-            ImGui::GetStyle() = style;
+            Theme::ApplyOverseerStyle(st.dpiScale);
             st.rescale = false;
         }
 
@@ -123,6 +128,11 @@ namespace mwbrt
                 SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
             }
             auto* st = reinterpret_cast<DialogState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+            if (st != nullptr)
+            {
+                st->activeFrames = kFramesAfterInput;
+                st->rescale = Theme::OnWindowMessage(hwnd, msg, wParam) || st->rescale;
+            }
             if (ImGui::GetCurrentContext() != nullptr && ImGui_ImplWin32_WndProcHandler(hwnd, msg, wParam, lParam))
             {
                 return 1;
@@ -149,6 +159,14 @@ namespace mwbrt
                     SetWindowPos(hwnd, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE);
                 }
                 return 0;
+            case WM_GETMINMAXINFO:
+                if (st != nullptr)
+                {
+                    auto* limits = reinterpret_cast<MINMAXINFO*>(lParam);
+                    limits->ptMinTrackSize.x = static_cast<LONG>(static_cast<float>(kMinLogicalWidth) * st->dpiScale);
+                    limits->ptMinTrackSize.y = static_cast<LONG>(static_cast<float>(kMinLogicalHeight) * st->dpiScale);
+                }
+                return 0;
             case WM_SYSCOMMAND:
                 if ((wParam & 0xFFF0) == SC_KEYMENU)
                 {
@@ -167,61 +185,7 @@ namespace mwbrt
             return DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
-        struct TileColors
-        {
-            ImU32 fill;
-            ImU32 fillHovered;
-            ImU32 border;
-            ImU32 accent;
-            ImU32 text;
-            bool solidIndicator;
-        };
-
-        TileColors ColorsForSlotState(SlotState state) noexcept
-        {
-            switch (state)
-            {
-            case SlotState::Local:
-                return {
-                    IM_COL32(30, 62, 102, 255),
-                    IM_COL32(38, 76, 122, 255),
-                    IM_COL32(78, 168, 246, 255),
-                    IM_COL32(78, 168, 246, 255),
-                    IM_COL32(236, 244, 255, 255),
-                    true,
-                };
-            case SlotState::Connected:
-                return {
-                    IM_COL32(26, 74, 44, 255),
-                    IM_COL32(34, 90, 54, 255),
-                    IM_COL32(64, 210, 108, 255),
-                    IM_COL32(64, 210, 108, 255),
-                    IM_COL32(232, 252, 238, 255),
-                    true,
-                };
-            case SlotState::Offline:
-                return {
-                    IM_COL32(78, 38, 34, 255),
-                    IM_COL32(94, 46, 42, 255),
-                    IM_COL32(224, 118, 86, 255),
-                    IM_COL32(224, 118, 86, 255),
-                    IM_COL32(246, 224, 216, 255),
-                    false,
-                };
-            case SlotState::Empty:
-            default:
-                return {
-                    IM_COL32(30, 32, 36, 255),
-                    IM_COL32(42, 46, 52, 255),
-                    IM_COL32(78, 82, 92, 255),
-                    IM_COL32(78, 82, 92, 255),
-                    IM_COL32(130, 136, 148, 255),
-                    false,
-                };
-            }
-        }
-
-        const char* TooltipStatusForSlotState(SlotState state) noexcept
+        const char* TextForSlotState(SlotState state) noexcept
         {
             switch (state)
             {
@@ -230,7 +194,7 @@ namespace mwbrt
             case SlotState::Connected:
                 return "Connected";
             case SlotState::Offline:
-                return "Offline / connecting";
+                return "Not connected";
             case SlotState::Empty:
             default:
                 return "Empty";
@@ -282,7 +246,8 @@ namespace mwbrt
             const float availW = ImGui::GetContentRegionAvail().x;
             const float tileW = std::max(60.0f * scale, (availW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
             const float tileH = (st.info.matrix.oneRow ? 78.0f : 68.0f) * scale;
-            const float rounding = 6.0f * scale;
+            const float rounding = 2.0f * scale;
+            const auto& p = Theme::GetOverseerPalette();
             ImDrawList* dl = ImGui::GetWindowDrawList();
 
             std::optional<std::pair<size_t, size_t>> pendingSwap;
@@ -301,11 +266,10 @@ namespace mwbrt
                     const ImVec2 tileMin = ImGui::GetCursorScreenPos();
                     const ImVec2 tileMax(tileMin.x + tileW, tileMin.y + tileH);
 
-                    const bool clicked = ImGui::InvisibleButton("##tile", ImVec2(tileW, tileH));
+                    const bool clicked = ImGui::InvisibleButton("##tile", ImVec2(tileW, tileH), ImGuiButtonFlags_EnableNav);
                     const bool hovered = ImGui::IsItemHovered();
 
                     const SlotState state = st.info.slotState.at(idx);
-                    const TileColors col = ColorsForSlotState(state);
                     const std::string nameUtf8 = ToUtf8(st.info.matrix.slots.at(idx));
 
                     // Drag source (any occupied slot can be dragged to another slot).
@@ -335,68 +299,61 @@ namespace mwbrt
                         ImGui::EndDragDropTarget();
                     }
 
-                    // Draw tile background, top state bar, border, slot badge, indicator dot, and machine name.
-                    dl->AddRectFilled(tileMin, tileMax, hovered ? col.fillHovered : col.fill, rounding);
-                    if (state != SlotState::Empty)
+                    // A used slot is filled, an empty one is only an outline. This PC has a yellow border.
+                    const bool used = !nameUtf8.empty();
+                    const bool lit = hovered || (ImGui::IsItemFocused() && ImGui::GetIO().NavVisible);
+                    if (used || lit)
                     {
-                        const float barH = 4.0f * scale;
-                        dl->AddRectFilled(tileMin, ImVec2(tileMax.x, tileMin.y + barH), col.accent, rounding, ImDrawFlags_RoundCornersTop);
+                        dl->AddRectFilled(tileMin, tileMax, Theme::ToU32(used ? p.bgRaised : p.bgPanel), rounding);
+                    }
+                    const ImVec4& border = isDropHover ? p.fgHot : state == SlotState::Local ? p.fgPrimary : lit ? p.fgMid : p.lineDim;
+                    dl->AddRect(tileMin, tileMax, Theme::ToU32(border), rounding, 0, (isDropHover ? 2.0f : 1.0f) * scale);
+
+                    // Slot number (1..4, matching Ctrl+Alt+F1..F4).
+                    const std::string number = std::to_string(idx + 1);
+                    dl->AddText(ImVec2(tileMin.x + 8.0f * scale, tileMin.y + 6.0f * scale), Theme::ToU32(p.fgMid), number.c_str());
+
+                    // Connection: a full dot when connected, a ring when not. The text under the name says the same.
+                    const ImVec2 dotCenter(tileMax.x - 13.0f * scale, tileMin.y + 14.0f * scale);
+                    if (used && state == SlotState::Connected)
+                    {
+                        dl->AddCircleFilled(dotCenter, 4.5f * scale, Theme::ToU32(p.fgPrimary));
+                    }
+                    else if (used && state == SlotState::Offline)
+                    {
+                        dl->AddCircle(dotCenter, 4.0f * scale, Theme::ToU32(p.stateWarn), 0, 1.5f * scale);
                     }
 
-                    const ImU32 borderCol = isDropHover ? IM_COL32(255, 220, 90, 255) : col.border;
-                    const float borderThick = (isDropHover ? 2.5f : (state == SlotState::Empty ? 1.0f : 1.75f)) * scale;
-                    dl->AddRect(tileMin, tileMax, borderCol, rounding, 0, borderThick);
-
-                    // Top-left slot number badge (1..4, matching Ctrl+Alt+F1..F4).
-                    char badge[8]{};
-                    std::snprintf(badge, sizeof(badge), "%zu", idx + 1);
-                    dl->AddText(ImVec2(tileMin.x + 8.0f * scale, tileMin.y + 8.0f * scale), IM_COL32(190, 200, 214, 180), badge);
-
-                    // Top-right connection state dot (solid = local/connected, hollow ring = offline).
-                    if (state != SlotState::Empty)
+                    if (used)
                     {
-                        const float dotR = 4.5f * scale;
-                        const ImVec2 dotCenter(tileMax.x - 11.0f * scale, tileMin.y + 15.0f * scale);
-                        if (col.solidIndicator)
-                        {
-                            dl->AddCircleFilled(dotCenter, dotR, col.accent);
-                        }
-                        else
-                        {
-                            dl->AddCircle(dotCenter, dotR, col.accent, 0, 1.75f * scale);
-                        }
-                    }
-
-                    // Center content: machine name or "+" for empty slot.
-                    const float padX = 8.0f * scale;
-                    dl->PushClipRect(ImVec2(tileMin.x + padX, tileMin.y), ImVec2(tileMax.x - padX, tileMax.y), true);
-                    if (nameUtf8.empty())
-                    {
-                        const ImVec2 center((tileMin.x + tileMax.x) * 0.5f, (tileMin.y + tileMax.y) * 0.5f + 2.0f * scale);
-                        const float arm = 7.0f * scale;
-                        dl->AddLine(ImVec2(center.x - arm, center.y), ImVec2(center.x + arm, center.y), col.text, 1.5f * scale);
-                        dl->AddLine(ImVec2(center.x, center.y - arm), ImVec2(center.x, center.y + arm), col.text, 1.5f * scale);
+                        const float lineHeight = ImGui::GetTextLineHeight();
+                        const float textY = std::floor(tileMin.y + (tileH - lineHeight * 2.0f) * 0.5f + 5.0f * scale);
+                        const std::string name = Widgets::Ellipsize(nameUtf8, tileW - 16.0f * scale);
+                        const std::string status = Widgets::Ellipsize(TextForSlotState(state), tileW - 16.0f * scale);
+                        const auto centred = [&](const std::string& text, float y, const ImVec4& color) {
+                            dl->AddText(ImVec2(std::floor(tileMin.x + (tileW - ImGui::CalcTextSize(text.c_str()).x) * 0.5f), y), Theme::ToU32(color), text.c_str());
+                        };
+                        centred(name, textY, p.fgHot);
+                        centred(status, textY + lineHeight, state == SlotState::Offline ? p.stateWarn : p.fgMid);
                     }
                     else
                     {
-                        const ImVec2 ts = ImGui::CalcTextSize(nameUtf8.c_str());
-                        const float textX = ts.x <= (tileW - padX * 2.0f)
-                                                ? (tileMin.x + (tileW - ts.x) * 0.5f)
-                                                : (tileMin.x + padX);
-                        const float textY = tileMin.y + (tileH - ts.y) * 0.5f + 4.0f * scale;
-                        dl->AddText(ImVec2(std::floor(textX), std::floor(textY)), col.text, nameUtf8.c_str());
+                        const ImVec2 center((tileMin.x + tileMax.x) * 0.5f, (tileMin.y + tileMax.y) * 0.5f);
+                        const float arm = 7.0f * scale;
+                        const ImU32 color = Theme::ToU32(p.fgMid);
+                        dl->AddLine(ImVec2(center.x - arm, center.y), ImVec2(center.x + arm, center.y), color, 1.5f * scale);
+                        dl->AddLine(ImVec2(center.x, center.y - arm), ImVec2(center.x, center.y + arm), color, 1.5f * scale);
                     }
-                    dl->PopClipRect();
 
                     if (hovered && ImGui::GetDragDropPayload() == nullptr)
                     {
                         if (nameUtf8.empty())
                         {
-                            ImGui::SetTooltip("Slot %zu — Empty\nClick to assign, or drop a machine here", idx + 1);
+                            ImGui::SetTooltip("Slot %zu: empty\nClick to choose a PC, or drop one here", idx + 1);
                         }
                         else
                         {
-                            ImGui::SetTooltip("Slot %zu: %s (%s)\nDrag to rearrange, click to edit", idx + 1, nameUtf8.c_str(), TooltipStatusForSlotState(state));
+                            ImGui::SetTooltip("Slot %zu: %s (%s)\nDrag to move it, click to change it", idx + 1, nameUtf8.c_str(), TextForSlotState(state));
                         }
                     }
 
@@ -459,63 +416,82 @@ namespace mwbrt
             }
         }
 
-        void RenderUi(App& app, DialogState& st)
+        // A label at the left and a text field that fills the rest of the line.
+        template<size_t N>
+        void TextField(const char* label, const char* id, std::array<char, N>& buffer, float scale, ImGuiInputTextFlags flags = 0)
         {
-            const uint64_t now = NowMs();
-            if (now - st.infoRefreshedMs > 500)
+            const float x = ImGui::GetCursorPosX();
+            ImGui::AlignTextToFramePadding();
+            ImGui::PushStyleColor(ImGuiCol_Text, Theme::GetOverseerPalette().fgMid);
+            ImGui::TextUnformatted(label);
+            ImGui::PopStyleColor();
+            ImGui::SameLine(x + kLabelWidth * scale);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            ImGui::InputText(id, buffer.data(), buffer.size(), flags);
+        }
+
+        void RenderGenerateKeyDialog(App& app, DialogState& st)
+        {
+            if (!Widgets::BeginDialog("Generate new key?", st.dpiScale))
             {
-                st.info = app.GetPairingInfo();
-                st.infoRefreshedMs = now;
+                return;
             }
+            ImGui::TextWrapped("Every other PC must be paired again with the new key.");
+            ImGui::Spacing();
+            const ImVec2 size(Widgets::DialogButtonWidth("Generate", st.dpiScale), 0.0f);
+            Widgets::AlignRight(size.x * 2.0f + ImGui::GetStyle().ItemSpacing.x);
+            bool close = ImGui::Button("Cancel", size);
+            ImGui::SetItemDefaultFocus();
+            ImGui::SameLine();
+            if (Widgets::PrimaryButton("Generate", size))
+            {
+                app.RequestGenerateKey();
+                st.infoRefreshedMs = 0;
+                close = true;
+            }
+            if (close || ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+            {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
 
-            const ImGuiViewport* vp = ImGui::GetMainViewport();
-            ImGui::SetNextWindowPos(vp->WorkPos);
-            ImGui::SetNextWindowSize(vp->WorkSize);
-            ImGui::Begin("##pair", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
-
-            // ---- This PC ----
-            ImGui::SeparatorText("This PC");
-            ImGui::Text("Name: %s", ToUtf8(st.info.localName).c_str());
+        void RenderThisPc(App& app, DialogState& st)
+        {
+            const auto& p = Theme::GetOverseerPalette();
+            const float scale = st.dpiScale;
+            Widgets::SectionHeading(st.fonts.Display(), "This PC", scale);
+            Widgets::DetailRow("Name", ToUtf8(st.info.localName), kLabelWidth * scale);
             const std::string key = ToUtf8(st.info.key);
-            const std::string shown = st.showKey ? key : std::string(key.size(), '*');
-            ImGui::Text("Security key: %s", shown.c_str());
-            ImGui::SameLine();
-            ImGui::Checkbox("Show", &st.showKey);
-            ImGui::SameLine();
-            if (ImGui::Button("Copy"))
+            Widgets::DetailRow("Security key", st.showKey ? key : std::string(key.size(), '*'), kLabelWidth * scale);
+            if (!st.info.keyStatus.empty())
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, p.stateWarn);
+                ImGui::TextWrapped("%s", ToUtf8(st.info.keyStatus).c_str());
+                ImGui::PopStyleColor();
+            }
+            if (ImGui::Button("Copy key"))
             {
                 ImGui::SetClipboardText(key.c_str());
             }
-            if (!st.info.keyStatus.empty())
-            {
-                ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.3f, 1.0f), "%s", ToUtf8(st.info.keyStatus).c_str());
-            }
+            ImGui::SameLine();
             if (ImGui::Button("Generate new key"))
             {
                 ImGui::OpenPopup("Generate new key?");
             }
-            if (ImGui::BeginPopupModal("Generate new key?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
-            {
-                ImGui::TextUnformatted("All other PCs must be re-paired with the new key.");
-                if (ImGui::Button("Generate"))
-                {
-                    app.RequestGenerateKey();
-                    st.infoRefreshedMs = 0;
-                    ImGui::CloseCurrentPopup();
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("Cancel"))
-                {
-                    ImGui::CloseCurrentPopup();
-                }
-                ImGui::EndPopup();
-            }
+            ImGui::SameLine();
+            Widgets::Switch("Show key", &st.showKey, scale);
+            RenderGenerateKeyDialog(app, st);
+        }
 
-            // ---- Connect ----
-            ImGui::SeparatorText("Connect to another PC");
-            ImGui::InputText("Remote PC name", st.remoteName.data(), st.remoteName.size());
-            ImGui::InputText("Security key##remote", st.remoteKey.data(), st.remoteKey.size(), ImGuiInputTextFlags_Password);
-            if (ImGui::Button("Connect"))
+        void RenderConnect(App& app, DialogState& st)
+        {
+            const float scale = st.dpiScale;
+            Widgets::SectionHeading(st.fonts.Display(), "Connect to another PC", scale);
+            TextField("PC name", "##remote_name", st.remoteName, scale);
+            TextField("Security key", "##remote_key", st.remoteKey, scale, ImGuiInputTextFlags_Password);
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + kLabelWidth * scale);
+            if (Widgets::PrimaryButton("Connect", ImVec2(Widgets::DialogButtonWidth("Connect", scale), 0.0f)))
             {
                 const std::wstring err = app.RequestConnect(FromUtf8(st.remoteName.data()), FromUtf8(st.remoteKey.data()));
                 if (!err.empty())
@@ -529,49 +505,100 @@ namespace mwbrt
                     st.infoRefreshedMs = 0;
                 }
             }
+            if (!st.errorMessage.empty())
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, Theme::GetOverseerPalette().stateError);
+                ImGui::TextWrapped("%s", st.errorMessage.c_str());
+                ImGui::PopStyleColor();
+            }
+        }
 
-            // ---- Machine layout ----
-            ImGui::SeparatorText("Machine layout");
+        void RenderLayout(App& app, DialogState& st)
+        {
+            const float scale = st.dpiScale;
+            Widgets::SectionHeading(st.fonts.Display(), "PC layout", scale);
             RenderMachineGrid(app, st);
 
             bool twoRows = !st.info.matrix.oneRow;
-            if (ImGui::Checkbox("Two rows", &twoRows))
+            if (Widgets::Switch("Two rows", &twoRows, scale))
             {
                 st.info.matrix.oneRow = !twoRows;
                 ApplyMatrixNow(app, st);
             }
             ImGui::SameLine();
-            if (ImGui::Checkbox("Wrap around", &st.info.matrix.circle))
+            if (Widgets::Switch("Wrap around", &st.info.matrix.circle, scale))
             {
                 ApplyMatrixNow(app, st);
             }
             ImGui::SameLine();
             bool easyMouse = st.info.easyMouseEnabled;
-            if (ImGui::Checkbox("Switch at screen edge", &easyMouse))
+            if (Widgets::Switch("Switch at screen edge", &easyMouse, scale))
             {
                 st.info.easyMouseEnabled = easyMouse;
                 app.RequestSetEasyMouse(easyMouse);
             }
+        }
 
-            // ---- Firewall ----
-            ImGui::SeparatorText("Firewall");
-            ImGui::TextWrapped("If other PCs can't connect, allow TCP 15100\xE2\x80\x93" "15101 in Windows Firewall");
+        void RenderFooter(const DialogState& st, const ImVec2& pos, const ImVec2& size)
+        {
+            const auto& p = Theme::GetOverseerPalette();
+            const float scale = st.dpiScale;
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            dl->AddLine(pos, ImVec2(pos.x + size.x, pos.y), Theme::ToU32(p.lineDim), std::max(1.0f, std::floor(scale)));
+
+            const float width = Widgets::DialogButtonWidth("Close", scale);
+            const float height = std::floor(25.0f * scale);
+            const std::string hint = Widgets::Ellipsize("Click a slot to change it. Drag a PC to move it.", size.x - width - 40.0f * scale);
+            dl->AddText(ImVec2(pos.x + 16.0f * scale, std::floor(pos.y + (size.y - ImGui::GetFontSize()) * 0.5f)), Theme::ToU32(p.fgMid), hint.c_str());
+            ImGui::SetCursorPos(ImVec2(pos.x + size.x - width - 12.0f * scale, std::floor(pos.y + (size.y - height) * 0.5f)));
+            if (ImGui::Button("Close", ImVec2(width, height)))
+            {
+                PostMessageW(st.hwnd, WM_CLOSE, 0, 0);
+            }
+        }
+
+        void RenderUi(App& app, DialogState& st)
+        {
+            const uint64_t now = NowMs();
+            if (now - st.infoRefreshedMs > 500)
+            {
+                st.info = app.GetPairingInfo();
+                st.infoRefreshedMs = now;
+            }
+
+            const auto& p = Theme::GetOverseerPalette();
+            const float scale = st.dpiScale;
+            const ImVec2 size = ImGui::GetIO().DisplaySize;
+            const float footer = std::floor(Panel::kFooterHeight * scale);
+            ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
+            ImGui::SetNextWindowSize(size);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+            ImGui::Begin("##pair", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
+            ImGui::PopStyleVar();
+
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, p.bgVoid);
+            ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 0.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(Panel::kBodyPaddingX * scale, Panel::kBodyPaddingY * scale));
+            ImGui::BeginChild("##body", ImVec2(size.x, size.y - footer), ImGuiChildFlags_AlwaysUseWindowPadding);
+            ImGui::PopStyleVar(2);
+            ImGui::PopStyleColor();
+
+            const ImVec2 sectionGap(0.0f, (Panel::kHeadingGap - 8.0f) * scale);
+            RenderThisPc(app, st);
+            ImGui::Dummy(sectionGap);
+            RenderConnect(app, st);
+            ImGui::Dummy(sectionGap);
+            RenderLayout(app, st);
+            ImGui::Dummy(sectionGap);
+            Widgets::SectionHeading(st.fonts.Display(), "Firewall", scale);
+            ImGui::TextWrapped("If other PCs can't connect, allow TCP ports 15100 and 15101 in Windows Firewall.");
             if (ImGui::Button("Add firewall rule (admin)"))
             {
                 app.RequestFirewallRule();
             }
+            ImGui::EndChild();
 
-            if (!st.errorMessage.empty())
-            {
-                ImGui::Separator();
-                ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.45f, 1.0f), "%s", st.errorMessage.c_str());
-            }
-
-            ImGui::Separator();
-            if (ImGui::Button("Close"))
-            {
-                PostMessageW(st.hwnd, WM_CLOSE, 0, 0);
-            }
+            RenderFooter(st, ImVec2(0.0f, size.y - footer), ImVec2(size.x, footer));
             ImGui::End();
         }
     }
@@ -684,6 +711,7 @@ namespace mwbrt
             return;
         }
         m_hwnd.store(st->hwnd);
+        Theme::ApplyOverseerWindowChrome(st->hwnd);
         if (!CreateDevice(*st))
         {
             DestroyWindow(st->hwnd);
@@ -699,11 +727,8 @@ namespace mwbrt
         io.IniFilename = nullptr;
         io.LogFilename = nullptr;
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-        constexpr const char* kSegoe = "C:\\Windows\\Fonts\\segoeui.ttf";
-        if (GetFileAttributesA(kSegoe) == INVALID_FILE_ATTRIBUTES || io.Fonts->AddFontFromFileTTF(kSegoe, kBaseFontSize) == nullptr)
-        {
-            io.Fonts->AddFontDefault();
-        }
+        io.ConfigInputTextCursorBlink = false; // An idle window then draws nothing new.
+        st->fonts.LoadEmbeddedFonts(instance);
         ApplyStyle(*st);
         ImGui_ImplWin32_Init(st->hwnd);
         ImGui_ImplDX11_Init(st->device.get(), st->context.get());
@@ -730,6 +755,14 @@ namespace mwbrt
                 MsgWaitForMultipleObjects(0, nullptr, FALSE, 200, QS_ALLINPUT);
                 continue;
             }
+            if (st->activeFrames > 0)
+            {
+                --st->activeFrames;
+            }
+            else if (MsgWaitForMultipleObjects(0, nullptr, FALSE, kIdleRedrawMs, QS_ALLINPUT) != WAIT_TIMEOUT)
+            {
+                continue; // Input: handle it first. After a timeout, draw one frame with the latest connection state.
+            }
             if (st->rescale)
             {
                 ApplyStyle(*st);
@@ -749,12 +782,12 @@ namespace mwbrt
             RenderUi(m_app, *st);
             ImGui::Render();
 
-            const float clear[4] = { 0.10f, 0.10f, 0.11f, 1.0f };
+            const ImVec4 clear = Theme::GetOverseerPalette().bgVoid;
             ID3D11RenderTargetView* rtv = st->rtv.get();
             if (rtv != nullptr)
             {
                 st->context->OMSetRenderTargets(1, &rtv, nullptr);
-                st->context->ClearRenderTargetView(rtv, clear);
+                st->context->ClearRenderTargetView(rtv, &clear.x);
                 ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
             }
             st->swapChain->Present(1, 0);

@@ -7,6 +7,10 @@
 #include "PatternCheatsheet.h"
 #include "resource.h"
 
+#include <Fonts.h>
+#include <Theme.h>
+#include <Views/Widgets.h>
+
 #include <PowerRenameEnum.h>
 #include <PowerRenameInterfaces.h>
 #include <PowerRenameItem.h>
@@ -17,8 +21,6 @@
 
 #include <common/Display/dpi_aware.h>
 #include <common/logger/logger.h>
-#include <common/Themes/theme_helpers.h>
-#include <common/Themes/windows_colors.h>
 #include <common/utils/gpo.h>
 #include <common/utils/logger_helper.h>
 #include <common/utils/process_path.h>
@@ -29,6 +31,9 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 // Required by PowerRenameLib (CPowerRenameManager::_Init calls CreateMsgWindow(g_hostHInst, ...)).
 HINSTANCE g_hostHInst = nullptr;
+
+namespace Theme = SettingsGui::Theme;
+namespace Widgets = SettingsGui::Views::Widgets;
 
 namespace
 {
@@ -43,7 +48,6 @@ namespace
 
     constexpr ULONGLONG kPipeConnectTimeoutMs = 5000;
     constexpr size_t kTermBufferSize = 4096;
-    constexpr float kBaseFontSize = 15.0f;
     constexpr float kLeftPaneLogicalWidth = 360.0f;
     constexpr int kMinLogicalWidth = 920;
     constexpr int kMinLogicalHeight = 560;
@@ -514,111 +518,6 @@ namespace
         std::atomic<HWND> m_hwnd{ nullptr };
     };
 
-    struct ThemePalette
-    {
-        ImVec4 windowBg;
-        ImVec4 cardBg;
-        ImVec4 headerBg;
-        ImVec4 border;
-        ImVec4 textPrimary;
-        ImVec4 textSecondary;
-        ImVec4 accent;
-        ImVec4 accentHover;
-        ImVec4 accentActive;
-        ImVec4 accentText;
-        ImVec4 warningText;
-        ImVec4 warningBg;
-        ImVec4 errorText;
-        ImVec4 controlBg;
-        ImVec4 controlHover;
-        ImVec4 controlActive;
-        ImVec4 dirBadgeBg;
-        ImVec4 fileBadgeBg;
-        ImVec4 badgeText;
-    };
-
-    ImVec4 GetSystemAccentVec4(bool darkMode) noexcept
-    {
-        try
-        {
-            const auto c = WindowsColors::get_accent_color();
-            return ImVec4(c.R / 255.0f, c.G / 255.0f, c.B / 255.0f, 1.0f);
-        }
-        catch (...)
-        {
-            return darkMode ? ImVec4(0.376f, 0.722f, 1.0f, 1.0f) : ImVec4(0.0f, 0.404f, 0.753f, 1.0f);
-        }
-    }
-
-    ImVec4 PickReadableTextOnColor(const ImVec4& bg) noexcept
-    {
-        const float luminance = 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z;
-        return luminance > 0.58f ? ImVec4(0.06f, 0.06f, 0.08f, 1.0f) : ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
-    }
-
-    ThemePalette BuildPalette(bool darkMode) noexcept
-    {
-        const ImVec4 accent = GetSystemAccentVec4(darkMode);
-        const ImVec4 accentHover(
-            std::min(1.0f, accent.x + 0.08f),
-            std::min(1.0f, accent.y + 0.08f),
-            std::min(1.0f, accent.z + 0.08f),
-            1.0f);
-        const ImVec4 accentActive(
-            std::max(0.0f, accent.x - 0.08f),
-            std::max(0.0f, accent.y - 0.08f),
-            std::max(0.0f, accent.z - 0.08f),
-            1.0f);
-        const ImVec4 accentText = PickReadableTextOnColor(accent);
-
-        if (darkMode)
-        {
-            return ThemePalette{
-                .windowBg = ImVec4(0.125f, 0.125f, 0.133f, 1.0f),
-                .cardBg = ImVec4(0.165f, 0.165f, 0.176f, 1.0f),
-                .headerBg = ImVec4(0.196f, 0.196f, 0.212f, 1.0f),
-                .border = ImVec4(0.255f, 0.255f, 0.275f, 1.0f),
-                .textPrimary = ImVec4(0.953f, 0.953f, 0.961f, 1.0f),
-                .textSecondary = ImVec4(0.620f, 0.620f, 0.660f, 1.0f),
-                .accent = accent,
-                .accentHover = accentHover,
-                .accentActive = accentActive,
-                .accentText = accentText,
-                .warningText = ImVec4(1.0f, 0.78f, 0.34f, 1.0f),
-                .warningBg = ImVec4(0.32f, 0.22f, 0.09f, 1.0f),
-                .errorText = ImVec4(1.0f, 0.48f, 0.48f, 1.0f),
-                .controlBg = ImVec4(0.212f, 0.212f, 0.227f, 1.0f),
-                .controlHover = ImVec4(0.267f, 0.267f, 0.286f, 1.0f),
-                .controlActive = ImVec4(0.180f, 0.180f, 0.196f, 1.0f),
-                .dirBadgeBg = ImVec4(0.16f, 0.31f, 0.46f, 1.0f),
-                .fileBadgeBg = ImVec4(0.25f, 0.25f, 0.28f, 1.0f),
-                .badgeText = ImVec4(0.94f, 0.96f, 0.99f, 1.0f),
-            };
-        }
-
-        return ThemePalette{
-            .windowBg = ImVec4(0.953f, 0.953f, 0.961f, 1.0f),
-            .cardBg = ImVec4(1.000f, 1.000f, 1.000f, 1.0f),
-            .headerBg = ImVec4(0.930f, 0.933f, 0.945f, 1.0f),
-            .border = ImVec4(0.831f, 0.831f, 0.859f, 1.0f),
-            .textPrimary = ImVec4(0.098f, 0.098f, 0.118f, 1.0f),
-            .textSecondary = ImVec4(0.431f, 0.431f, 0.471f, 1.0f),
-            .accent = accent,
-            .accentHover = accentHover,
-            .accentActive = accentActive,
-            .accentText = accentText,
-            .warningText = ImVec4(0.62f, 0.36f, 0.02f, 1.0f),
-            .warningBg = ImVec4(1.0f, 0.95f, 0.84f, 1.0f),
-            .errorText = ImVec4(0.76f, 0.12f, 0.12f, 1.0f),
-            .controlBg = ImVec4(0.918f, 0.918f, 0.933f, 1.0f),
-            .controlHover = ImVec4(0.863f, 0.863f, 0.886f, 1.0f),
-            .controlActive = ImVec4(0.816f, 0.816f, 0.843f, 1.0f),
-            .dirBadgeBg = ImVec4(0.11f, 0.40f, 0.65f, 1.0f),
-            .fileBadgeBg = ImVec4(0.86f, 0.87f, 0.90f, 1.0f),
-            .badgeText = ImVec4(0.12f, 0.12f, 0.14f, 1.0f),
-        };
-    }
-
     struct AppState
     {
         HINSTANCE hInstance = nullptr;
@@ -629,8 +528,7 @@ namespace
         wil::com_ptr<ID3D11RenderTargetView> renderTargetView;
 
         UINT dpi = DPIAware::DEFAULT_DPI;
-        bool darkMode = true;
-        ThemePalette palette = BuildPalette(true);
+        SettingsGui::AppFonts fonts;
         bool pendingStyleUpdate = true;
         bool occluded = false;
         UINT pendingResizeWidth = 0;
@@ -956,8 +854,12 @@ namespace
             if (hr == S_OK && shellItems)
             {
                 Microsoft::WRL::ComPtr<IEnumShellItems> enumShellItems;
-                hr = shellItems->BindToHandler(nullptr, BHID_EnumItems, IID_PPV_ARGS(&enumShellItems));
-                if (SUCCEEDED(hr) && enumShellItems)
+                hr = shellItems->EnumItems(&enumShellItems); // An item array doesn't support BindToHandler(BHID_EnumItems).
+                if (FAILED(hr) || !enumShellItems)
+                {
+                    Logger::error("PowerRenameUI: IShellItemArray::EnumItems failed: 0x{:08X}", static_cast<unsigned int>(hr));
+                }
+                else
                 {
                     Microsoft::WRL::ComPtr<IPowerRenameEnum> prEnum;
                     hr = CPowerRenameEnum::s_CreateInstance(nullptr, state.manager.Get(), IID_PPV_ARGS(&prEnum));
@@ -1068,7 +970,7 @@ namespace
             dialog->SetOptions(options);
         }
 
-        dialog->SetTitle(pickFolders ? L"Add Folders" : L"Add Files");
+        dialog->SetTitle(pickFolders ? L"Add folders" : L"Add files");
         if (SUCCEEDED(dialog->Show(owner)))
         {
             Microsoft::WRL::ComPtr<IShellItemArray> results;
@@ -1291,87 +1193,10 @@ namespace
         }
     }
 
-    void ApplyWindowChrome(HWND hwnd, bool darkMode) noexcept
+    void ApplyStyle(AppState& state)
     {
-        const DWM_WINDOW_CORNER_PREFERENCE cornerPreference = DWMWCP_ROUND;
-        DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &cornerPreference, sizeof(cornerPreference));
-        ThemeHelpers::SetImmersiveDarkMode(hwnd, darkMode);
-    }
-
-    void ApplyImGuiThemeAndScale(AppState& state)
-    {
-        state.palette = BuildPalette(state.darkMode);
-
-        ImGuiStyle style;
-        if (state.darkMode)
-        {
-            ImGui::StyleColorsDark(&style);
-        }
-        else
-        {
-            ImGui::StyleColorsLight(&style);
-        }
-
-        style.WindowBorderSize = 0.0f;
-        style.WindowRounding = 0.0f;
-        style.ChildRounding = 6.0f;
-        style.ChildBorderSize = 1.0f;
-        style.FrameRounding = 4.0f;
-        style.GrabRounding = 4.0f;
-        style.PopupRounding = 6.0f;
-        style.PopupBorderSize = 1.0f;
-        style.TabRounding = 4.0f;
-        style.WindowPadding = ImVec2(12.0f, 12.0f);
-        style.FramePadding = ImVec2(8.0f, 5.0f);
-        style.ItemSpacing = ImVec2(8.0f, 7.0f);
-        style.CellPadding = ImVec2(8.0f, 5.0f);
-        style.ScrollbarSize = 11.0f;
-
-        style.Colors[ImGuiCol_WindowBg] = state.palette.windowBg;
-        style.Colors[ImGuiCol_ChildBg] = state.palette.cardBg;
-        style.Colors[ImGuiCol_PopupBg] = state.palette.cardBg;
-        style.Colors[ImGuiCol_Border] = state.palette.border;
-        style.Colors[ImGuiCol_Text] = state.palette.textPrimary;
-        style.Colors[ImGuiCol_TextDisabled] = state.palette.textSecondary;
-        style.Colors[ImGuiCol_FrameBg] = state.palette.controlBg;
-        style.Colors[ImGuiCol_FrameBgHovered] = state.palette.controlHover;
-        style.Colors[ImGuiCol_FrameBgActive] = state.palette.controlActive;
-        style.Colors[ImGuiCol_Button] = state.palette.controlBg;
-        style.Colors[ImGuiCol_ButtonHovered] = state.palette.controlHover;
-        style.Colors[ImGuiCol_ButtonActive] = state.palette.controlActive;
-        style.Colors[ImGuiCol_CheckMark] = state.palette.accent;
-        style.Colors[ImGuiCol_Header] = state.palette.controlBg;
-        style.Colors[ImGuiCol_HeaderHovered] = state.palette.controlHover;
-        style.Colors[ImGuiCol_HeaderActive] = state.palette.accent;
-        style.Colors[ImGuiCol_Separator] = state.palette.border;
-        style.Colors[ImGuiCol_TableHeaderBg] = state.palette.headerBg;
-        style.Colors[ImGuiCol_TableBorderStrong] = state.palette.border;
-        style.Colors[ImGuiCol_TableBorderLight] = state.palette.border;
-        style.Colors[ImGuiCol_Tab] = state.palette.controlBg;
-        style.Colors[ImGuiCol_TabHovered] = state.palette.controlHover;
-        style.Colors[ImGuiCol_TabSelected] = state.palette.accent;
-
-        const float scale = state.GetDpiScale();
-        style.ScaleAllSizes(scale);
-        style.FontScaleDpi = scale;
-
-        ImGui::GetStyle() = style;
+        Theme::ApplyOverseerStyle(state.GetDpiScale());
         state.pendingStyleUpdate = false;
-    }
-
-    void LoadAppFont()
-    {
-        ImGuiIO& io = ImGui::GetIO();
-        constexpr const char* kSegoeUiPath = "C:\\Windows\\Fonts\\segoeui.ttf";
-        const DWORD attrs = GetFileAttributesA(kSegoeUiPath);
-        if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) == 0)
-        {
-            if (io.Fonts->AddFontFromFileTTF(kSegoeUiPath, kBaseFontSize) != nullptr)
-            {
-                return;
-            }
-        }
-        io.Fonts->AddFontDefault();
     }
 
     void CreateRenderTarget(AppState& state)
@@ -1479,7 +1304,6 @@ namespace
 
     void DrawCheatSheetList(
         std::span<const PowerRenameUI::PatternEntry> entries,
-        const ThemePalette& palette,
         std::array<char, kTermBufferSize>& targetBuf,
         bool& changed)
     {
@@ -1500,22 +1324,11 @@ namespace
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::TableSetColumnIndex(1);
-                ImGui::TextColored(palette.textSecondary, "%s", entries[i].description);
+                ImGui::TextColored(Theme::GetOverseerPalette().fgMid, "%s", entries[i].description);
                 ImGui::PopID();
             }
             ImGui::EndTable();
         }
-    }
-
-    bool DrawAccentButton(const char* label, const ThemePalette& palette, const ImVec2& size = ImVec2(0.0f, 0.0f))
-    {
-        ImGui::PushStyleColor(ImGuiCol_Button, palette.accent);
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, palette.accentHover);
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, palette.accentActive);
-        ImGui::PushStyleColor(ImGuiCol_Text, palette.accentText);
-        const bool clicked = ImGui::Button(label, size);
-        ImGui::PopStyleColor(4);
-        return clicked;
     }
 
     void DrawFormattingToggleButton(
@@ -1525,15 +1338,7 @@ namespace
         const char* tooltip)
     {
         const bool active = (state.flags & flagBit) != 0;
-        if (active)
-        {
-            ImGui::PushStyleColor(ImGuiCol_Button, state.palette.accent);
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, state.palette.accentHover);
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, state.palette.accentActive);
-            ImGui::PushStyleColor(ImGuiCol_Text, state.palette.accentText);
-        }
-
-        if (ImGui::Button(label))
+        if (Widgets::ToggleButton(label, active))
         {
             DWORD newFlags = state.flags & ~kAllCasingFlags;
             if (!active)
@@ -1541,11 +1346,6 @@ namespace
                 newFlags |= flagBit;
             }
             ApplyFlags(state, newFlags);
-        }
-
-        if (active)
-        {
-            ImGui::PopStyleColor(4);
         }
 
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
@@ -1556,7 +1356,7 @@ namespace
 
     void RenderLeftControlPane(AppState& state, float scale)
     {
-        const ThemePalette& pal = state.palette;
+        const auto& pal = Theme::GetOverseerPalette();
         const ImGuiStyle& style = ImGui::GetStyle();
         const float buttonW = ImGui::GetFrameHeight();
 
@@ -1572,7 +1372,7 @@ namespace
         if (showSearchMru)
         {
             ImGui::SameLine();
-            if (ImGui::Button("v##SearchMRU", ImVec2(buttonW, 0.0f)))
+            if (ImGui::ArrowButton("##SearchMRU", ImGuiDir_Down))
             {
                 ImGui::OpenPopup("SearchMRUPopup");
             }
@@ -1611,7 +1411,7 @@ namespace
             ImGui::TextUnformatted("Regular expressions");
             ImGui::Separator();
             bool inserted = false;
-            DrawCheatSheetList(PowerRenameUI::kRegexCheatSheet, pal, state.searchBuf, inserted);
+            DrawCheatSheetList(PowerRenameUI::kRegexCheatSheet, state.searchBuf, inserted);
             if (inserted)
             {
                 ApplySearchTerm(state);
@@ -1622,11 +1422,11 @@ namespace
         // Inline invalid-regex warning banner.
         if ((state.flags & PowerRenameFlags::UseRegularExpressions) != 0 && !state.searchTermValid)
         {
-            ImGui::PushStyleColor(ImGuiCol_ChildBg, pal.warningBg);
-            ImGui::PushStyleColor(ImGuiCol_Text, pal.warningText);
+            ImGui::PushStyleColor(ImGuiCol_Border, pal.stateError);
+            ImGui::PushStyleColor(ImGuiCol_Text, pal.stateError);
             if (ImGui::BeginChild("InvalidRegexBanner", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY))
             {
-                ImGui::TextWrapped("Invalid regular expression syntax. Check the search pattern before applying.");
+                ImGui::TextWrapped("%s", "This isn't a valid regular expression.");
             }
             ImGui::EndChild();
             ImGui::PopStyleColor(2);
@@ -1646,7 +1446,7 @@ namespace
         if (showReplaceMru)
         {
             ImGui::SameLine();
-            if (ImGui::Button("v##ReplaceMRU", ImVec2(buttonW, 0.0f)))
+            if (ImGui::ArrowButton("##ReplaceMRU", ImGuiDir_Down))
             {
                 ImGui::OpenPopup("ReplaceMRUPopup");
             }
@@ -1685,11 +1485,11 @@ namespace
             bool inserted = false;
             if (ImGui::BeginTabBar("ReplaceCheatTabs"))
             {
-                if (ImGui::BeginTabItem("Date/Time"))
+                if (ImGui::BeginTabItem("Date and time"))
                 {
                     if (ImGui::BeginChild("DateTimeTabScroll", ImVec2(0.0f, 0.0f)))
                     {
-                        DrawCheatSheetList(PowerRenameUI::kDateTimeCheatSheet, pal, state.replaceBuf, inserted);
+                        DrawCheatSheetList(PowerRenameUI::kDateTimeCheatSheet, state.replaceBuf, inserted);
                     }
                     ImGui::EndChild();
                     ImGui::EndTabItem();
@@ -1698,7 +1498,7 @@ namespace
                 {
                     if (ImGui::BeginChild("CounterTabScroll", ImVec2(0.0f, 0.0f)))
                     {
-                        DrawCheatSheetList(PowerRenameUI::kCounterCheatSheet, pal, state.replaceBuf, inserted);
+                        DrawCheatSheetList(PowerRenameUI::kCounterCheatSheet, state.replaceBuf, inserted);
                     }
                     ImGui::EndChild();
                     ImGui::EndTabItem();
@@ -1707,7 +1507,7 @@ namespace
                 {
                     if (ImGui::BeginChild("RandomTabScroll", ImVec2(0.0f, 0.0f)))
                     {
-                        DrawCheatSheetList(PowerRenameUI::kRandomCheatSheet, pal, state.replaceBuf, inserted);
+                        DrawCheatSheetList(PowerRenameUI::kRandomCheatSheet, state.replaceBuf, inserted);
                     }
                     ImGui::EndChild();
                     ImGui::EndTabItem();
@@ -1716,7 +1516,7 @@ namespace
                 {
                     const bool isXmp = (state.flags & PowerRenameFlags::MetadataSourceXMP) != 0;
                     const auto& patterns = isXmp ? state.xmpPatternsCache : state.exifPatternsCache;
-                    ImGui::TextColored(pal.textSecondary, "Source: %s", isXmp ? "XMP" : "EXIF");
+                    ImGui::TextColored(pal.fgMid, "Source: %s", isXmp ? "XMP" : "EXIF");
                     ImGui::Separator();
                     if (ImGui::BeginChild("MetadataTabScroll", ImVec2(0.0f, 0.0f)))
                     {
@@ -1750,21 +1550,21 @@ namespace
 
         // --- Search options ---
         bool useRegex = (state.flags & PowerRenameFlags::UseRegularExpressions) != 0;
-        if (ImGui::Checkbox("Use regular expressions", &useRegex))
+        if (Widgets::SwitchRow("Use regular expressions", &useRegex, scale))
         {
             ApplyFlags(state, useRegex ? (state.flags | PowerRenameFlags::UseRegularExpressions)
                                        : (state.flags & ~PowerRenameFlags::UseRegularExpressions));
         }
 
         bool matchAll = (state.flags & PowerRenameFlags::MatchAllOccurrences) != 0;
-        if (ImGui::Checkbox("Match all occurrences", &matchAll))
+        if (Widgets::SwitchRow("Match all occurrences", &matchAll, scale))
         {
             ApplyFlags(state, matchAll ? (state.flags | PowerRenameFlags::MatchAllOccurrences)
                                        : (state.flags & ~PowerRenameFlags::MatchAllOccurrences));
         }
 
         bool caseSensitive = (state.flags & PowerRenameFlags::CaseSensitive) != 0;
-        if (ImGui::Checkbox("Case sensitive", &caseSensitive))
+        if (Widgets::SwitchRow("Case sensitive", &caseSensitive, scale))
         {
             ApplyFlags(state, caseSensitive ? (state.flags | PowerRenameFlags::CaseSensitive)
                                             : (state.flags & ~PowerRenameFlags::CaseSensitive));
@@ -1786,8 +1586,8 @@ namespace
             applyToIdx = 2;
         }
         constexpr const char* kApplyToItems[] = {
-            "Filename + extension",
-            "Filename only",
+            "File name and extension",
+            "File name only",
             "Extension only",
         };
         ImGui::SetNextItemWidth(-FLT_MIN);
@@ -1810,21 +1610,21 @@ namespace
         // --- Include toggles ---
         ImGui::TextUnformatted("Include");
         bool includeFiles = (state.flags & PowerRenameFlags::ExcludeFiles) == 0;
-        if (ImGui::Checkbox("Files", &includeFiles))
+        if (Widgets::Switch("Files", &includeFiles, scale))
         {
             ApplyFlags(state, includeFiles ? (state.flags & ~PowerRenameFlags::ExcludeFiles)
                                            : (state.flags | PowerRenameFlags::ExcludeFiles));
         }
         ImGui::SameLine();
         bool includeFolders = (state.flags & PowerRenameFlags::ExcludeFolders) == 0;
-        if (ImGui::Checkbox("Folders", &includeFolders))
+        if (Widgets::Switch("Folders", &includeFolders, scale))
         {
             ApplyFlags(state, includeFolders ? (state.flags & ~PowerRenameFlags::ExcludeFolders)
                                              : (state.flags | PowerRenameFlags::ExcludeFolders));
         }
         ImGui::SameLine();
         bool includeSubfolders = (state.flags & PowerRenameFlags::ExcludeSubfolders) == 0;
-        if (ImGui::Checkbox("Subfolders", &includeSubfolders))
+        if (Widgets::Switch("Subfolders", &includeSubfolders, scale))
         {
             ApplyFlags(state, includeSubfolders ? (state.flags & ~PowerRenameFlags::ExcludeSubfolders)
                                                 : (state.flags | PowerRenameFlags::ExcludeSubfolders));
@@ -1852,13 +1652,13 @@ namespace
 
         // --- Enumerate / Randomize ---
         bool enumerateItems = (state.flags & PowerRenameFlags::EnumerateItems) != 0;
-        if (ImGui::Checkbox("Enumerate items", &enumerateItems))
+        if (Widgets::SwitchRow("Enumerate items", &enumerateItems, scale))
         {
             ApplyFlags(state, enumerateItems ? (state.flags | PowerRenameFlags::EnumerateItems)
                                              : (state.flags & ~PowerRenameFlags::EnumerateItems));
         }
         bool randomizeItems = (state.flags & PowerRenameFlags::RandomizeItems) != 0;
-        if (ImGui::Checkbox("Randomize items", &randomizeItems))
+        if (Widgets::SwitchRow("Randomize items", &randomizeItems, scale))
         {
             ApplyFlags(state, randomizeItems ? (state.flags | PowerRenameFlags::RandomizeItems)
                                              : (state.flags & ~PowerRenameFlags::RandomizeItems));
@@ -1923,7 +1723,7 @@ namespace
 
     void RenderRightPreviewPane(AppState& state, float scale)
     {
-        const ThemePalette& pal = state.palette;
+        const auto& pal = Theme::GetOverseerPalette();
 
         // --- Header row ---
         const bool allSelected = state.totalCount > 0 && state.selectedCount == state.totalCount;
@@ -1946,43 +1746,22 @@ namespace
             ImGui::GetWindowDrawList()->AddRectFilled(
                 ImVec2(cbMin.x + padX, midY - halfH),
                 ImVec2(cbMax.x - padX, midY + halfH),
-                ImGui::GetColorU32(pal.accent));
+                Theme::ToU32(pal.fgPrimary));
         }
         ImGui::EndDisabled();
 
         ImGui::SameLine();
         ImGui::AlignTextToFramePadding();
-        ImGui::Text("Original (%u)", state.totalCount);
+        ImGui::Text(state.totalCount == 1 ? "%u item" : "%u items", state.totalCount);
         ImGui::SameLine(0.0f, 16.0f * scale);
-        ImGui::TextColored(state.renamingCount > 0 ? pal.accent : pal.textSecondary, "Renamed (%u)", state.renamingCount);
+        ImGui::TextColored(state.renamingCount > 0 ? pal.fgPrimary : pal.fgMid, "%u to rename", state.renamingCount);
 
-        const bool onlyRenamed = state.filter == PowerRenameFilters::ShouldRename;
-        const char* filterLabel = onlyRenamed ? "Only Renamed" : "Show All";
-        const float filterBtnWidth = ImGui::CalcTextSize("Only Renamed").x + ImGui::GetStyle().FramePadding.x * 2.0f + 8.0f * scale;
-        const float targetX = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - filterBtnWidth;
-        if (targetX > ImGui::GetCursorPosX())
-        {
-            ImGui::SameLine();
-            ImGui::SetCursorPosX(targetX);
-        }
-        if (onlyRenamed)
-        {
-            ImGui::PushStyleColor(ImGuiCol_Button, pal.accent);
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, pal.accentHover);
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, pal.accentActive);
-            ImGui::PushStyleColor(ImGuiCol_Text, pal.accentText);
-        }
-        if (ImGui::Button(filterLabel, ImVec2(filterBtnWidth, 0.0f)))
+        bool onlyRenamed = state.filter == PowerRenameFilters::ShouldRename;
+        ImGui::SameLine();
+        Widgets::AlignRight(Widgets::SwitchWidth(scale) + ImGui::CalcTextSize("Only items to rename").x + std::floor(6.0f * scale) * 3.0f);
+        if (Widgets::Switch("Only items to rename", &onlyRenamed, scale))
         {
             state.pendingSwitchFilter = true;
-        }
-        if (onlyRenamed)
-        {
-            ImGui::PopStyleColor(4);
-        }
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
-        {
-            ImGui::SetTooltip("Toggle between showing all items and only items to be renamed");
         }
 
         ImGui::Spacing();
@@ -1998,13 +1777,13 @@ namespace
         {
             if (ImGui::BeginChild("EmptyPreviewArea", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders))
             {
-                const char* msg = "Drop files or folders here, or use Add Files... / Add Folder... below.";
+                const char* msg = "Drop files or folders here, or add them below.";
                 const ImVec2 avail = ImGui::GetContentRegionAvail();
                 const ImVec2 textSize = ImGui::CalcTextSize(msg);
                 ImGui::SetCursorPos(ImVec2(
                     std::max(0.0f, (avail.x - textSize.x) * 0.5f),
                     std::max(0.0f, (avail.y - textSize.y) * 0.5f)));
-                ImGui::TextColored(pal.textSecondary, "%s", msg);
+                ImGui::TextColored(pal.fgMid, "%s", msg);
             }
             ImGui::EndChild();
             return;
@@ -2072,14 +1851,8 @@ namespace
                     }
                     ImGui::SameLine();
 
-                    const ImVec4 badgeBg = isFolder ? pal.dirBadgeBg : pal.fileBadgeBg;
-                    const ImVec4 badgeFg = (!state.darkMode && !isFolder) ? pal.badgeText : ImVec4(0.95f, 0.96f, 0.99f, 1.0f);
-                    ImGui::PushStyleColor(ImGuiCol_Button, badgeBg);
-                    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, badgeBg);
-                    ImGui::PushStyleColor(ImGuiCol_ButtonActive, badgeBg);
-                    ImGui::PushStyleColor(ImGuiCol_Text, badgeFg);
-                    ImGui::SmallButton(isFolder ? "[DIR]" : "[FILE]");
-                    ImGui::PopStyleColor(4);
+                    ImGui::AlignTextToFramePadding();
+                    Widgets::Tag(isFolder ? "Folder" : "File", scale);
                     ImGui::SameLine();
 
                     ImGui::TextUnformatted(origUtf8.c_str());
@@ -2090,13 +1863,14 @@ namespace
 
                     // Column 1: Renamed
                     ImGui::TableSetColumnIndex(1);
+                    ImGui::AlignTextToFramePadding();
                     const char* tooltip = StatusTooltipText(status);
                     const bool isErrorStatus = tooltip != nullptr;
                     const std::string& displayRenamed = !newUtf8.empty() ? newUtf8 : origUtf8;
 
                     if (isErrorStatus)
                     {
-                        ImGui::TextColored(pal.errorText, "%s", displayRenamed.c_str());
+                        ImGui::TextColored(pal.stateError, "%s", displayRenamed.c_str());
                         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
                         {
                             ImGui::SetTooltip("%s", tooltip);
@@ -2104,11 +1878,11 @@ namespace
                     }
                     else if (shouldRename)
                     {
-                        ImGui::TextColored(pal.accent, "%s", displayRenamed.c_str());
+                        ImGui::TextColored(pal.fgPrimary, "%s", displayRenamed.c_str());
                     }
                     else
                     {
-                        ImGui::TextColored(pal.textSecondary, "%s", displayRenamed.c_str());
+                        ImGui::TextColored(pal.fgMid, "%s", displayRenamed.c_str());
                     }
 
                     ImGui::PopID();
@@ -2152,23 +1926,24 @@ namespace
 
         ImGui::SameLine();
 
-        if (ImGui::BeginChild("RightPreview", ImVec2(0.0f, contentHeight), ImGuiChildFlags_None))
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, Theme::GetOverseerPalette().bgVoid);
+        const bool previewVisible = ImGui::BeginChild("RightPreview", ImVec2(0.0f, contentHeight), ImGuiChildFlags_None);
+        ImGui::PopStyleColor();
+        if (previewVisible)
         {
             RenderRightPreviewPane(state, scale);
         }
         ImGui::EndChild();
 
-        ImGui::Spacing();
         ImGui::Separator();
-        ImGui::Spacing();
 
         // --- Footer Bar ---
-        if (ImGui::Button("Add Files..."))
+        if (ImGui::Button("Add files..."))
         {
             state.pendingAddFiles = true;
         }
         ImGui::SameLine();
-        if (ImGui::Button("Add Folder..."))
+        if (ImGui::Button("Add folder..."))
         {
             state.pendingAddFolder = true;
         }
@@ -2187,7 +1962,7 @@ namespace
 
         const bool canApply = CanApply(state);
         const float applyW = ImGui::CalcTextSize("Apply").x + style.FramePadding.x * 2.0f + 16.0f * scale;
-        const float applyCloseW = ImGui::CalcTextSize("Apply & Close").x + style.FramePadding.x * 2.0f + 16.0f * scale;
+        const float applyCloseW = ImGui::CalcTextSize("Apply and close").x + style.FramePadding.x * 2.0f + 16.0f * scale;
         const float rightGroupW = applyW + style.ItemSpacing.x + applyCloseW;
         const float rightX = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - rightGroupW;
         if (rightX > ImGui::GetCursorPosX())
@@ -2207,7 +1982,7 @@ namespace
             state.pendingApplyClose = false;
         }
         ImGui::SameLine();
-        if (DrawAccentButton("Apply & Close", state.palette, ImVec2(applyCloseW, 0.0f)))
+        if (Widgets::PrimaryButton("Apply and close", ImVec2(applyCloseW, 0.0f)))
         {
             state.pendingApply = true;
             state.pendingApplyClose = true;
@@ -2229,6 +2004,11 @@ namespace
         if (state == nullptr)
         {
             return DefWindowProcW(hwnd, msg, wParam, lParam);
+        }
+        if (Theme::OnWindowMessage(hwnd, msg, wParam))
+        {
+            state->pendingStyleUpdate = true;
+            state->RequestFrames();
         }
 
         if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wParam, lParam))
@@ -2273,19 +2053,6 @@ namespace
                     suggested->bottom - suggested->top,
                     SWP_NOZORDER | SWP_NOACTIVATE);
             }
-            state->RequestFrames();
-            return 0;
-        }
-
-        case WM_SETTINGCHANGE:
-        {
-            const bool newDark = WindowsColors::is_dark_mode();
-            if (newDark != state->darkMode)
-            {
-                state->darkMode = newDark;
-                ApplyWindowChrome(hwnd, state->darkMode);
-            }
-            state->pendingStyleUpdate = true;
             state->RequestFrames();
             return 0;
         }
@@ -2488,7 +2255,6 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
         state.exeDirectory = get_module_folderpath();
         state.persistState = CSettingsInstance().GetPersistState();
         state.mruEnabled = CSettingsInstance().GetMRUEnabled();
-        state.darkMode = WindowsColors::is_dark_mode();
         LoadMetadataPatternCaches(state);
 
         if (state.persistState)
@@ -2579,7 +2345,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
             {
                 state.hwnd = hwnd;
                 DPIAware::GetScreenDPIForWindow(hwnd, state.dpi);
-                ApplyWindowChrome(hwnd, state.darkMode);
+                Theme::ApplyOverseerWindowChrome(hwnd);
                 DragAcceptFiles(hwnd, TRUE);
 
                 if (!CreateDeviceD3D(state))
@@ -2598,8 +2364,8 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
                     io.LogFilename = nullptr;
                     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
-                    LoadAppFont();
-                    ApplyImGuiThemeAndScale(state);
+                    state.fonts.LoadEmbeddedFonts(hInstance);
+                    ApplyStyle(state);
 
                     ImGui_ImplWin32_Init(hwnd);
                     ImGui_ImplDX11_Init(state.d3dDevice.get(), state.d3dContext.get());
@@ -2672,7 +2438,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
 
                         if (state.pendingStyleUpdate)
                         {
-                            ApplyImGuiThemeAndScale(state);
+                            ApplyStyle(state);
                         }
 
                         if (state.pendingResizeWidth != 0 && state.pendingResizeHeight != 0)
@@ -2692,7 +2458,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ PWSTR, _I
 
                         ImGui::Render();
 
-                        const ImVec4& bg = state.palette.windowBg;
+                        const ImVec4& bg = Theme::GetOverseerPalette().bgVoid;
                         const float clearColor[4] = { bg.x * bg.w, bg.y * bg.w, bg.z * bg.w, bg.w };
                         ID3D11RenderTargetView* rtv = state.renderTargetView.get();
                         if (rtv != nullptr)

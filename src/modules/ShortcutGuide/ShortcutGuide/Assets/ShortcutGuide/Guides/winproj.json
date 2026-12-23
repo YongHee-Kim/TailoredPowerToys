@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Project", "exe": ["winproj.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Create a new project", "keys": ["Ctrl+N"] },
+            { "name": "Open a project file", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Save a project file", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Open dialog box (direct)", "keys": ["Ctrl+F12"] },
+            { "name": "Activate the entry bar", "keys": ["F2"] },
+            { "name": "Activate the menu bar", "keys": ["F10"] },
+            { "name": "Close the program window", "keys": ["Alt+F4"] },
+            { "name": "Display all filtered tasks or resources", "keys": ["F3"] },
+            { "name": "Reset sort order and turn off grouping", "keys": ["Shift+F3"] },
+            { "name": "Open a new window", "keys": ["Shift+F11"] },
+            { "name": "Display task or resource information", "keys": ["Shift+F2"] },
+            { "name": "Turn Auto Calculate on or off", "keys": ["Ctrl+F9"] },
+            { "name": "Turn Extend Selection mode on or off", "keys": ["F8"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit in a view",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy selected data", "keys": ["Ctrl+C"] },
+            { "name": "Cut selected data", "keys": ["Ctrl+X"] },
+            { "name": "Paste data", "keys": ["Ctrl+V"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Fill down a column", "keys": ["Ctrl+D"] },
+            { "name": "Find", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Go To", "keys": ["F5"] },
+            { "name": "Link tasks", "keys": ["Ctrl+F2"] },
+            { "name": "Unlink tasks", "keys": ["Ctrl+Shift+F2"] },
+            { "name": "Clear or reset selected field", "keys": ["Delete"] },
+            { "name": "Set task to manually schedule", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Set task to auto schedule", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Cancel an entry", "keys": ["Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Outline a project",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Indent the selected task", "keys": ["Alt+Shift+Right"] },
+            { "name": "Remove a task indent", "keys": ["Alt+Shift+Left"] },
+            { "name": "Move selected task up", "keys": ["Alt+Shift+Up"] },
+            { "name": "Move selected task down", "keys": ["Alt+Shift+Down"] },
+            { "name": "Hide subtasks", "keys": ["Alt+Shift+Minus"] },
+            { "name": "Show subtasks", "keys": ["Alt+Shift+="] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Timescale navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move timescale to beginning of project", "keys": ["Alt+Home"] },
+            { "name": "Move timescale to end of project", "keys": ["Alt+End"] },
+            { "name": "Scroll timescale left", "keys": ["Alt+Left"] },
+            { "name": "Scroll timescale right", "keys": ["Alt+Right"] },
+            { "name": "Move timescale left one page", "keys": ["Alt+PageUp"] },
+            { "name": "Move timescale right one page", "keys": ["Alt+PageDown"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Select in a sheet view",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move to first field in row", "keys": ["Home"] },
+            { "name": "Move to last field in row", "keys": ["End"] },
+            { "name": "Move to first field of first row", "keys": ["Ctrl+Home"] },
+            { "name": "Move to last field of last row", "keys": ["Ctrl+End"] },
+            { "name": "Select a column", "keys": ["Ctrl+Space"] },
+            { "name": "Select a row", "keys": ["Shift+Space"] },
+            { "name": "Select all rows and columns", "keys": ["Ctrl+Shift+Space"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

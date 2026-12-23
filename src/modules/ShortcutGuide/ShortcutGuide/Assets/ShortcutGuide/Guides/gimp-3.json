@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "GIMP", "exe": ["gimp-3.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Help",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Help", "keys": ["F1"] },
+            { "name": "Context Help", "keys": ["Shift+F1"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Rectangle Select", "keys": ["R"] },
+            { "name": "Ellipse Select", "keys": ["E"] },
+            { "name": "Free Select", "keys": ["F"] },
+            { "name": "Fuzzy Select", "keys": ["U"] },
+            { "name": "Select By Color", "keys": ["Shift+O"] },
+            { "name": "Scissors", "keys": ["I"] },
+            { "name": "Paths", "keys": ["B"] },
+            { "name": "Color Picker", "keys": ["O"] },
+            { "name": "Move", "keys": ["M"] },
+            { "name": "Crop and Resize", "keys": ["Shift+C"] },
+            { "name": "Rotate", "keys": ["Shift+R"] },
+            { "name": "Scale", "keys": ["Shift+T"] },
+            { "name": "Shear", "keys": ["Shift+S"] },
+            { "name": "Perspective", "keys": ["Shift+P"] },
+            { "name": "Flip", "keys": ["Shift+F"] },
+            { "name": "Text", "keys": ["T"] },
+            { "name": "Bucket Fill", "keys": ["Shift+B"] },
+            { "name": "Blend (Gradient)", "keys": ["G"] },
+            { "name": "Pencil", "keys": ["N"] },
+            { "name": "Paintbrush", "keys": ["P"] },
+            { "name": "Eraser", "keys": ["Shift+E"] },
+            { "name": "Airbrush", "keys": ["A"] },
+            { "name": "Ink", "keys": ["K"] },
+            { "name": "Clone", "keys": ["C"] },
+            { "name": "Blur/Sharpen", "keys": ["Shift+U"] },
+            { "name": "Smudge", "keys": ["S"] },
+            { "name": "Dodge/Burn", "keys": ["Shift+D"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Color context",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Swap foreground / background colors", "keys": ["X"] },
+            { "name": "Reset to default colors", "keys": ["D"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "File",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New image", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "Open image", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Open image as new layer", "keys": ["Ctrl+Alt+O"] },
+            { "name": "Duplicate image", "keys": ["Ctrl+D"] },
+            { "name": "Save image", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save under a new name", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Export to", "keys": ["Ctrl+E"] },
+            { "name": "Export As", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Quit", "keys": ["Ctrl+Q"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dialogs",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Layers", "keys": ["Ctrl+L"] },
+            { "name": "Brushes", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Patterns", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Gradients", "keys": ["Ctrl+G"] },
+            { "name": "Tool Options", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Palettes", "keys": ["Ctrl+P"] },
+            { "name": "Pointer (Info) window", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Navigation window", "keys": ["Ctrl+Shift+N"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Window and view",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Main menu", "keys": ["F10"] },
+            { "name": "Toggle fullscreen", "keys": ["F11"] },
+            { "name": "Toggle quickmask", "keys": ["Shift+Q"] },
+            { "name": "Close document window", "keys": ["Ctrl+W"] },
+            { "name": "Toggle rulers", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Toggle guides", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Shrink-wrap window to image", "keys": ["Ctrl+E"] },
+            { "name": "Fit image in window", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Zoom in", "keys": ["Plus"] },
+            { "name": "Zoom out", "keys": ["Minus"] },
+            { "name": "Zoom 1:1", "keys": ["1"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Copy selection", "keys": ["Ctrl+C"] },
+            { "name": "Cut selection", "keys": ["Ctrl+X"] },
+            { "name": "Paste clipboard", "keys": ["Ctrl+V"] },
+            { "name": "Clear selection", "keys": ["Ctrl+K"] },
+            { "name": "Named copy selection", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Named cut selection", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Named paste clipboard", "keys": ["Ctrl+Shift+V"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fill",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Fill with foreground color", "keys": ["Ctrl+Comma"] },
+            { "name": "Fill with background color", "keys": ["Ctrl+Period"] },
+            { "name": "Fill with pattern", "keys": ["Ctrl+Semicolon"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Layers",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select layer above", "keys": ["PageUp"] },
+            { "name": "Select layer below", "keys": ["PageDown"] },
+            { "name": "Select first layer", "keys": ["Home"] },
+            { "name": "Select last layer", "keys": ["End"] },
+            { "name": "Merge visible layers", "keys": ["Ctrl+M"] },
+            { "name": "Anchor layer", "keys": ["Ctrl+H"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selections",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle selection visibility", "keys": ["Ctrl+T"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Select none", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Invert selection", "keys": ["Ctrl+I"] },
+            { "name": "Float selection", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Path to selection", "keys": ["Shift+V"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Filters",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Repeat last filter", "keys": ["Ctrl+F"] },
+            { "name": "Reshow last filter", "keys": ["Ctrl+Shift+F"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

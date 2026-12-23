@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Firefox", "exe": ["firefox.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Back", "keys": ["Alt+Left Ctrl+LeftBracket"] },
+            { "name": "Forward", "keys": ["Alt+Right Ctrl+RightBracket"] },
+            { "name": "Home", "keys": ["Alt+Home"] },
+            { "name": "Open file", "keys": ["Ctrl+O"] },
+            { "name": "Reload", "keys": ["F5 Ctrl+R"] },
+            { "name": "Reload (override cache)", "keys": ["Ctrl+F5 Ctrl+Shift+R"] },
+            { "name": "Stop", "keys": ["Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Current page",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Focus next link or input field", "keys": ["Tab"] },
+            { "name": "Focus previous link or input field", "keys": ["Shift+Tab"] },
+            { "name": "Go down a screen", "keys": ["PageDown Space"] },
+            { "name": "Go up a screen", "keys": ["PageUp Shift+Space"] },
+            { "name": "Go to bottom of page", "keys": ["End"] },
+            { "name": "Go to top of page", "keys": ["Home"] },
+            { "name": "Move to next frame or pop-up", "keys": ["F6"] },
+            { "name": "Move to previous frame or pop-up", "keys": ["Shift+F6"] },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Save page as", "keys": ["Ctrl+S"] },
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset zoom", "keys": ["Ctrl+0"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Delete", "keys": ["Delete"] },
+            { "name": "Delete word to the left", "keys": ["Ctrl+Backspace"] },
+            { "name": "Delete word to the right", "keys": ["Ctrl+Delete"] },
+            { "name": "Move one word left", "keys": ["Ctrl+Left"] },
+            { "name": "Move one word right", "keys": ["Ctrl+Right"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste as plain text", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Redo", "keys": ["Ctrl+Y Ctrl+Shift+Z"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Find in this page", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Find again", "keys": ["F3 Ctrl+G"] },
+            { "name": "Find previous", "keys": ["Shift+F3 Ctrl+Shift+G"] },
+            { "name": "Quick find within link text", "keys": ["Quote"] },
+            { "name": "Quick find", "keys": ["Slash"] },
+            { "name": "Close find bar", "keys": ["Esc"] },
+            { "name": "Focus address bar", "keys": ["Ctrl+L Alt+D F6"] },
+            { "name": "Focus search bar", "keys": ["Ctrl+K Ctrl+E"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Windows and tabs",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Close tab", "keys": ["Ctrl+W Ctrl+F4"] },
+            { "name": "Close window", "keys": ["Ctrl+Shift+W Alt+F4"] },
+            { "name": "Cycle through tabs in recently used order", "keys": ["Ctrl+Tab"] },
+            { "name": "Quit", "keys": ["Ctrl+Shift+Q"] },
+            { "name": "Go one tab to the left", "keys": ["Ctrl+PageUp Ctrl+Shift+Tab"] },
+            { "name": "Go one tab to the right", "keys": ["Ctrl+PageDown Ctrl+Tab"] },
+            { "name": "Go to tab 1–8", "keys": ["Ctrl+1"] },
+            { "name": "Go to last tab", "keys": ["Ctrl+9"] },
+            { "name": "Move tab left", "keys": ["Ctrl+Shift+PageUp"] },
+            { "name": "Move tab right", "keys": ["Ctrl+Shift+PageDown"] },
+            { "name": "Move tab to start", "keys": ["Ctrl+Shift+Home"] },
+            { "name": "Move tab to end", "keys": ["Ctrl+Shift+End"] },
+            { "name": "Mute or unmute audio", "keys": ["Ctrl+M"] },
+            { "name": "New tab", "keys": ["Ctrl+T"], "essential": true },
+            { "name": "New window", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "New private window", "keys": ["Ctrl+Shift+P"], "essential": true },
+            { "name": "Reopen last closed tab", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Reopen last closed window", "keys": ["Ctrl+Shift+N"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History and bookmarks",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "History sidebar", "keys": ["Ctrl+H"] },
+            { "name": "Library window (History)", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Clear recent history", "keys": ["Ctrl+Shift+Delete"] },
+            { "name": "Bookmark this page", "keys": ["Ctrl+D"] },
+            { "name": "Bookmark all tabs", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Bookmarks sidebar", "keys": ["Ctrl+B"] },
+            { "name": "Show or hide the bookmarks toolbar", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Show all bookmarks (Library window)", "keys": ["Ctrl+Shift+O"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Downloads", "keys": ["Ctrl+J Ctrl+Shift+Y"] },
+            { "name": "Add-ons", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Toggle developer tools", "keys": ["F12 Ctrl+Shift+I"] },
+            { "name": "Web Console", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Inspector", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Take a screenshot", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Style Editor", "keys": ["Shift+F7"] },
+            { "name": "Task Manager", "keys": ["Shift+Esc"] },
+            { "name": "Profiler", "keys": ["Shift+F5"] },
+            { "name": "Network", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Responsive Design View", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Page source", "keys": ["Ctrl+U"] },
+            { "name": "Browser Console", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Page info", "keys": ["Ctrl+I"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Miscellaneous",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle full screen", "keys": ["F11"] },
+            { "name": "Toggle reader mode", "keys": ["Ctrl+Alt+R F9"] },
+            { "name": "Caret browsing", "keys": ["F7"] },
+            { "name": "Toggle context menu", "keys": ["Shift+F10"] },
+            { "name": "Expand or collapse vertical tabs", "keys": ["Ctrl+Alt+Z"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -11,8 +11,6 @@ namespace SettingsGui
     {
         constexpr int kMinVolume = 0;
         constexpr int kMaxVolume = 100;
-        constexpr double kMinLeftPanelWidth = 320.0;
-        constexpr double kMaxLeftPanelWidth = 520.0;
     }
 
     GridSlots BuildDefaultGridOrder()
@@ -72,41 +70,17 @@ namespace SettingsGui
         }
     }
 
-    bool SwapGridSlots(GridSlots& grid, int a, int b) noexcept
+    bool MoveGridSlot(GridSlots& grid, int from, int to) noexcept
     {
-        if (a < 0 || a >= kGridSlotCount || b < 0 || b >= kGridSlotCount || a == b)
+        if (from < 0 || from >= kGridSlotCount || to < 0 || to >= kGridSlotCount || from == to)
         {
             return false;
         }
 
-        std::swap(grid[static_cast<size_t>(a)], grid[static_cast<size_t>(b)]);
+        const auto first = grid.begin() + std::min(from, to);
+        const auto last = grid.begin() + std::max(from, to) + 1;
+        std::rotate(first, from < to ? first + 1 : last - 1, last);
         return true;
-    }
-
-    bool ResetSlotToDefault(GridSlots& grid, std::wstring_view settingsKey)
-    {
-        const int targetIndex = FindDefaultSlotIndex(settingsKey);
-        if (targetIndex < 0 || targetIndex >= kGridSlotCount)
-        {
-            return false;
-        }
-
-        int currentIndex = -1;
-        for (size_t i = 0; i < grid.size(); ++i)
-        {
-            if (grid[i] == settingsKey)
-            {
-                currentIndex = static_cast<int>(i);
-                break;
-            }
-        }
-
-        if (currentIndex < 0)
-        {
-            return false;
-        }
-
-        return SwapGridSlots(grid, currentIndex, targetIndex);
     }
 
     UiState ParseUiStateJson(std::string_view utf8Json)
@@ -155,15 +129,6 @@ namespace SettingsGui
                     state.volume = static_cast<int>(std::clamp<int64_t>(value, kMinVolume, kMaxVolume));
                 }
             }
-
-            if (const JsonValue* widthNode = root.FindObjectField("leftPanelWidth"); widthNode != nullptr)
-            {
-                double value = 0.0;
-                if (widthNode->TryGetDouble(value))
-                {
-                    state.leftPanelWidth = static_cast<float>(std::clamp(value, kMinLeftPanelWidth, kMaxLeftPanelWidth));
-                }
-            }
         }
 
         NormalizeGrid(state.grid);
@@ -183,7 +148,6 @@ namespace SettingsGui
         }
 
         const int clampedVolume = std::clamp(state.volume, kMinVolume, kMaxVolume);
-        const double clampedWidth = std::clamp(static_cast<double>(state.leftPanelWidth), kMinLeftPanelWidth, kMaxLeftPanelWidth);
 
         JsonValue root = JsonValue::MakeObject();
         root.SetObjectField("version", JsonValue::MakeInt(1));
@@ -193,7 +157,6 @@ namespace SettingsGui
         root.SetObjectField("bootSplash", JsonValue::MakeBool(state.bootSplash));
         root.SetObjectField("sound", JsonValue::MakeBool(state.sound));
         root.SetObjectField("volume", JsonValue::MakeInt(clampedVolume));
-        root.SetObjectField("leftPanelWidth", JsonValue::MakeDouble(clampedWidth));
         return SerializeJsonDocument(root);
     }
 }

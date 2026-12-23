@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Publisher", "exe": ["mspub.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open a new instance of Publisher", "keys": ["Ctrl+N"] },
+            { "name": "Open a publication", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Close the current publication", "keys": ["Ctrl+W"] },
+            { "name": "Save (Save As)", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Find text", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Replace text", "keys": ["Ctrl+H"] },
+            { "name": "Check spelling", "keys": ["F7"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Copy formatting", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Paste formatting", "keys": ["Ctrl+Shift+V"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Format text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] },
+            { "name": "Small capitals", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Open Font dialog", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Subscript", "keys": ["Ctrl+="] },
+            { "name": "Superscript", "keys": ["Ctrl+Shift+="] },
+            { "name": "Increase kerning", "keys": ["Ctrl+Shift+]"] },
+            { "name": "Decrease kerning", "keys": ["Ctrl+Shift+["] },
+            { "name": "Increase font size by 1 point", "keys": ["Ctrl+]"] },
+            { "name": "Decrease font size by 1 point", "keys": ["Ctrl+["] },
+            { "name": "Center paragraph", "keys": ["Ctrl+E"] },
+            { "name": "Align paragraph left", "keys": ["Ctrl+L"] },
+            { "name": "Align paragraph right", "keys": ["Ctrl+R"] },
+            { "name": "Justify paragraph", "keys": ["Ctrl+J"] },
+            { "name": "Distribute paragraph evenly", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Insert current date", "keys": ["Alt+Shift+D"] },
+            { "name": "Insert current time", "keys": ["Alt+Shift+T"] },
+            { "name": "Insert current page number", "keys": ["Alt+Shift+P"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Objects and layers",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Group or ungroup selected objects", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Bring object to front", "keys": ["Alt+F6"] },
+            { "name": "Send object to back", "keys": ["Alt+Shift+F6"] },
+            { "name": "Nudge selected object", "keys": ["Arrows"] },
+            { "name": "Nudge object in small increments", "keys": ["Alt+Arrows"] },
+            { "name": "Insert hyperlink", "keys": ["Ctrl+K"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pages and view",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Go to page", "keys": ["F5"], "essential": true },
+            { "name": "Next page", "keys": ["Ctrl+PageDown"] },
+            { "name": "Previous page", "keys": ["Ctrl+PageUp"] },
+            { "name": "Insert new page or two-page spread", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Insert duplicate page", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Switch between current page and master page", "keys": ["Ctrl+M"] },
+            { "name": "Toggle boundaries", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Switch between current view and actual size", "keys": ["F9"] },
+            { "name": "Zoom to full page view", "keys": ["Ctrl+Shift+L"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

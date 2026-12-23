@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Excel", "exe": ["excel.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open workbook", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Save workbook", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Close workbook", "keys": ["Ctrl+W"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste Special", "keys": ["Ctrl+Alt+V"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo or repeat last action", "keys": ["Ctrl+Y"] },
+            { "name": "Remove cell contents", "keys": ["Delete"] },
+            { "name": "Find", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Find and replace", "keys": ["Ctrl+H"] },
+            { "name": "Print", "keys": ["Ctrl+P"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move to edge of data region", "keys": ["Ctrl+Arrows"] },
+            { "name": "Move to beginning of worksheet", "keys": ["Ctrl+Home"] },
+            { "name": "Move to last used cell", "keys": ["Ctrl+End"] },
+            { "name": "Next worksheet", "keys": ["Ctrl+PageDown"] },
+            { "name": "Previous worksheet", "keys": ["Ctrl+PageUp"] },
+            { "name": "One screen to the right", "keys": ["Alt+PageDown"] },
+            { "name": "One screen to the left", "keys": ["Alt+PageUp"] },
+            { "name": "Open Go To dialog", "keys": ["Ctrl+G"] },
+            { "name": "Zoom in", "keys": ["Ctrl+Alt+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Alt+Minus"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selection",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select entire worksheet", "keys": ["Ctrl+A"] },
+            { "name": "Extend selection by one cell", "keys": ["Shift+Arrows"] },
+            { "name": "Extend selection to last nonblank cell", "keys": ["Ctrl+Shift+Arrows"] },
+            { "name": "Extend selection to start of worksheet", "keys": ["Ctrl+Shift+Home"] },
+            { "name": "Extend selection to last used cell", "keys": ["Ctrl+Shift+End"] },
+            { "name": "Select entire column", "keys": ["Ctrl+Space"] },
+            { "name": "Select entire row", "keys": ["Shift+Space"] },
+            { "name": "Turn extend mode on", "keys": ["F8"] },
+            { "name": "Start a new line in the same cell", "keys": ["Alt+Enter"] },
+            { "name": "Fill selected range with current entry", "keys": ["Ctrl+Enter"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cell formatting",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Format Cells dialog", "keys": ["Ctrl+1"] },
+            { "name": "Bold", "keys": ["Ctrl+B"], "essential": true },
+            { "name": "Italic", "keys": ["Ctrl+I"], "essential": true },
+            { "name": "Underline", "keys": ["Ctrl+U"], "essential": true },
+            { "name": "Strikethrough", "keys": ["Ctrl+5"] },
+            { "name": "Apply General number format", "keys": ["Ctrl+Shift+~"] },
+            { "name": "Apply Currency format", "keys": ["Ctrl+Shift+$"] },
+            { "name": "Apply Percentage format", "keys": ["Ctrl+Shift+%"] },
+            { "name": "Apply Date format", "keys": ["Ctrl+Shift+#"] },
+            { "name": "Apply Time format", "keys": ["Ctrl+Shift+@"] },
+            { "name": "Apply Number format", "keys": ["Ctrl+Shift+!"] },
+            { "name": "Apply outline border", "keys": ["Ctrl+Shift+&"] },
+            { "name": "Remove outline border", "keys": ["Ctrl+Shift+_"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Data entry and editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Edit active cell", "keys": ["F2"] },
+            { "name": "Fill down", "keys": ["Ctrl+D"] },
+            { "name": "Enter current date", "keys": ["Ctrl+;"] },
+            { "name": "Enter current time", "keys": ["Ctrl+Shift+:"] },
+            { "name": "Toggle formula display", "keys": ["Ctrl+`"] },
+            { "name": "Copy formula from cell above", "keys": ["Ctrl+'"] },
+            { "name": "Insert blank cells", "keys": ["Ctrl+Shift+Plus"] },
+            { "name": "Delete selected cells", "keys": ["Ctrl+Minus"] },
+            { "name": "Insert hyperlink", "keys": ["Ctrl+K"] },
+            { "name": "Flash Fill", "keys": ["Ctrl+E"] },
+            { "name": "Quick Analysis", "keys": ["Ctrl+Q"] },
+            { "name": "Create Table", "keys": ["Ctrl+T"] },
+            { "name": "Hide selected rows", "keys": ["Ctrl+9"] },
+            { "name": "Hide selected columns", "keys": ["Ctrl+0"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Formulas and functions",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "AutoSum", "keys": ["Alt+="] },
+            { "name": "Insert function", "keys": ["Shift+F3"] },
+            { "name": "Calculate all worksheets", "keys": ["F9"] },
+            { "name": "Calculate active worksheet", "keys": ["Shift+F9"] },
+            { "name": "Cycle absolute and relative references", "keys": ["F4"] },
+            { "name": "Create embedded chart", "keys": ["Alt+F1"] },
+            { "name": "Create chart on new sheet", "keys": ["F11"] },
+            { "name": "Open macro dialog", "keys": ["Alt+F8"] },
+            { "name": "Open Visual Basic Editor", "keys": ["Alt+F11"] },
+            { "name": "Refresh data in current worksheet", "keys": ["Ctrl+F5"] },
+            { "name": "Refresh all data in workbook", "keys": ["Ctrl+Alt+F5"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

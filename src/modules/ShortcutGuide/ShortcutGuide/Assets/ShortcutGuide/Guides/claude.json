@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Claude", "exe": ["Claude.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "General",
+          "shortcuts": [
+            { "name": "Quick chat or search", "keys": ["Ctrl+K"], "essential": true },
+            { "name": "Incognito chat", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Toggle sidebar", "keys": ["Ctrl+."] },
+            { "name": "Keyboard shortcuts", "keys": ["Ctrl+/"] },
+            { "name": "Settings", "keys": ["Ctrl+Shift+,"] },
+            { "name": "Open Claude from anywhere", "keys": ["Ctrl+Alt+Space"], "essential": true }
+          ]
+        },
+        {
+          "name": "In chats",
+          "shortcuts": [
+            { "name": "Send message", "keys": ["Enter"] },
+            { "name": "New line in message", "keys": ["Shift+Enter"] },
+            { "name": "Toggle extended thinking", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Upload file", "keys": ["Ctrl+U"] },
+            { "name": "Open in external editor", "keys": ["Ctrl+G"] },
+            { "name": "Stop Claude's response", "keys": ["Esc"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

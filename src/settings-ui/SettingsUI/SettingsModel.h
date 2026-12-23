@@ -13,6 +13,8 @@
 #include "JsonDoc.h"
 #include "ModuleCatalog.h"
 
+#include <common/Themes/overseer.h>
+
 #include <array>
 #include <string>
 #include <string_view>
@@ -41,6 +43,7 @@ namespace SettingsGui
     std::array<ModuleSlotInfo, kGridSlotCount> BuildGridSlotsFromOrder(const GridSlots& order);
     void ApplyEnabledStatesFromJson(std::array<ModuleSlotInfo, kGridSlotCount>& slots, std::string_view utf8Json);
     std::string ToggleModuleInJson(std::string_view existingUtf8Json, std::wstring_view settingsKey, bool newEnabledValue);
+    std::string SetColorSchemeInJson(std::string_view existingUtf8Json, Overseer::Preference preference);
     void RefreshBuiltStatus(std::array<ModuleSlotInfo, kGridSlotCount>& slots, const std::wstring& exeDirectory);
     int CountBuiltModules(const std::array<ModuleSlotInfo, kGridSlotCount>& slots);
 
@@ -64,6 +67,9 @@ namespace SettingsGui
         std::wstring_view moduleKey,
         const ShortcutRowDescriptor& row,
         bool value);
+
+    // Sets every shortcut row of the module to its default and keeps all other settings.
+    std::string ResetModuleShortcutsInJson(std::string_view existingUtf8Json, std::wstring_view moduleKey);
 
     std::string BuildRunnerPowertoysIpcJson(std::wstring_view moduleKey, std::string_view moduleSettingsUtf8);
     std::string BuildRunnerModuleStatusIpcJson(std::wstring_view moduleKey, bool enabled);

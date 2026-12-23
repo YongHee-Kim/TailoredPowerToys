@@ -8,8 +8,7 @@
 
 namespace SettingsGui
 {
-    inline constexpr int kGridRows = 4;
-    inline constexpr int kGridCols = 4;
+    // The order of the module list, saved as "grid" in ui_state.json. Unused slots are empty.
     inline constexpr int kGridSlotCount = 16;
 
     using GridSlots = std::array<std::wstring, kGridSlotCount>;
@@ -20,13 +19,12 @@ namespace SettingsGui
         bool bootSplash = false;
         bool sound = true;
         int volume = 50;
-        float leftPanelWidth = 420.0f;
     };
 
     GridSlots BuildDefaultGridOrder();
     void NormalizeGrid(GridSlots& grid);
-    bool SwapGridSlots(GridSlots& grid, int a, int b) noexcept;
-    bool ResetSlotToDefault(GridSlots& grid, std::wstring_view settingsKey);
+    // Moves the module at `from` to `to` and shifts the ones in between.
+    bool MoveGridSlot(GridSlots& grid, int from, int to) noexcept;
 
     UiState ParseUiStateJson(std::string_view utf8Json);
     std::string SerializeUiStateJson(const UiState& state);

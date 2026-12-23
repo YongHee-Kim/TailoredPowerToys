@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Greenshot", "exe": ["Greenshot.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "Capture",
+          "shortcuts": [
+            { "name": "Capture region", "keys": ["PrintScreen"], "essential": true },
+            { "name": "Capture last region", "keys": ["Shift+PrintScreen"], "essential": true },
+            { "name": "Capture window", "keys": ["Alt+PrintScreen"], "essential": true },
+            { "name": "Capture fullscreen", "keys": ["Ctrl+PrintScreen"] },
+            { "name": "Capture Internet Explorer tab", "keys": ["Ctrl+Shift+PrintScreen"] }
+          ]
+        },
+        {
+          "name": "While selecting a region",
+          "shortcuts": [
+            { "name": "Switch between region and window mode", "keys": ["Space"] },
+            { "name": "Select a child window element", "keys": ["PageDown"] },
+            { "name": "Toggle magnifier", "keys": ["Z"] },
+            { "name": "Confirm selection", "keys": ["Enter"] },
+            { "name": "Cancel capture", "keys": ["Esc"] }
+          ]
+        },
+        {
+          "name": "Editor - draw",
+          "shortcuts": [
+            { "name": "Rectangle tool", "keys": ["R"] },
+            { "name": "Ellipse tool", "keys": ["E"] },
+            { "name": "Line tool", "keys": ["L"] },
+            { "name": "Arrow tool", "keys": ["A"] },
+            { "name": "Freehand line tool", "keys": ["F"] },
+            { "name": "Highlight tool", "keys": ["H"] },
+            { "name": "Obfuscate tool", "keys": ["O"] },
+            { "name": "Crop tool", "keys": ["C"] },
+            { "name": "Text tool", "keys": ["T"] },
+            { "name": "Selection tool", "keys": ["Esc"] },
+            { "name": "Enlarge screenshot by 25px", "keys": ["Shift+Plus"] },
+            { "name": "Crop to visible elements", "keys": ["Ctrl+-"] },
+            { "name": "Paste image from clipboard", "keys": ["Ctrl+V"] }
+          ]
+        },
+        {
+          "name": "Editor - text",
+          "shortcuts": [
+            { "name": "Insert line break", "keys": ["Shift+Enter"] },
+            { "name": "Delete previous word", "keys": ["Ctrl+Backspace"] },
+            { "name": "Select all text", "keys": ["Ctrl+A"] },
+            { "name": "Finish editing text", "keys": ["Enter"] }
+          ]
+        },
+        {
+          "name": "Editor - export",
+          "shortcuts": [
+            { "name": "Save", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save as", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Copy image to clipboard", "keys": ["Ctrl+Shift+C"], "essential": true },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "E-mail", "keys": ["Ctrl+E"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

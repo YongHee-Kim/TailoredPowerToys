@@ -57,8 +57,8 @@
 - **Identify Monitors:** creates brief 2.5s topmost click-through (`WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE`) Win32 badge windows showing large `#1`, `#2`, ... centered on each monitor!
 
 ### 4. Dear ImGui Flyout UI (`io.IniFilename = nullptr`, `io.LogFilename = nullptr`)
-- Windows 11 rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND`) and dark/light titlebar/theme synced with `WindowsColors::is_dark_mode()` + `WM_SETTINGCHANGE`.
-- `C:\Windows\Fonts\segoeui.ttf` scaled to DPI (ImGui default fallback), low-CPU idle loop (`MsgWaitForMultipleObjects`), `Present(1, 0)` VSync.
+- Colours, fonts and the light or dark scheme follow [visual-identity.md](visual-identity.md) (since 2026-12-23).
+- Low-CPU idle loop (`MsgWaitForMultipleObjects`), `Present(1, 0)` VSync.
 - In hosted mode, hides on `Esc` or `WM_ACTIVATE(WA_INACTIVE)`. In standalone mode, `Esc` or window close exits cleanly.
 - **Header bar:** `"Power Display"` + **Link** checkbox (when 2+ controllable monitors) + **Refresh** button + **Identify** button (when `show_identify_monitors_button`) + **JSON** button (opens `PowerDisplay\settings.json`).
 - **Profile bar** (when `show_profile_switcher` is true): saved profiles dropdown + **Apply** button + **Save Current** button (small inline text input to save a new profile to `profiles.json`).

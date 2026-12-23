@@ -4,6 +4,7 @@
 #include "App.h"
 #include "JsonDoc.h"
 #include "Theme.h"
+#include "Views/Widgets.h"
 
 #include <cstdio>
 
@@ -33,7 +34,6 @@ namespace SettingsGui::Views
     void RenderUpdateModal(AppState& state)
     {
         using Updater::UpdatePhase;
-        const ImGuiViewport* viewport = ImGui::GetMainViewport();
         const auto& p = Theme::GetOverseerPalette();
         const float scale = state.GetDpiScale();
         const auto& i18n = state.i18n;
@@ -51,16 +51,7 @@ namespace SettingsGui::Views
             state.RequestFrames();
         }
 
-        const ImVec2 center = viewport->GetCenter();
-        ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-        ImGui::SetNextWindowSize(ImVec2(540.0f * scale, 0.0f), ImGuiCond_Appearing);
-
-        constexpr ImGuiWindowFlags kModalFlags =
-            ImGuiWindowFlags_AlwaysAutoResize |
-            ImGuiWindowFlags_NoSavedSettings |
-            ImGuiWindowFlags_NoCollapse;
-
-        const bool open = ImGui::BeginPopupModal(modalId.c_str(), nullptr, kModalFlags);
+        const bool open = Widgets::BeginDialog(modalId.c_str(), scale);
         state.updateOpen = open;
         if (!open)
         {
@@ -84,63 +75,35 @@ namespace SettingsGui::Views
             state.RequestFrames(2);
         }
 
-        ImGui::PushFont(state.fonts.Display());
-        ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
-        ImGui::TextUnformatted(i18n.Get("update.header"));
-        ImGui::PopStyleColor();
-        ImGui::PopFont();
-
-        ImGui::PushStyleColor(ImGuiCol_Text, p.fgMid);
-        ImGui::TextUnformatted(i18n.Format("update.channel", { Updater::kDefaultRepoOwner, Updater::kDefaultRepoName }).c_str());
-        ImGui::PopStyleColor();
-
-        ImGui::Spacing();
-        ImGui::Separator();
-        ImGui::Spacing();
-
-        const std::string archTag = Updater::GetHardwareArchTag();
-        ImGui::PushStyleColor(ImGuiCol_Text, p.fgHot);
-        ImGui::TextUnformatted(i18n.Format("update.installed", { state.productVersionUtf8, archTag }).c_str());
+        const float labelWidth = 120.0f * scale;
+        Widgets::DetailRow(i18n.Get("update.installed"), state.productVersionUtf8 + " (" + Updater::GetHardwareArchTag() + ")", labelWidth);
         if (!snap.release.tagName.empty())
         {
-            ImGui::TextUnformatted(i18n.Format("update.latest", { snap.release.tagName }).c_str());
+            Widgets::DetailRow(i18n.Get("update.latest"), snap.release.tagName, labelWidth);
         }
-        else
-        {
-            ImGui::TextUnformatted(i18n.Get("update.latest_unknown"));
-        }
-        ImGui::PopStyleColor();
-
-        ImGui::Spacing();
+        ImGui::Separator();
 
         switch (snap.phase)
         {
         case UpdatePhase::Idle:
         case UpdatePhase::Checking:
-            ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
             ImGui::TextWrapped("%s", i18n.Get("update.status_checking"));
-            ImGui::PopStyleColor();
             break;
 
         case UpdatePhase::UpToDate:
-            ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
             ImGui::TextWrapped("%s", i18n.Get("update.status_up_to_date"));
-            ImGui::PopStyleColor();
             break;
 
         case UpdatePhase::UpdateAvailable:
         {
             const std::string sizeStr = FormatBytes(snap.release.zipSizeBytes);
-            ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
             ImGui::TextWrapped("%s", i18n.Format("update.status_available", { snap.release.releaseName, sizeStr }).c_str());
-            ImGui::PopStyleColor();
             break;
         }
 
         case UpdatePhase::Downloading:
         {
             const std::string gotStr = FormatBytes(snap.bytesDownloaded);
-            ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
             if (snap.totalBytes > 0)
             {
                 const std::string totStr = FormatBytes(snap.totalBytes);
@@ -150,27 +113,20 @@ namespace SettingsGui::Views
             {
                 ImGui::TextWrapped("%s", i18n.Format("update.status_downloading", { snap.release.zipAssetName, gotStr }).c_str());
             }
-            ImGui::PopStyleColor();
 
             const float fraction = (snap.totalBytes > 0)
                 ? std::clamp(static_cast<float>(snap.bytesDownloaded) / static_cast<float>(snap.totalBytes), 0.0f, 1.0f)
                 : 0.0f;
-            ImGui::PushStyleColor(ImGuiCol_PlotHistogram, p.fgPrimary);
-            ImGui::ProgressBar(fraction, ImVec2(-1.0f, 20.0f * scale));
-            ImGui::PopStyleColor();
+            ImGui::ProgressBar(fraction, ImVec2(-1.0f, 6.0f * scale), "");
             break;
         }
 
         case UpdatePhase::Verifying:
-            ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
             ImGui::TextWrapped("%s", i18n.Get("update.status_verifying"));
-            ImGui::PopStyleColor();
             break;
 
         case UpdatePhase::LaunchingSwapper:
-            ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
             ImGui::TextWrapped("%s", i18n.Get("update.status_launching"));
-            ImGui::PopStyleColor();
             break;
 
         case UpdatePhase::Error:
@@ -189,49 +145,33 @@ namespace SettingsGui::Views
             ImGui::TextUnformatted(i18n.Get("update.release_notes"));
             ImGui::PopStyleColor();
 
-            ImGui::PushStyleColor(ImGuiCol_ChildBg, p.bgPanel);
-            if (ImGui::BeginChild("##UpdateReleaseNotes", ImVec2(500.0f * scale, 150.0f * scale), ImGuiChildFlags_Borders))
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, p.bgVoid);
+            if (ImGui::BeginChild("##UpdateReleaseNotes", ImVec2(0.0f, 150.0f * scale), ImGuiChildFlags_Borders))
             {
-                ImGui::PushStyleColor(ImGuiCol_Text, p.fgHot);
-                ImGui::TextWrapped("%s", snap.release.body.c_str());
-                ImGui::PopStyleColor();
+                ImGui::TextWrapped("%s", Updater::PlainReleaseNotes(snap.release.body).c_str());
             }
             ImGui::EndChild();
             ImGui::PopStyleColor();
         }
 
         ImGui::Spacing();
-        ImGui::Separator();
-        ImGui::Spacing();
 
+        // Extra actions at the left. Close and the main action at the right.
         const bool busy = state.updater.IsBusy();
-        const float btnH = 0.0f;
-
-        if (snap.phase == UpdatePhase::UpdateAvailable || snap.phase == UpdatePhase::UpToDate)
+        const std::string check = i18n.Label("update.btn_check_again", "UpdateCheckBtn");
+        ImGui::BeginDisabled(busy);
+        if (ImGui::Button(check.c_str(), ImVec2(Widgets::DialogButtonWidth(check.c_str(), scale), 0.0f)))
         {
-            const std::string installLabel = (snap.phase == UpdatePhase::UpdateAvailable)
-                ? i18n.Label("update.btn_download_install", "UpdateInstallBtn")
-                : i18n.Label("update.btn_reinstall", "UpdateInstallBtn");
-
-            ImGui::BeginDisabled(busy);
-            ImGui::PushStyleColor(ImGuiCol_Button, p.fgPrimary);
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, p.fgHot);
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, p.fgPrimary);
-            ImGui::PushStyleColor(ImGuiCol_Text, p.bgVoid);
-            if (ImGui::Button(installLabel.c_str(), ImVec2(0.0f, btnH)))
-            {
-                App::PlayUiSound(state, PowerToys::Sound::SoundId::UiMenuOpen);
-                state.updater.StartDownloadAndInstall(state.hwnd, state.exeDirectory);
-                state.RequestFrames();
-            }
-            ImGui::PopStyleColor(4);
-            ImGui::EndDisabled();
-            ImGui::SameLine();
+            state.updater.StartCheck(state.hwnd, state.productVersionUtf8);
+            state.RequestFrames();
         }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
 
         if (!snap.release.htmlUrl.empty())
         {
-            if (ImGui::Button(i18n.Label("update.btn_github", "UpdateGitHubBtn").c_str(), ImVec2(0.0f, btnH)))
+            ImGui::AlignTextToFramePadding();
+            if (ImGui::TextLink(i18n.Label("update.btn_github", "UpdateGitHubBtn").c_str()))
             {
                 const std::wstring wideUrl = Utf8ToWide(snap.release.htmlUrl);
                 ShellExecuteW(state.hwnd, L"open", wideUrl.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
@@ -239,20 +179,35 @@ namespace SettingsGui::Views
             ImGui::SameLine();
         }
 
-        ImGui::BeginDisabled(busy);
-        if (ImGui::Button(i18n.Label("update.btn_check_again", "UpdateCheckBtn").c_str(), ImVec2(0.0f, btnH)))
-        {
-            state.updater.StartCheck(state.hwnd, state.productVersionUtf8);
-            state.RequestFrames();
-        }
-        ImGui::EndDisabled();
-
-        ImGui::SameLine();
+        const bool available = snap.phase == UpdatePhase::UpdateAvailable;
+        const bool canInstall = available || snap.phase == UpdatePhase::UpToDate;
+        const std::string close = i18n.Label(busy ? "update.btn_cancel" : "update.btn_close", "UpdateCloseBtn");
+        const std::string install = i18n.Label(available ? "update.btn_download_install" : "update.btn_reinstall", "UpdateInstallBtn");
+        const float closeWidth = Widgets::DialogButtonWidth(close.c_str(), scale);
+        const float installWidth = Widgets::DialogButtonWidth(install.c_str(), scale);
+        Widgets::AlignRight(closeWidth + (canInstall ? installWidth + ImGui::GetStyle().ItemSpacing.x : 0.0f));
 
         const bool canClose = (snap.phase != UpdatePhase::LaunchingSwapper);
         ImGui::BeginDisabled(!canClose);
-        if (ImGui::Button(i18n.Label("update.btn_close", "UpdateCloseBtn").c_str(), ImVec2(0.0f, btnH)) ||
-            (canClose && ImGui::IsKeyPressed(ImGuiKey_Escape)))
+        const bool closeClicked = ImGui::Button(close.c_str(), ImVec2(closeWidth, 0.0f));
+        ImGui::SetItemDefaultFocus();
+        ImGui::EndDisabled();
+
+        if (canInstall)
+        {
+            ImGui::SameLine();
+            ImGui::BeginDisabled(busy);
+            // Reinstalling the same version is not what this dialog is about, so it is not yellow.
+            if (available ? Widgets::PrimaryButton(install.c_str(), ImVec2(installWidth, 0.0f)) : ImGui::Button(install.c_str(), ImVec2(installWidth, 0.0f)))
+            {
+                App::PlayUiSound(state, PowerToys::Sound::SoundId::UiMenuOpen);
+                state.updater.StartDownloadAndInstall(state.hwnd, state.exeDirectory);
+                state.RequestFrames();
+            }
+            ImGui::EndDisabled();
+        }
+
+        if (closeClicked || (canClose && ImGui::IsKeyPressed(ImGuiKey_Escape, false)))
         {
             if (busy)
             {
@@ -262,7 +217,6 @@ namespace SettingsGui::Views
             state.updateOpen = false;
             state.RequestFrames();
         }
-        ImGui::EndDisabled();
 
         ImGui::EndPopup();
     }

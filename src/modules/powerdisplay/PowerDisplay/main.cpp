@@ -8,6 +8,10 @@
 #include "IdentifyOverlay.h"
 #include "resource.h"
 
+#include <Fonts.h>
+#include <Theme.h>
+#include <Views/Widgets.h>
+
 #include <DisplayModels.h>
 #include <LinkedBrightness.h>
 #include <PowerDisplaySettings.h>
@@ -17,12 +21,13 @@
 #include <common/interop/shared_constants.h>
 #include <common/logger/logger.h>
 #include <common/SettingsAPI/FileWatcher.h>
-#include <common/Themes/theme_helpers.h>
-#include <common/Themes/windows_colors.h>
 #include <common/utils/logger_helper.h>
 #include <common/utils/process_path.h>
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+namespace Theme = SettingsGui::Theme;
+namespace Widgets = SettingsGui::Views::Widgets;
 
 namespace
 {
@@ -59,7 +64,6 @@ namespace
     constexpr float kFlyoutLogicalWidth = 396.0f;
     constexpr float kFlyoutMinLogicalHeight = 156.0f;
     constexpr float kFlyoutEdgeMargin = 12.0f;
-    constexpr float kBaseFontSize = 15.0f;
     constexpr int kActiveBurstFrames = 8;
 
     std::atomic<int64_t> g_lastSettingsSelfWriteMs{ 0 };
@@ -319,92 +323,6 @@ namespace
         return args;
     }
 
-    struct ThemePalette
-    {
-        ImVec4 windowBg;
-        ImVec4 cardBg;
-        ImVec4 border;
-        ImVec4 textPrimary;
-        ImVec4 textSecondary;
-        ImVec4 accent;
-        ImVec4 accentHover;
-        ImVec4 accentActive;
-        ImVec4 pillDdcBg;
-        ImVec4 pillWmiBg;
-        ImVec4 pillText;
-        ImVec4 badgeBg;
-        ImVec4 controlBg;
-        ImVec4 controlHover;
-        ImVec4 controlActive;
-    };
-
-    ImVec4 GetSystemAccentVec4(bool darkMode) noexcept
-    {
-        try
-        {
-            const auto c = WindowsColors::get_accent_color();
-            return ImVec4(c.R / 255.0f, c.G / 255.0f, c.B / 255.0f, 1.0f);
-        }
-        catch (...)
-        {
-            return darkMode ? ImVec4(0.376f, 0.722f, 1.0f, 1.0f) : ImVec4(0.0f, 0.404f, 0.753f, 1.0f);
-        }
-    }
-
-    ThemePalette BuildPalette(bool darkMode) noexcept
-    {
-        const ImVec4 accent = GetSystemAccentVec4(darkMode);
-        const ImVec4 accentHover(
-            std::min(1.0f, accent.x + 0.08f),
-            std::min(1.0f, accent.y + 0.08f),
-            std::min(1.0f, accent.z + 0.08f),
-            1.0f);
-        const ImVec4 accentActive(
-            std::max(0.0f, accent.x - 0.08f),
-            std::max(0.0f, accent.y - 0.08f),
-            std::max(0.0f, accent.z - 0.08f),
-            1.0f);
-
-        if (darkMode)
-        {
-            return ThemePalette{
-                .windowBg = ImVec4(0.125f, 0.125f, 0.133f, 1.0f),
-                .cardBg = ImVec4(0.165f, 0.165f, 0.176f, 1.0f),
-                .border = ImVec4(0.255f, 0.255f, 0.275f, 1.0f),
-                .textPrimary = ImVec4(0.953f, 0.953f, 0.961f, 1.0f),
-                .textSecondary = ImVec4(0.651f, 0.651f, 0.690f, 1.0f),
-                .accent = accent,
-                .accentHover = accentHover,
-                .accentActive = accentActive,
-                .pillDdcBg = ImVec4(0.122f, 0.314f, 0.478f, 1.0f),
-                .pillWmiBg = ImVec4(0.157f, 0.369f, 0.247f, 1.0f),
-                .pillText = ImVec4(0.94f, 0.96f, 0.99f, 1.0f),
-                .badgeBg = ImVec4(0.235f, 0.235f, 0.259f, 1.0f),
-                .controlBg = ImVec4(0.212f, 0.212f, 0.227f, 1.0f),
-                .controlHover = ImVec4(0.267f, 0.267f, 0.286f, 1.0f),
-                .controlActive = ImVec4(0.180f, 0.180f, 0.196f, 1.0f)
-            };
-        }
-
-        return ThemePalette{
-            .windowBg = ImVec4(0.953f, 0.953f, 0.961f, 1.0f),
-            .cardBg = ImVec4(1.000f, 1.000f, 1.000f, 1.0f),
-            .border = ImVec4(0.831f, 0.831f, 0.859f, 1.0f),
-            .textPrimary = ImVec4(0.098f, 0.098f, 0.118f, 1.0f),
-            .textSecondary = ImVec4(0.412f, 0.412f, 0.451f, 1.0f),
-            .accent = accent,
-            .accentHover = accentHover,
-            .accentActive = accentActive,
-            .pillDdcBg = ImVec4(0.075f, 0.388f, 0.651f, 1.0f),
-            .pillWmiBg = ImVec4(0.133f, 0.486f, 0.278f, 1.0f),
-            .pillText = ImVec4(1.0f, 1.0f, 1.0f, 1.0f),
-            .badgeBg = ImVec4(0.902f, 0.902f, 0.925f, 1.0f),
-            .controlBg = ImVec4(0.918f, 0.918f, 0.933f, 1.0f),
-            .controlHover = ImVec4(0.863f, 0.863f, 0.886f, 1.0f),
-            .controlActive = ImVec4(0.816f, 0.816f, 0.843f, 1.0f)
-        };
-    }
-
     struct AppState
     {
         HINSTANCE hInstance = nullptr;
@@ -420,8 +338,7 @@ namespace
         ULONGLONG lastTrayToggleTick = 0;
 
         UINT dpi = DPIAware::DEFAULT_DPI;
-        bool darkMode = true;
-        ThemePalette palette = BuildPalette(true);
+        SettingsGui::AppFonts fonts;
         bool pendingStyleUpdate = true;
         bool occluded = false;
         UINT pendingResizeWidth = 0;
@@ -472,82 +389,10 @@ namespace
         }
     };
 
-    void ApplyImGuiThemeAndScale(AppState& state)
+    void ApplyStyle(AppState& state)
     {
-        state.palette = BuildPalette(state.darkMode);
-
-        ImGuiStyle style;
-        if (state.darkMode)
-        {
-            ImGui::StyleColorsDark(&style);
-        }
-        else
-        {
-            ImGui::StyleColorsLight(&style);
-        }
-
-        style.WindowBorderSize = 1.0f;
-        style.WindowRounding = 0.0f;
-        style.ChildRounding = 8.0f;
-        style.ChildBorderSize = 1.0f;
-        style.FrameRounding = 5.0f;
-        style.GrabRounding = 6.0f;
-        style.PopupRounding = 6.0f;
-        style.PopupBorderSize = 1.0f;
-        style.WindowPadding = ImVec2(12.0f, 12.0f);
-        style.FramePadding = ImVec2(8.0f, 4.0f);
-        style.ItemSpacing = ImVec2(8.0f, 7.0f);
-        style.ScrollbarSize = 10.0f;
-        style.GrabMinSize = 12.0f;
-
-        style.Colors[ImGuiCol_WindowBg] = state.palette.windowBg;
-        style.Colors[ImGuiCol_ChildBg] = state.palette.cardBg;
-        style.Colors[ImGuiCol_PopupBg] = state.palette.cardBg;
-        style.Colors[ImGuiCol_Border] = state.palette.border;
-        style.Colors[ImGuiCol_Text] = state.palette.textPrimary;
-        style.Colors[ImGuiCol_TextDisabled] = state.palette.textSecondary;
-        style.Colors[ImGuiCol_FrameBg] = state.palette.controlBg;
-        style.Colors[ImGuiCol_FrameBgHovered] = state.palette.controlHover;
-        style.Colors[ImGuiCol_FrameBgActive] = state.palette.controlActive;
-        style.Colors[ImGuiCol_Button] = state.palette.controlBg;
-        style.Colors[ImGuiCol_ButtonHovered] = state.palette.controlHover;
-        style.Colors[ImGuiCol_ButtonActive] = state.palette.controlActive;
-        style.Colors[ImGuiCol_SliderGrab] = state.palette.accent;
-        style.Colors[ImGuiCol_SliderGrabActive] = state.palette.accentActive;
-        style.Colors[ImGuiCol_CheckMark] = state.palette.accent;
-        style.Colors[ImGuiCol_Header] = state.palette.controlBg;
-        style.Colors[ImGuiCol_HeaderHovered] = state.palette.controlHover;
-        style.Colors[ImGuiCol_HeaderActive] = state.palette.accent;
-        style.Colors[ImGuiCol_Separator] = state.palette.border;
-
-        const float scale = state.GetDpiScale();
-        style.ScaleAllSizes(scale);
-        style.FontScaleDpi = scale;
-
-        ImGui::GetStyle() = style;
+        Theme::ApplyOverseerStyle(state.GetDpiScale());
         state.pendingStyleUpdate = false;
-    }
-
-    void ApplyWindowChrome(HWND hwnd, bool darkMode) noexcept
-    {
-        const DWM_WINDOW_CORNER_PREFERENCE cornerPreference = DWMWCP_ROUND;
-        DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &cornerPreference, sizeof(cornerPreference));
-        ThemeHelpers::SetImmersiveDarkMode(hwnd, darkMode);
-    }
-
-    void LoadAppFont()
-    {
-        ImGuiIO& io = ImGui::GetIO();
-        constexpr const char* kSegoeUiPath = "C:\\Windows\\Fonts\\segoeui.ttf";
-        const DWORD attrs = GetFileAttributesA(kSegoeUiPath);
-        if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) == 0)
-        {
-            if (io.Fonts->AddFontFromFileTTF(kSegoeUiPath, kBaseFontSize) != nullptr)
-            {
-                return;
-            }
-        }
-        io.Fonts->AddFontDefault();
     }
 
     void CreateRenderTarget(AppState& state)
@@ -856,9 +701,9 @@ namespace
     void ShowFlyout(AppState& state)
     {
         GetCursorPos(&state.anchorCursorPt);
-        state.darkMode = WindowsColors::is_dark_mode();
+        Overseer::Refresh(); // The window was hidden and may have missed a change.
+        Theme::ApplyOverseerWindowChrome(state.hwnd);
         state.pendingStyleUpdate = true;
-        ApplyWindowChrome(state.hwnd, state.darkMode);
         UpdateFlyoutBounds(state, true);
 
         state.visible = true;
@@ -1201,14 +1046,14 @@ namespace
         const auto destroyMenu = wil::scope_exit([menu]() noexcept { DestroyMenu(menu); });
 
         AppendMenuW(menu, MF_STRING, kMenuShowFlyout, L"Show Power Display");
-        AppendMenuW(menu, MF_STRING, kMenuRefreshMonitors, L"Refresh Monitors");
+        AppendMenuW(menu, MF_STRING, kMenuRefreshMonitors, L"Refresh monitors");
 
         HMENU profilesSubmenu = CreatePopupMenu();
         if (profilesSubmenu != nullptr)
         {
             if (state.profiles.empty())
             {
-                AppendMenuW(profilesSubmenu, MF_STRING | MF_GRAYED, 0, L"(No saved profiles)");
+                AppendMenuW(profilesSubmenu, MF_STRING | MF_GRAYED, 0, L"No saved profiles");
             }
             else
             {
@@ -1221,7 +1066,7 @@ namespace
             AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(profilesSubmenu), L"Profiles");
         }
 
-        AppendMenuW(menu, MF_STRING, kMenuIdentifyMonitors, L"Identify Monitors");
+        AppendMenuW(menu, MF_STRING, kMenuIdentifyMonitors, L"Identify monitors");
         AppendMenuW(menu, MF_STRING, kMenuEditSettings, L"Edit settings.json");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(menu, MF_STRING, kMenuExit, L"Exit");
@@ -1252,7 +1097,7 @@ namespace
         }
         else if (cmd == kMenuIdentifyMonitors)
         {
-            state.identifyOverlay.Show(state.uiMonitors, state.hInstance, state.darkMode);
+            state.identifyOverlay.Show(state.uiMonitors, state.hInstance);
         }
         else if (cmd == kMenuEditSettings)
         {
@@ -1288,11 +1133,11 @@ namespace
 
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted(label);
-        ImGui::SameLine(86.0f * scale);
-        ImGui::SetNextItemWidth(-1.0f);
+        ImGui::SameLine(94.0f * scale);
 
+        const float valueWidth = ImGui::CalcTextSize("100%").x + 10.0f * scale;
         const std::string widgetId = std::format("##{}_{}", idSuffix, WideToUtf8(mon.id));
-        const bool changed = ImGui::SliderInt(widgetId.c_str(), &percent, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp);
+        const bool changed = Widgets::Slider(widgetId.c_str(), &percent, 0, 100, ImGui::GetContentRegionAvail().x - valueWidth, scale);
 
         if (ImGui::IsItemHovered())
         {
@@ -1320,6 +1165,11 @@ namespace
         {
             QueueScaledControlWrite(state, mon, vcpCode, percent);
         }
+
+        const std::string value = std::format("{}%", percent);
+        ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - ImGui::CalcTextSize(value.c_str()).x);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(value.c_str());
     }
 
     void RenderDiscreteCombo(
@@ -1336,7 +1186,7 @@ namespace
 
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted(label);
-        ImGui::SameLine(86.0f * scale);
+        ImGui::SameLine(94.0f * scale);
         ImGui::SetNextItemWidth(-1.0f);
 
         const std::string comboId = std::format("##{}_{}", idSuffix, WideToUtf8(mon.id));
@@ -1381,40 +1231,22 @@ namespace
             const std::string indexBadge = std::format("#{}", mon.displayIndex > 0 ? mon.displayIndex : static_cast<int>(index + 1));
             const char* backendLabel = (mon.backend == PowerDisplayCore::MonitorBackend::DdcCi) ? "DDC/CI"
                 : ((mon.backend == PowerDisplayCore::MonitorBackend::Wmi) ? "WMI" : "N/A");
-            const ImVec4 pillColor = (mon.backend == PowerDisplayCore::MonitorBackend::DdcCi) ? state.palette.pillDdcBg
-                : ((mon.backend == PowerDisplayCore::MonitorBackend::Wmi) ? state.palette.pillWmiBg : state.palette.badgeBg);
 
-            // Card header: #N badge + friendly name + DDC/CI or WMI pill.
-            ImGui::PushStyleColor(ImGuiCol_Button, state.palette.badgeBg);
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, state.palette.badgeBg);
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, state.palette.badgeBg);
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f * scale, 2.0f * scale));
-            ImGui::SmallButton(indexBadge.c_str());
-            ImGui::PopStyleVar();
-            ImGui::PopStyleColor(3);
-
+            // Number, name, and at the right how the monitor is controlled.
+            const auto& p = Theme::GetOverseerPalette();
+            const float tagW = Widgets::TagWidth(backendLabel, scale);
+            ImGui::PushStyleColor(ImGuiCol_Text, p.fgMid);
+            ImGui::TextUnformatted(indexBadge.c_str());
+            ImGui::PopStyleColor();
             ImGui::SameLine();
-
-            const float pillTextW = ImGui::CalcTextSize(backendLabel).x;
-            const float pillW = pillTextW + 14.0f * scale;
-            const float availRight = ImGui::GetContentRegionAvail().x;
-            const float nameMaxW = std::max(60.0f * scale, availRight - pillW - 8.0f * scale);
-
-            ImGui::AlignTextToFramePadding();
-            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + nameMaxW);
-            ImGui::TextUnformatted(nameUtf8.c_str());
-            ImGui::PopTextWrapPos();
-
-            ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - pillW);
-            ImGui::PushStyleColor(ImGuiCol_Button, pillColor);
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, pillColor);
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, pillColor);
-            ImGui::PushStyleColor(ImGuiCol_Text, state.palette.pillText);
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(7.0f * scale, 2.0f * scale));
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 10.0f * scale);
-            ImGui::SmallButton(backendLabel);
-            ImGui::PopStyleVar(2);
-            ImGui::PopStyleColor(4);
+            const float nameMaxW = std::max(60.0f * scale, ImGui::GetContentRegionAvail().x - tagW - 8.0f * scale);
+            ImGui::TextUnformatted(Widgets::Ellipsize(nameUtf8, nameMaxW).c_str());
+            if (ImGui::IsItemHovered() && ImGui::CalcTextSize(nameUtf8.c_str()).x > nameMaxW)
+            {
+                ImGui::SetTooltip("%s", nameUtf8.c_str());
+            }
+            ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - tagW);
+            Widgets::Tag(backendLabel, scale);
 
             ImGui::Spacing();
 
@@ -1469,64 +1301,40 @@ namespace
                 }
             }
 
-            // Header bar.
-            ImGui::AlignTextToFramePadding();
-            ImGui::TextUnformatted("Power Display");
-
-            // Right-aligned header actions.
             const float btnSpacing = ImGui::GetStyle().ItemSpacing.x;
             const float padX = ImGui::GetStyle().FramePadding.x * 2.0f;
-            float rightControlsWidth = ImGui::CalcTextSize("Refresh").x + padX + btnSpacing + ImGui::CalcTextSize("JSON").x + padX;
-            if (state.settings.showIdentifyMonitorsButton)
-            {
-                rightControlsWidth += ImGui::CalcTextSize("Identify").x + padX + btnSpacing;
-            }
-            if (controllableCount >= 2)
-            {
-                rightControlsWidth += ImGui::GetFrameHeight() + ImGui::CalcTextSize("Link").x + ImGui::GetStyle().ItemInnerSpacing.x + btnSpacing;
-            }
 
-            const float desiredX = ImGui::GetWindowContentRegionMax().x - rightControlsWidth;
-            if (desiredX > ImGui::GetCursorPosX() + 6.0f * scale)
+            // Header: name, and the switch that moves all monitors together.
             {
-                ImGui::SameLine(desiredX);
-            }
-            else
-            {
-                ImGui::SameLine();
-            }
-
-            if (controllableCount >= 2)
-            {
-                bool linked = state.settings.linkedLevelsActive;
-                if (ImGui::Checkbox("Link", &linked))
+                const auto& p = Theme::GetOverseerPalette();
+                const ImVec2 titlePos = ImGui::GetCursorScreenPos();
+                const float rowHeight = ImGui::GetFrameHeight();
+                ImGui::PushFont(state.fonts.Display(), SettingsGui::AppFonts::kDisplayBaseSize);
+                ImGui::GetWindowDrawList()->AddText(
+                    ImVec2(titlePos.x, titlePos.y + std::floor((rowHeight - ImGui::GetFontSize()) * 0.5f)),
+                    Theme::ToU32(p.fgPrimary),
+                    "Power Display");
+                ImGui::PopFont();
+                if (controllableCount >= 2)
                 {
-                    state.settings.linkedLevelsActive = linked;
-                    EnsureConfigDirectoryExists(state);
-                    PersistSettings(state);
+                    const float linkW = Widgets::SwitchWidth(scale) + ImGui::CalcTextSize("Link").x + std::floor(6.0f * scale) * 3.0f;
+                    ImGui::SetCursorPosX(ImGui::GetWindowContentRegionMax().x - linkW);
+                    bool linked = state.settings.linkedLevelsActive;
+                    if (Widgets::Switch("Link", &linked, scale))
+                    {
+                        state.settings.linkedLevelsActive = linked;
+                        EnsureConfigDirectoryExists(state);
+                        PersistSettings(state);
+                    }
+                    if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip))
+                    {
+                        ImGui::SetTooltip("Change all monitors together");
+                    }
                 }
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Refresh"))
-            {
-                state.worker.RequestDiscover(state.settings.maxCompatibilityMode, false, false);
-                state.RequestFrames();
-            }
-
-            if (state.settings.showIdentifyMonitorsButton)
-            {
-                ImGui::SameLine();
-                if (ImGui::Button("Identify"))
+                else
                 {
-                    state.identifyOverlay.Show(state.uiMonitors, state.hInstance, state.darkMode);
+                    ImGui::Dummy(ImVec2(1.0f, rowHeight));
                 }
-            }
-
-            ImGui::SameLine();
-            if (ImGui::Button("JSON"))
-            {
-                OpenSettingsJsonFile(state);
             }
 
             ImGui::Separator();
@@ -1535,7 +1343,7 @@ namespace
             if (state.settings.showProfileSwitcher)
             {
                 const float applyW = ImGui::CalcTextSize("Apply").x + padX;
-                const float saveBtnW = ImGui::CalcTextSize("Save Current").x + padX;
+                const float saveBtnW = ImGui::CalcTextSize("Save current").x + padX;
                 const float comboW = std::max(80.0f * scale, ImGui::GetContentRegionAvail().x - applyW - saveBtnW - btnSpacing * 2.0f);
 
                 if (state.selectedProfileIndex >= static_cast<int>(state.profiles.size()))
@@ -1587,7 +1395,7 @@ namespace
                 }
 
                 ImGui::SameLine();
-                if (ImGui::Button("Save Current"))
+                if (ImGui::Button("Save current"))
                 {
                     state.showSaveProfileForm = !state.showSaveProfileForm;
                     if (state.showSaveProfileForm)
@@ -1617,7 +1425,7 @@ namespace
                         ImGuiInputTextFlags_EnterReturnsTrue);
 
                     ImGui::SameLine();
-                    if (ImGui::Button("Save") || enterPressed)
+                    if (Widgets::PrimaryButton("Save", ImVec2(okW, 0.0f)) || enterPressed)
                     {
                         SaveCurrentAsProfile(state, Utf8ToWide(state.saveProfileNameBuf.data()));
                     }
@@ -1634,6 +1442,7 @@ namespace
 
             // Content body: measure desired height naturally; scroll only if clamped to work area height.
             const float bodyTopY = ImGui::GetCursorPosY();
+            const float footerPx = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.y;
             float desiredBodyLogicalHeight = 84.0f;
 
             if (state.discovering && controllableCount == 0 && !state.initialDiscoveryDone)
@@ -1642,7 +1451,7 @@ namespace
                 std::string text = "Scanning monitors";
                 text.append(static_cast<size_t>(dots), '.');
                 ImGui::Spacing();
-                ImGui::TextColored(state.palette.textSecondary, "%s", text.c_str());
+                Widgets::Hint(text.c_str());
                 desiredBodyLogicalHeight = 58.0f;
             }
             else if (controllableCount == 0)
@@ -1650,7 +1459,7 @@ namespace
                 ImGui::Spacing();
                 if (!state.uiMonitors.empty())
                 {
-                    ImGui::TextColored(state.palette.textSecondary, "Detected monitors:");
+                    Widgets::Hint("Detected monitors");
                     for (size_t i = 0; i < state.uiMonitors.size(); ++i)
                     {
                         const auto& mon = state.uiMonitors[i];
@@ -1661,17 +1470,11 @@ namespace
                     ImGui::Spacing();
                 }
 
-                ImGui::TextWrapped("No DDC/CI or WMI brightness controls detected");
+                ImGui::TextWrapped("%s", "None of these monitors can be controlled over DDC/CI or WMI.");
                 ImGui::Spacing();
 
-                if (ImGui::Button("Refresh##empty_refresh"))
-                {
-                    state.worker.RequestDiscover(state.settings.maxCompatibilityMode, false, false);
-                    state.RequestFrames();
-                }
-                ImGui::SameLine();
                 bool maxCompat = state.settings.maxCompatibilityMode;
-                if (ImGui::Checkbox("Max Compatibility Mode", &maxCompat))
+                if (Widgets::SwitchRow("Maximum compatibility mode", &maxCompat, scale))
                 {
                     state.settings.maxCompatibilityMode = maxCompat;
                     EnsureConfigDirectoryExists(state);
@@ -1686,12 +1489,12 @@ namespace
             {
                 ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-                if (ImGui::BeginChild("##cards_scroll", ImVec2(0.0f, 0.0f), ImGuiChildFlags_None))
+                if (ImGui::BeginChild("##cards_scroll", ImVec2(0.0f, -footerPx), ImGuiChildFlags_None))
                 {
                     const ImVec2 cardsStart = ImGui::GetCursorScreenPos();
                     if (state.discovering)
                     {
-                        ImGui::TextColored(state.palette.textSecondary, "Refreshing monitors...");
+                        Widgets::Hint("Refreshing monitors...");
                     }
 
                     size_t cardIdx = 0;
@@ -1717,8 +1520,30 @@ namespace
                 ImGui::PopStyleColor();
             }
 
+            // The buttons stay at the bottom, also while the monitors scroll.
+            ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY(), ImGui::GetWindowContentRegionMax().y - ImGui::GetFrameHeight()));
+            if (ImGui::Button("Refresh"))
+            {
+                state.worker.RequestDiscover(state.settings.maxCompatibilityMode, false, false);
+                state.RequestFrames();
+            }
+            if (state.settings.showIdentifyMonitorsButton)
+            {
+                ImGui::SameLine();
+                if (ImGui::Button("Identify"))
+                {
+                    state.identifyOverlay.Show(state.uiMonitors, state.hInstance);
+                }
+            }
+            ImGui::SameLine();
+            Widgets::AlignRight(ImGui::CalcTextSize("Edit settings.json").x + padX);
+            if (ImGui::Button("Edit settings.json"))
+            {
+                OpenSettingsJsonFile(state);
+            }
+
             const float headerAndBarsPx = bodyTopY - ImGui::GetStyle().WindowPadding.y;
-            measuredContentHeight = (headerAndBarsPx + ImGui::GetStyle().WindowPadding.y * 2.0f) / scale + desiredBodyLogicalHeight + 6.0f;
+            measuredContentHeight = (headerAndBarsPx + ImGui::GetStyle().WindowPadding.y * 2.0f) / scale + desiredBodyLogicalHeight + footerPx / scale + 6.0f;
             (void)startScreenPos;
         }
         ImGui::End();
@@ -1918,6 +1743,11 @@ namespace
         {
             return DefWindowProcW(hwnd, msg, wParam, lParam);
         }
+        if (Theme::OnWindowMessage(hwnd, msg, wParam))
+        {
+            state->pendingStyleUpdate = true;
+            state->RequestFrames();
+        }
 
         if (g_taskbarCreatedMessage != 0 && msg == g_taskbarCreatedMessage)
         {
@@ -1957,19 +1787,6 @@ namespace
                     SWP_NOZORDER | SWP_NOACTIVATE);
             }
             state->RequestFrames();
-            return 0;
-        }
-
-        case WM_SETTINGCHANGE:
-        {
-            const bool nowDark = WindowsColors::is_dark_mode();
-            if (nowDark != state->darkMode)
-            {
-                state->darkMode = nowDark;
-                state->pendingStyleUpdate = true;
-                ApplyWindowChrome(hwnd, state->darkMode);
-                state->RequestFrames();
-            }
             return 0;
         }
 
@@ -2163,7 +1980,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int)
     state.settings = PowerDisplayCore::LoadPowerDisplaySettings(state.settingsPath);
     state.profiles = PowerDisplayCore::LoadPowerDisplayProfiles(state.profilesPath);
     state.wheelAccumulator.SetIncrement(state.settings.mouseWheelIncrement);
-    state.darkMode = WindowsColors::is_dark_mode();
     GetCursorPos(&state.anchorCursorPt);
 
     g_taskbarCreatedMessage = RegisterWindowMessageW(L"TaskbarCreated");
@@ -2205,7 +2021,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int)
     state.hwnd = hwnd;
 
     DPIAware::GetScreenDPIForWindow(hwnd, state.dpi);
-    ApplyWindowChrome(hwnd, state.darkMode);
+    Theme::ApplyOverseerWindowChrome(hwnd);
 
     if (!CreateDeviceD3D(state))
     {
@@ -2222,8 +2038,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int)
     io.LogFilename = nullptr;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
-    LoadAppFont();
-    ApplyImGuiThemeAndScale(state);
+    state.fonts.LoadEmbeddedFonts(hInstance);
+    ApplyStyle(state);
 
     ImGui_ImplWin32_Init(hwnd);
     ImGui_ImplDX11_Init(state.d3dDevice.get(), state.d3dContext.get());
@@ -2407,7 +2223,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int)
 
         if (state.pendingStyleUpdate)
         {
-            ApplyImGuiThemeAndScale(state);
+            ApplyStyle(state);
         }
 
         if (state.pendingResizeWidth != 0 && state.pendingResizeHeight != 0)
@@ -2427,7 +2243,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int)
 
         ImGui::Render();
 
-        const ImVec4& bg = state.palette.windowBg;
+        const ImVec4& bg = Theme::GetOverseerPalette().bgVoid;
         const float clearColor[4] = { bg.x * bg.w, bg.y * bg.w, bg.z * bg.w, bg.w };
         ID3D11RenderTargetView* rtv = state.renderTargetView.get();
         if (rtv != nullptr)

@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Adobe Illustrator", "exe": ["illustrator.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Popular shortcuts",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste in front", "keys": ["Ctrl+F"] },
+            { "name": "Paste at back", "keys": ["Ctrl+B"] },
+            { "name": "Paste in place", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Paste on all artboards", "keys": ["Ctrl+Alt+Shift+B"] },
+            { "name": "Check spelling", "keys": ["Ctrl+I"] },
+            { "name": "Open the Color Settings dialog box", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Open the Keyboard Shortcuts dialog box", "keys": ["Ctrl+Alt+Shift+K"] },
+            { "name": "Open the Preferences dialog box", "keys": ["Ctrl+K"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work with documents",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Create a document", "keys": ["Ctrl+N"] },
+            { "name": "Create a document from a template", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Create a document without opening the New Document dialog box", "keys": ["Ctrl+Alt+N"] },
+            { "name": "Open a document", "keys": ["Ctrl+O"] },
+            { "name": "Place a file in the document", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Open the File Information dialog box", "keys": ["Ctrl+Alt+Shift+I"] },
+            { "name": "Open the Document Setup dialog box", "keys": ["Ctrl+Alt+P"] },
+            { "name": "Browse in Adobe Bridge", "keys": ["Ctrl+Alt+O"] },
+            { "name": "Close the document window", "keys": ["Ctrl+W"] },
+            { "name": "Save changes made to the document", "keys": ["Ctrl+S"] },
+            { "name": "Open the Save As dialog box", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Save a copy of the document", "keys": ["Ctrl+Alt+S"] },
+            { "name": "Save the document as script files", "keys": ["Ctrl+F12"] },
+            { "name": "Open the Export for screens dialog box", "keys": ["Ctrl+Alt+E"] },
+            { "name": "Open the Save For Web dialog box", "keys": ["Ctrl+Alt+Shift+S"] },
+            { "name": "Package the document", "keys": ["Ctrl+Alt+Shift+P"] },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Exit the application", "keys": ["Ctrl+Q"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Select tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Artboard tool", "keys": ["Shift+O"] },
+            { "name": "Selection tool", "keys": ["V"] },
+            { "name": "Direct Selection tool", "keys": ["A"] },
+            { "name": "Magic Wand tool", "keys": ["Y"] },
+            { "name": "Lasso tool", "keys": ["Q"] },
+            { "name": "Pen tool", "keys": ["P"] },
+            { "name": "Curvature tool", "keys": ["Shift+None"] },
+            { "name": "Blob Brush tool", "keys": ["Shift+B"] },
+            { "name": "Add Anchor Point tool", "keys": ["Plus"] },
+            { "name": "Delete Anchor Point tool", "keys": ["-"] },
+            { "name": "Switch to Anchor Point tool", "keys": ["Shift+C"] },
+            { "name": "Type tool", "keys": ["T"] },
+            { "name": "Touch Type tool", "keys": ["Shift+T"] },
+            { "name": "Rectangle tool", "keys": ["M"] },
+            { "name": "Ellipse tool", "keys": ["L"] },
+            { "name": "Paintbrush tool", "keys": ["B"] },
+            { "name": "Pencil tool", "keys": ["N"] },
+            { "name": "Shaper tool", "keys": ["Shift+N"] },
+            { "name": "Rotate tool", "keys": ["R"] },
+            { "name": "Reflect tool", "keys": ["O"] },
+            { "name": "Scale tool", "keys": ["S"] },
+            { "name": "Warp tool", "keys": ["Shift+R"] },
+            { "name": "Width Tool", "keys": ["Shift+W"] },
+            { "name": "Free Transform tool", "keys": ["E"] },
+            { "name": "Shape Builder Tool", "keys": ["Shift+M"] },
+            { "name": "Perspective Grid Tool", "keys": ["Shift+P"] },
+            { "name": "Perspective Selection Tool", "keys": ["Shift+V"] },
+            { "name": "Symbol Sprayer tool", "keys": ["Shift+S"] },
+            { "name": "Column Graph tool", "keys": ["J"] },
+            { "name": "Mesh tool", "keys": ["U"] },
+            { "name": "Gradient tool", "keys": ["G"] },
+            { "name": "Eyedropper tool", "keys": ["I"] },
+            { "name": "Blend tool", "keys": ["W"] },
+            { "name": "Live Paint Bucket tool", "keys": ["K"] },
+            { "name": "Live Paint Selection tool", "keys": ["Shift+L"] },
+            { "name": "Slice tool", "keys": ["Shift+K"] },
+            { "name": "Eraser tool", "keys": ["Shift+E"] },
+            { "name": "Scissors tool", "keys": ["C"] },
+            { "name": "Hand tool", "keys": ["H"] },
+            { "name": "Zoom tool", "keys": ["Z"] },
+            { "name": "Switch to Smooth tool while using Blob Brush tool", "keys": ["Press_Alt"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "View artwork",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle between screen modes: Normal Screen Mode, Full Screen Mode with Menu Bar, Full Screen Mode", "keys": ["F"] },
+            { "name": "Switch to Hand tool (when not in text-edit mode)", "keys": ["Space"] },
+            { "name": "Switch to Zoom tool in magnify mode", "keys": ["Ctrl+Space"] },
+            { "name": "Switch to Zoom tool in reduce mode", "keys": ["Ctrl+Alt+Space"] },
+            { "name": "Move Zoom marquee while dragging with the Zoom tool", "keys": ["Space"] },
+            { "name": "Hide bounding box", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Hide unselected artwork", "keys": ["Ctrl+Alt+Shift+3"] },
+            { "name": "Show document template", "keys": ["Ctrl+H"] },
+            { "name": "Show/Hide artboards", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Show/Hide artboard rulers", "keys": ["Ctrl+R"] },
+            { "name": "Show transparency grid", "keys": ["Ctrl+Shift+D"] },
+            { "name": "View all artboards in window", "keys": ["Ctrl+Alt+0"] },
+            { "name": "Paste in place on the active artboard", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Exit Artboard tool mode", "keys": ["Esc"] },
+            { "name": "Navigate to next document", "keys": ["Ctrl+F6"] },
+            { "name": "Navigate to previous document", "keys": ["Ctrl+Shift+F6"] },
+            { "name": "Navigate to next document group", "keys": ["Ctrl+Alt+F6"] },
+            { "name": "Navigate to previous document group", "keys": ["Ctrl+Alt+Shift+F6"] },
+            { "name": "Toggle between Outline and GPU Preview of the document", "keys": ["Ctrl+Y"] },
+            { "name": "Toggle between GPU and CPU Preview of the document", "keys": ["Ctrl+E"] },
+            { "name": "View the document in Overprint Preview mode", "keys": ["Ctrl+Alt+Shift+Y"] },
+            { "name": "View the document in Pixel Preview mode", "keys": ["Ctrl+Alt+Y"] },
+            { "name": "Exit Full Screen mode", "keys": ["Esc"] },
+            { "name": "Zoom in", "keys": ["Ctrl+="] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Hide guides", "keys": ["Ctrl+Semicolon"] },
+            { "name": "Lock guides", "keys": ["Ctrl+Alt+Semicolon"] },
+            { "name": "Make guides", "keys": ["Ctrl+5"] },
+            { "name": "Release guides", "keys": ["Ctrl+Alt+5"] },
+            { "name": "Show/ hide smart guides", "keys": ["Ctrl+U"] },
+            { "name": "Show/ hide perspective grid", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Show grid", "keys": ["Ctrl+Quote"] },
+            { "name": "Snap to grid", "keys": ["Ctrl+Shift+Quote"] },
+            { "name": "Snap to point", "keys": ["Ctrl+Alt+Quote"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work with selections",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Switch to last-used selection tool (Selection tool, Direct Selection tool, or Group Selection tool)", "keys": ["Ctrl+Tilde"] },
+            { "name": "Switch between Direct Selection tool and Group Selection tool", "keys": ["Alt"] },
+            { "name": "Change pointer to cross hair for Lasso tool", "keys": ["CapsLock"] },
+            { "name": "Select artwork in active artboard", "keys": ["Ctrl+Alt+A"] },
+            { "name": "Create crop marks around selected object", "keys": ["Alt+C+O"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Deselect", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Reselect", "keys": ["Ctrl+6"] },
+            { "name": "Select the object above the current selection", "keys": ["Ctrl+Alt+RightBracket"] },
+            { "name": "Select the object below the current selection", "keys": ["Ctrl+Alt+LeftBracket"] },
+            { "name": "Group the selected artwork", "keys": ["Ctrl+G"] },
+            { "name": "Ungroup the selected artwork", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Lock a selection", "keys": ["Ctrl+2"] },
+            { "name": "Unlock a selection", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Hide a selection", "keys": ["Ctrl+3"] },
+            { "name": "Show all selections", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Move selection in user-defined increments", "keys": ["Right"] },
+            { "name": "Move selection in 10x user-defined increments", "keys": ["Shift+Right"] },
+            { "name": "Lock all deselected artwork", "keys": ["Ctrl+Alt+Shift+2"] },
+            { "name": "Bring a selection forward", "keys": ["Ctrl+RightBracket"] },
+            { "name": "Move a selection to the front", "keys": ["Ctrl+Shift+RightBracket"] },
+            { "name": "Send a selection backward", "keys": ["Ctrl+LeftBracket"] },
+            { "name": "Move a selection to the back", "keys": ["Ctrl+Shift+LeftBracket"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Draw",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Constrain Blob Brush path horizontally or vertically", "keys": ["Shift"] },
+            { "name": "Switch through drawing modes", "keys": ["Shift+D"] },
+            { "name": "Create a compound path", "keys": ["Ctrl+8"] },
+            { "name": "Release a compound path", "keys": ["Ctrl+Alt+Shift+8"] },
+            { "name": "Edit a pattern", "keys": ["Ctrl+Shift+F8"] },
+            { "name": "Perspective Grid Tool", "keys": ["Shift+P"] },
+            { "name": "Perspective Selection Tool", "keys": ["Shift+V"] },
+            { "name": "Perspective Grid", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Repeat transforming objects in perspective", "keys": ["Ctrl+D"] },
+            { "name": "Switching between drawing modes", "keys": ["Shift+D"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit shapes",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Switch Pen tool to Convert Anchor Point tool", "keys": ["Alt"] },
+            { "name": "Switch between Add Anchor Point tool and Delete Anchor Point tool", "keys": ["Alt"] },
+            { "name": "Switch Scissors tool to Add Anchor Point tool", "keys": ["Alt"] },
+            { "name": "Switch Pencil tool to Smooth tool", "keys": ["Alt"] },
+            { "name": "Use shape mode buttons in Pathfinder panel to create compound paths", "keys": ["Alt+Shape_mode"] },
+            { "name": "Select the Shape Builder tool", "keys": ["Shift+M"] },
+            { "name": "Increase the intensity of symbols (when using Symbolism tool)", "keys": ["Shift+}"] },
+            { "name": "Decrease the intensity of symbols (when using Symbolism tool)", "keys": ["Shift+{"] },
+            { "name": "Blend objects", "keys": ["Ctrl+Alt+B"] },
+            { "name": "Finish adding objects to the blend", "keys": ["Ctrl+Alt+Shift+B"] },
+            { "name": "Distort objects using a warp-shaped envelope", "keys": ["Ctrl+Alt+Shift+W"] },
+            { "name": "Distort objects using a mesh as the shape of the envelope", "keys": ["Ctrl+Alt+M"] },
+            { "name": "Distort objects using another object as the shape of the envelope", "keys": ["Ctrl+Alt+C"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work with Live Paint groups",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select opposite Live Paint Bucket tool options (if Paint Fills and Paint Strokes are currently selected, switch to Paint Fills only)", "keys": ["Shift+Live_Paint_Bucket_tool"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work with objects",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Reapply a transformation to an object", "keys": ["Ctrl+D"] },
+            { "name": "Apply last pathfinder effect to the selected object", "keys": ["Ctrl+4"] },
+            { "name": "Move an object", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Open the Transform Each dialog box", "keys": ["Ctrl+Alt+Shift+D"] },
+            { "name": "Make a clipping mask", "keys": ["Ctrl+7"] },
+            { "name": "Release a clipping mask", "keys": ["Ctrl+Alt+7"] },
+            { "name": "Toggle between fill and stroke", "keys": ["X"] },
+            { "name": "Set fill and stroke to default", "keys": ["D"] },
+            { "name": "Swap fill and stroke", "keys": ["Shift+X"] },
+            { "name": "Select gradient fill mode", "keys": [">"] },
+            { "name": "Hide gradient annotator (when using the Gradient tool)", "keys": ["Ctrl+Alt+G"] },
+            { "name": "Select color fill mode", "keys": ["<"] },
+            { "name": "Sample color from an image or intermediate color from gradient", "keys": ["Shift+Eyedropper_tool"] },
+            { "name": "Add new fill", "keys": ["Ctrl+/"] },
+            { "name": "Add new stroke", "keys": ["Ctrl+Alt+/"] },
+            { "name": "Make Live Paint (when using the Paint Bucket tool)", "keys": ["Ctrl+Alt+X"] },
+            { "name": "Decrease Bristle brush size", "keys": ["LeftBracket"] },
+            { "name": "Increase Bristle brush size", "keys": ["RightBracket"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Create variable width points",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Delete selected width point", "keys": ["Delete"] },
+            { "name": "Deselect a width point", "keys": ["Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work with type",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move one character right or left", "keys": ["Right"] },
+            { "name": "Move up or down one line", "keys": ["Up"] },
+            { "name": "Move one word right or left", "keys": ["Ctrl+Right"] },
+            { "name": "Move up or down one paragraph", "keys": ["Ctrl+Up"] },
+            { "name": "Select one word right or left", "keys": ["Ctrl+Shift+Right"] },
+            { "name": "Select one paragraph before or after", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Align paragraph left, right, or center", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Justify text left", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Justify all lines", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Toggle line composer", "keys": ["Ctrl+Alt+Shift+C"] },
+            { "name": "Insert soft return", "keys": ["Shift+Enter"] },
+            { "name": "Highlight kerning", "keys": ["Ctrl+Alt+K"] },
+            { "name": "Reset horizontal scale to 100%", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Increase or decrease font size", "keys": ["Ctrl+Shift+Period"] },
+            { "name": "Increase or decrease font size by steps", "keys": ["Ctrl+Alt+Shift+Period"] },
+            { "name": "Increase or decrease leading", "keys": ["Alt+Up"] },
+            { "name": "Select tracking value", "keys": ["Ctrl+Alt+K"] },
+            { "name": "Reset tracking/kerning to 0", "keys": ["Ctrl+Alt+Q"] },
+            { "name": "Increase or decrease kerning and tracking", "keys": ["Alt+Right"] },
+            { "name": "Increase or decrease kerning and tracking by five times", "keys": ["Ctrl+Alt+Right"] },
+            { "name": "Increase or decrease baseline shift", "keys": ["Alt+Shift+Up"] },
+            { "name": "Switch between Type and Vertical Type, Area Type and Vertical Area Type, and Path Type and Vertical Path Type tools", "keys": ["Shift"] },
+            { "name": "Switch between Area Type and Path Type, Vertical Area Type and Vertical Path Type tools", "keys": ["Alt"] },
+            { "name": "Create outlines", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Open the Character panel", "keys": ["Ctrl+T"] },
+            { "name": "Open the Paragraph panel", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Open the Tabs panel", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Open the OpenType panel", "keys": ["Ctrl+Alt+Shift+T"] },
+            { "name": "Insert bullets", "keys": ["Alt+8"] },
+            { "name": "Insert copyright symbol", "keys": ["Alt+G"] },
+            { "name": "Insert ellipsis", "keys": ["Alt+Semicolon"] },
+            { "name": "Insert paragraph symbol", "keys": ["Alt+7"] },
+            { "name": "Insert section symbol", "keys": ["Alt+6"] },
+            { "name": "Insert trademark symbol", "keys": ["Alt+2"] },
+            { "name": "Insert registered trademark symbol", "keys": ["Alt+R"] },
+            { "name": "Superscript", "keys": ["Ctrl+Shift+="] },
+            { "name": "Subscript", "keys": ["Ctrl+Alt+Shift+="] },
+            { "name": "Insert em dash", "keys": ["Alt+Shift+Minus"] },
+            { "name": "Insert en dash", "keys": ["Alt+Minus"] },
+            { "name": "Insert discretionary hyphen", "keys": ["Ctrl+Shift+Minus"] },
+            { "name": "Toggle auto-hyphenation", "keys": ["Ctrl+Alt+Shift+H"] },
+            { "name": "Insert double left quotation marks", "keys": ["Alt+LeftBracket"] },
+            { "name": "Insert double right quotation marks", "keys": ["Alt+Shift+LeftBracket"] },
+            { "name": "Insert single left quotation marks", "keys": ["Alt+RightBracket"] },
+            { "name": "Insert single right quotation marks", "keys": ["Alt+Shift+RightBracket"] },
+            { "name": "Insert em space", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Insert en space", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Insert thin space", "keys": ["Ctrl+Alt+Shift+M"] },
+            { "name": "Show hidden characters", "keys": ["Ctrl+Alt+I"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Use panels",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Switch units of measurement", "keys": ["Ctrl+Alt+Shift+U"] },
+            { "name": "Apply value and keep text box active", "keys": ["Shift+Enter"] },
+            { "name": "Show/Hide all panels", "keys": ["Tab"] },
+            { "name": "Show/Hide all panels except the Tools panel and Control panel", "keys": ["Shift+Tab"] },
+            { "name": "Increase/ decrease values in logical fractions of the measurement unit", "keys": ["Ctrl+Up"] },
+            { "name": "Increase/ decrease measurement unit by 10x", "keys": ["Shift+Up"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Character and Paragraph panels",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open the Character panel", "keys": ["Ctrl+T"] },
+            { "name": "Open the Paragraph panel", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Increase/decrease the selected value by a small increment", "keys": ["Up"] },
+            { "name": "Increase/decreases the selected value by a large increment", "keys": ["Shift+Up"] },
+            { "name": "Increase/decrease the selected value by a fraction", "keys": ["Ctrl+Up"] },
+            { "name": "Highlight the font name field in the Character panel", "keys": ["Ctrl+Alt+Shift+F"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Color panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Color Guide", "keys": ["Shift+F3"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gradient panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Color Guide", "keys": ["Shift+F3"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Layers panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Add a layer", "keys": ["Ctrl+L"] },
+            { "name": "Add a layer while opening the New Layer dialog box", "keys": ["Ctrl+Alt+L"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transform panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Apply a value and keep focus in edit field", "keys": ["Shift+Enter"] },
+            { "name": "Apply a value and copy object", "keys": ["Alt+Enter"] },
+            { "name": "Apply a value and scale option proportionately for width or height", "keys": ["Ctrl+Enter"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transparency panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Apply last effect to the selected object", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Apply last effect to the selected object by adjusting the values in the effects dialog box", "keys": ["Ctrl+Alt+Shift+E"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Function keys",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Invoke Help", "keys": ["F1"] },
+            { "name": "Cut", "keys": ["F2"] },
+            { "name": "Copy", "keys": ["F3"] },
+            { "name": "Paste", "keys": ["F4"] },
+            { "name": "Show/hide Brushes panel", "keys": ["F5"] },
+            { "name": "Show/hide Color panel", "keys": ["F6"] },
+            { "name": "Show/hide Layers panel", "keys": ["F7"] },
+            { "name": "Create new symbol", "keys": ["F8"] },
+            { "name": "Show/hide Info panel", "keys": ["Ctrl+F8"] },
+            { "name": "Show/hide Gradient panel", "keys": ["Ctrl+F9"] },
+            { "name": "Show/hide Stroke panel", "keys": ["Ctrl+F10"] },
+            { "name": "Show/hide Attributes panel", "keys": ["Ctrl+F11"] },
+            { "name": "Revert", "keys": ["F12"] },
+            { "name": "Show/hide Graphic Styles panel", "keys": ["Shift+F5"] },
+            { "name": "Show/hide Appearance panel", "keys": ["Shift+F6"] },
+            { "name": "Show/hide Align panel", "keys": ["Shift+F7"] },
+            { "name": "Show/hide Transform panel", "keys": ["Shift+F8"] },
+            { "name": "Show/hide Pathfinder panel", "keys": ["Ctrl+Shift+F9"] },
+            { "name": "Show/hide Transparency panel", "keys": ["Ctrl+Shift+F10"] },
+            { "name": "Show/hide Symbols panel", "keys": ["Ctrl+Shift+F11"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Adobe After Effects", "exe": ["afterfx.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Deselect all", "keys": ["F2"] },
+            { "name": "Duplicate selected layers, masks, effects, text selectors, animators, puppet meshes, shapes, render items, output modules, or compositions", "keys": ["Ctrl+D"] },
+            { "name": "Quit", "keys": ["Ctrl+Q"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Interrupt running a script", "keys": ["Esc"] },
+            { "name": "Display filename corresponding to the frame at the current time in the Info panel", "keys": ["Ctrl+Alt+E"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New project", "keys": ["Ctrl+Alt+N"] },
+            { "name": "Open project", "keys": ["Ctrl+O"] },
+            { "name": "Find in Project panel", "keys": ["Ctrl+F"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Panels, viewers, workspaces",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open or close Project panel", "keys": ["Ctrl+0"] },
+            { "name": "Open or close Render Queue panel", "keys": ["Ctrl+Alt+0"] },
+            { "name": "Open or close Tools panel", "keys": ["Ctrl+1"] },
+            { "name": "Open or close Info panel", "keys": ["Ctrl+2"] },
+            { "name": "Open or close Preview panel", "keys": ["Ctrl+3"] },
+            { "name": "Open or close Audio panel", "keys": ["Ctrl+4"] },
+            { "name": "Open or close Effects & Presets panel", "keys": ["Ctrl+5"] },
+            { "name": "Open or close Character panel", "keys": ["Ctrl+6"] },
+            { "name": "Open or close Paragraph panel", "keys": ["Ctrl+7"] },
+            { "name": "Open or close Paint panel", "keys": ["Ctrl+8"] },
+            { "name": "Open or close Brushes panel", "keys": ["Ctrl+9"] },
+            { "name": "Open or close Effect Controls panel for selected layer", "keys": ["F3"] },
+            { "name": "Open Flowchart panel for project flowchart", "keys": ["Ctrl+F11"] },
+            { "name": "Switch to workspace", "keys": ["Shift+F10"] },
+            { "name": "Close active viewer or panel (closes content first)", "keys": ["Ctrl+W"] },
+            { "name": "Close active panel or all viewers of type of active viewer (closes content first). For example, if a Timeline panel is active, this command closes all Timeline panels.", "keys": ["Ctrl+Shift+W"] },
+            { "name": "Cycle to previous or next item in active viewer (for example, cycle through open compositions)", "keys": ["Shift"] },
+            { "name": "Cycle to previous or next panel in active frame (for example, cycle through open Timeline panels)", "keys": ["Alt+Shift"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Activate",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Activate Selection tool", "keys": ["V"] },
+            { "name": "Activate Hand tool", "keys": ["H"] },
+            { "name": "Activate Zoom In tool", "keys": ["Z"] },
+            { "name": "Activate Rotation tool", "keys": ["W"] },
+            { "name": "Activate Roto Brush tool", "keys": ["Alt+W"] },
+            { "name": "Activate Refine Edge tool", "keys": ["Alt+W"] },
+            { "name": "Activate and cycle through Camera tools (Unified Camera, Orbit Camera, Track XY Camera, and Track Z Camera)", "keys": ["C"] },
+            { "name": "Activate Pan Behind tool", "keys": ["Y"] },
+            { "name": "Activate and cycle through mask and shape tools (Rectangle, Rounded Rectangle, Ellipse, Polygon, Star)", "keys": ["Q"] },
+            { "name": "Activate and cycle through Type tools (Horizontal and Vertical)", "keys": ["Ctrl+T"] },
+            { "name": "Activate and cycle between the Pen and Mask Feather tools. (Note: You can turn off this setting in the Preferences dialog box.)", "keys": ["G"] },
+            { "name": "Temporarily activate Selection tool when a pen tool is selected", "keys": ["Ctrl"] },
+            { "name": "Temporarily activate Pen tool when the Selection tool is selected and pointer is over a path (Add Vertex tool when pointer is over a segment; Convert Vertex tool when pointer is over a vertex)", "keys": ["Ctrl+Alt"] },
+            { "name": "Activate and cycle through Brush, Clone Stamp, and Eraser tools", "keys": ["Ctrl+B"] },
+            { "name": "Activate and cycle through Puppet tools", "keys": ["Ctrl+P"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Composition",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New composition", "keys": ["Ctrl+N"] },
+            { "name": "Open Composition Settings dialog box for selected composition", "keys": ["Ctrl+K"] },
+            { "name": "Set beginning or end of work area to current time", "keys": ["B"] },
+            { "name": "Set work area to duration of selected layers or, if no layers are selected, set work area to composition duration", "keys": ["Ctrl+Alt+B"] },
+            { "name": "Open Composition Mini-Flowchart for active composition", "keys": ["Tab"] },
+            { "name": "Activate the most recently active composition that is in the same composition hierarchy (network of nested compositions) as the currently active composition", "keys": ["Shift+Esc"] },
+            { "name": "Trim Composition to work area", "keys": ["Ctrl+Shift+X"] },
+            { "name": "New Composition from selection", "keys": ["Alt+\\"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Time navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Go to specific time", "keys": ["Alt+Shift+J"] },
+            { "name": "Go to beginning or end of work area", "keys": ["Shift+Home"] },
+            { "name": "Go to previous or next visible item in time ruler (keyframe, layer marker, work area beginning or end)", "keys": ["J"] },
+            { "name": "Go to beginning of composition, layer, or footage item", "keys": ["Home"] },
+            { "name": "Go to end of composition, layer, or footage item", "keys": ["End"] },
+            { "name": "Go forward 1 frame", "keys": ["PageDown"] },
+            { "name": "Go backward 1 frame", "keys": ["PageUp"] },
+            { "name": "Go to layer In point", "keys": ["I"] },
+            { "name": "Go to layer Out point", "keys": ["O"] },
+            { "name": "Scroll to current time in Timeline panel", "keys": ["D"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Previews",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Start or stop preview", "keys": ["Space"] },
+            { "name": "Take snapshot", "keys": ["Shift+F5"] },
+            { "name": "Display snapshot in active viewer", "keys": ["F5"] },
+            { "name": "Fast Previews > Off", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Fast Previews > Adaptive Resolution", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Fast Previews > Draft", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Fast Previews > Fast Draft", "keys": ["Ctrl+Alt+4"] },
+            { "name": "Fast Previews > Wireframe", "keys": ["Ctrl+Alt+5"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Views",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Show red, green, blue, or alpha channel as grayscale", "keys": ["Alt+1"] },
+            { "name": "Show colorized red, green, or blue channel", "keys": ["Alt+Shift+1"] },
+            { "name": "Toggle showing straight RGB color", "keys": ["Alt+Shift+4"] },
+            { "name": "Show alpha boundary (outline between transparent and opaque regions) in Layer panel", "keys": ["Alt+5"] },
+            { "name": "Show alpha overlay (colored overlay on transparent regions) in Layer panel", "keys": ["Alt+6"] },
+            { "name": "Show Refine Edge X-ray", "keys": ["Alt+X"] },
+            { "name": "Set resolution to Full, Half, or Custom in Composition panel", "keys": ["Ctrl+J"] },
+            { "name": "Open View Options dialog box for active Composition panel", "keys": ["Ctrl+Alt+U"] },
+            { "name": "Prevent images from being rendered for previews in viewer panels", "keys": ["CapsLock"] },
+            { "name": "Show or hide rulers", "keys": ["Ctrl+R"] },
+            { "name": "Show or hide layer controls (masks, motion paths, light and camera wireframes, effect control points, and layer handles)", "keys": ["Ctrl+Shift+H"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Footage",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Import one file or image sequence", "keys": ["Ctrl+I"] },
+            { "name": "Import multiple files or image sequences", "keys": ["Ctrl+Alt+I"] },
+            { "name": "Open Interpret Footage dialog box for selected footage item", "keys": ["Ctrl+Alt+G"] },
+            { "name": "Remember footage interpretation", "keys": ["Ctrl+Alt+C"] },
+            { "name": "Edit selected footage item in application with which it’s associated (Edit Original)", "keys": ["Ctrl+E"] },
+            { "name": "Replace selected footage item", "keys": ["Ctrl+H"] },
+            { "name": "Reload selected footage items", "keys": ["Ctrl+Alt+L"] },
+            { "name": "Set proxy for selected footage item", "keys": ["Ctrl+Alt+P"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Effects and animation presets",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Delete all effects from selected layers", "keys": ["Ctrl+Shift+E"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Layers",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New solid layer", "keys": ["Ctrl+Y"] },
+            { "name": "New adjustment layer", "keys": ["Ctrl+Alt+Y"] },
+            { "name": "Deselect all layers", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Scroll topmost selected layer to top of Timeline panel", "keys": ["X"] },
+            { "name": "Show or hide Parent column", "keys": ["Shift+F4"] },
+            { "name": "Show or hide Layer Switches and Modes columns", "keys": ["F4"] },
+            { "name": "Setting the sampling method for selected layers (Best/Bilinear)", "keys": ["Alt+B"] },
+            { "name": "Setting the sampling method for selected layers (Best/Bicubic)", "keys": ["Alt+Shift+B"] },
+            { "name": "Turn off Video switch for all video layers other than selected layers", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Open settings dialog box for selected solid, light, camera, null, or adjustment layer", "keys": ["Ctrl+Shift+Y"] },
+            { "name": "Paste layers at current time", "keys": ["Ctrl+Alt+V"] },
+            { "name": "Split selected layers. (If no layers are selected, split all layers.)", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Precompose selected layers", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Open Effect Controls panel for selected layers", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Reverse selected layers in time", "keys": ["Ctrl+Alt+R"] },
+            { "name": "Enable time remapping for selected layers", "keys": ["Ctrl+Alt+T"] },
+            { "name": "Set In point or Out point by time-stretching", "keys": ["Ctrl+Shift"] },
+            { "name": "Move selected layers so that their In point is at beginning of composition", "keys": ["Alt+Home"] },
+            { "name": "Move selected layers so that their Out point is at end of composition", "keys": ["Alt+End"] },
+            { "name": "Lock selected layers", "keys": ["Ctrl+L"] },
+            { "name": "Unlock all layers", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Set Quality to Best, Draft, or Wireframe for selected layers", "keys": ["Ctrl+U"] },
+            { "name": "Find in Timeline panel", "keys": ["Ctrl+F"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Showing properties and groups in the Timeline panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Find in Timeline panel", "keys": ["Ctrl+F"] },
+            { "name": "Show only Anchor Point property (for lights and cameras, Point Of Interest)", "keys": ["A"] },
+            { "name": "Show only Audio Levels property", "keys": ["L"] },
+            { "name": "Show only Mask Feather property", "keys": ["F"] },
+            { "name": "Show only Mask Path property", "keys": ["M"] },
+            { "name": "Show only Mask Opacity property", "keys": ["TT"] },
+            { "name": "Show only Opacity property (for lights, Intensity)", "keys": ["T"] },
+            { "name": "Show only Position property", "keys": ["P"] },
+            { "name": "Show only Rotation and Orientation properties", "keys": ["R"] },
+            { "name": "Show only Scale property", "keys": ["S"] },
+            { "name": "Show only Time Remap property", "keys": ["RR"] },
+            { "name": "Show only instances of missing effects", "keys": ["FF"] },
+            { "name": "Show only Effects property group", "keys": ["E"] },
+            { "name": "Show only mask property groups", "keys": ["MM"] },
+            { "name": "Show only Material Options property group", "keys": ["AA"] },
+            { "name": "Show only expressions", "keys": ["EE"] },
+            { "name": "Show properties with keyframes", "keys": ["U"] },
+            { "name": "Show only modified properties", "keys": ["UU"] },
+            { "name": "Show only paint strokes, Roto Brush strokes, and Puppet pins", "keys": ["PP"] },
+            { "name": "Show only audio waveform", "keys": ["LL"] },
+            { "name": "Show only selected properties and groups", "keys": ["SS"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Modifying layer properties",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Auto-Orientation dialog box for selected layers", "keys": ["Ctrl+Alt+O"] },
+            { "name": "Open Opacity dialog box for selected layers", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Open Rotation dialog box for selected layers", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Open Position dialog box for selected layers", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Center-selected layers in view (modifies Position property to place anchor points of selected layers in center of current view)", "keys": ["Ctrl+Home"] },
+            { "name": "Move selected layers 1 pixel at current magnification (Position)", "keys": ["Arrows"] },
+            { "name": "Move selected layers 1 frame earlier or later", "keys": ["Alt+PageUp"] },
+            { "name": "Increase or decrease Rotation (Z Rotation) of selected layers by 1°", "keys": ["Plus"] },
+            { "name": "Increase or decrease Rotation (Z Rotation) of selected layers by 10°", "keys": ["Shift+Plus"] },
+            { "name": "Increase Scale of selected layers by 1%", "keys": ["Ctrl+Plus"] },
+            { "name": "Scale and reposition selected layers to fit composition", "keys": ["Ctrl+Alt+F"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3D Layers",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Switch to 3D view 1 (defaults to Front)", "keys": ["F10"] },
+            { "name": "Switch to 3D view 2 (defaults to Custom View 1)", "keys": ["F11"] },
+            { "name": "Switch to 3D view 3 (defaults to Active Camera)", "keys": ["F12"] },
+            { "name": "Return to previous view", "keys": ["Esc"] },
+            { "name": "With a camera tool selected, move the camera and its point of interest to look at selected 3D layers", "keys": ["F"] },
+            { "name": "With a camera tool selected, move the camera and its point of interest to look at all 3D layers", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Turn Casts Shadows property on or off for selected 3D layers", "keys": ["Alt+Shift+C"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Keyframes and the Graph Editor",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle between Graph Editor and layer bar modes", "keys": ["Shift+F3"] },
+            { "name": "Select all visible keyframes and properties", "keys": ["Ctrl+Alt+A"] },
+            { "name": "Deselect all keyframes, properties, and property groups", "keys": ["Shift+F2"] },
+            { "name": "Set interpolation for selected keyframes (layer bar mode)", "keys": ["Ctrl+Alt+K"] },
+            { "name": "Set keyframe interpolation method to hold or Auto Bezier", "keys": ["Ctrl+Alt+H"] },
+            { "name": "Easy ease selected keyframes", "keys": ["F9"] },
+            { "name": "Easy ease selected keyframes in", "keys": ["Shift+F9"] },
+            { "name": "Set velocity for selected keyframes", "keys": ["Ctrl+Shift+K"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Align selected horizontal text left, center, or right", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Align selected vertical text top, center, or bottom", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Select text from insertion point to beginning or end of line", "keys": ["Shift+Home"] },
+            { "name": "Move insertion point to beginning or end of line", "keys": ["Home"] },
+            { "name": "In horizontal text, move insertion point one character left or right; one line up or down; one word left or right; or one paragraph up or down", "keys": ["Left"] },
+            { "name": "In vertical text, move insertion point one character up or down; one left or right; one word up or down; or one paragraph left or right", "keys": ["Up"] },
+            { "name": "Turn All Caps on or off for selected text", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Set horizontal scale to 100% for selected text", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Reset tracking to 0 for selected text", "keys": ["Ctrl+Shift+Q"] },
+            { "name": "Justify paragraph; left align last line", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Justify paragraph; force last line", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Decrease or increase font size of selected text by 2 units", "keys": ["Ctrl+Shift"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Masks",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New mask", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Exit free-transform mask editing mode", "keys": ["Esc"] },
+            { "name": "Move selected path points 1 pixel at current magnification", "keys": ["Arrows"] },
+            { "name": "Invert selected mask", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Open Mask Feather dialog box for selected mask", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Open Mask Shape dialog box for selected mask", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Subtract mode", "keys": ["S"] },
+            { "name": "Darken mode", "keys": ["D"] },
+            { "name": "Difference mode", "keys": ["F"] },
+            { "name": "Add mode", "keys": ["A"] },
+            { "name": "Intersect mode", "keys": ["I"] },
+            { "name": "None", "keys": ["N"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paint tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Swap paint background color and foreground colors", "keys": ["X"] },
+            { "name": "Set paint foreground color to black and background color to white", "keys": ["D"] },
+            { "name": "Momentarily activate Eraser tool with Last Stroke Only option", "keys": ["Ctrl+Shift"] },
+            { "name": "Activate a specific Clone Stamp tool preset", "keys": ["3"] },
+            { "name": "Move earlier or later by number of frames specified for stroke Duration", "keys": ["Ctrl+PageUp"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shape Layers",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Group selected shapes", "keys": ["Ctrl+G"] },
+            { "name": "Ungroup selected shapes", "keys": ["Ctrl+Shift+G"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Motion Tracking",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move feature region, search region, and attach point 1 pixel at current magnification", "keys": ["Arrows"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saving, exporting, and rendering",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Save project", "keys": ["Ctrl+S"] },
+            { "name": "Save As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Add current frame to render queue", "keys": ["Ctrl+Alt+S"] },
+            { "name": "Duplicate render item with same output filename as original", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Add a composition to the Adobe Media Encoder encoding queue", "keys": ["Ctrl+Alt+M"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

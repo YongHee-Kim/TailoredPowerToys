@@ -43,7 +43,7 @@
     <Link>
       <UACExecutionLevel>AsInvoker</UACExecutionLevel>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
-      <AdditionalDependencies>Shcore.lib;gdiplus.lib;Msi.lib;WindowsApp.lib;taskschd.lib;Rstrtmgr.lib;Shlwapi.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Shcore.lib;gdiplus.lib;Msi.lib;WindowsApp.lib;taskschd.lib;Rstrtmgr.lib;Shlwapi.lib;dwmapi.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>false</EnableDpiAwareness>
@@ -109,6 +109,7 @@
   <ItemGroup>
     <None Include="runner.base.rc" />
     <ResourceCompile Include="Generated Files/runner.rc" />
+    <ResourceCompile Include="..\settings-ui\SettingsUI\VisualIdentityFonts.rc" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="svgs\icon.ico">

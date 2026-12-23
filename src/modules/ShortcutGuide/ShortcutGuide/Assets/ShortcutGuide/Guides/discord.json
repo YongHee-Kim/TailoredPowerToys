@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Discord", "exe": ["discord.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "Server and channel navigation",
+          "shortcuts": [
+            { "name": "Navigate between servers (up)", "keys": ["Ctrl+Alt+Up"] },
+            { "name": "Navigate between servers (down)", "keys": ["Ctrl+Alt+Down"] },
+            { "name": "Navigate between channels (up)", "keys": ["Alt+Up"] },
+            { "name": "Navigate between channels (down)", "keys": ["Alt+Down"] },
+            { "name": "Navigate between unread channels (up)", "keys": ["Alt+Shift+Up"] },
+            { "name": "Navigate between unread channels (down)", "keys": ["Alt+Shift+Down"] },
+            { "name": "Navigate between unread channels with mentions (up)", "keys": ["Ctrl+Alt+Shift+Up"] },
+            { "name": "Navigate between unread channels with mentions (down)", "keys": ["Ctrl+Alt+Shift+Down"] },
+            { "name": "Return to previous text channel", "keys": ["Ctrl+B"] },
+            { "name": "Return to active audio channel", "keys": ["Ctrl+Alt+A"] },
+            { "name": "Find or start a direct message", "keys": ["Ctrl+K"], "essential": true },
+            { "name": "Create or join a server", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Create a private group", "keys": ["Ctrl+Shift+T"] }
+          ]
+        },
+        {
+          "name": "Message reading",
+          "shortcuts": [
+            { "name": "Mark channel as read", "keys": ["Esc"] },
+            { "name": "Mark server as read", "keys": ["Shift+Esc"] },
+            { "name": "Scroll chat up a screen", "keys": ["PageUp"] },
+            { "name": "Scroll chat down a screen", "keys": ["PageDown"] },
+            { "name": "Jump to oldest unread message", "keys": ["Shift+PageUp"] }
+          ]
+        },
+        {
+          "name": "Pop-outs and panels",
+          "shortcuts": [
+            { "name": "Toggle pins pop-out", "keys": ["Ctrl+P"] },
+            { "name": "Toggle mentions pop-out", "keys": ["Ctrl+I"] },
+            { "name": "Toggle channel member list", "keys": ["Ctrl+U"] },
+            { "name": "Toggle emoji picker", "keys": ["Ctrl+E"] },
+            { "name": "Toggle hotkeys reference", "keys": ["Ctrl+Slash"] }
+          ]
+        },
+        {
+          "name": "Voice and calls",
+          "shortcuts": [
+            { "name": "Answer incoming call", "keys": ["Ctrl+Enter"] },
+            { "name": "Decline incoming call", "keys": ["Esc"] },
+            { "name": "Start call in private message or group", "keys": ["Ctrl+LeftBracket"] },
+            { "name": "Toggle mute", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Toggle deafen", "keys": ["Ctrl+Shift+D"] }
+          ]
+        },
+        {
+          "name": "Other",
+          "shortcuts": [
+            { "name": "Focus text area", "keys": ["Tab"] },
+            { "name": "Get help", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Upload a file", "keys": ["Ctrl+Shift+U"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

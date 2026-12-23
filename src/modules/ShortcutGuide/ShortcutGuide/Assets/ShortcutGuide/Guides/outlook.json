@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Outlook", "exe": ["outlook.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Create new message or calendar event", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "Send email", "keys": ["Ctrl+Enter"], "essential": true },
+            { "name": "Reply to email", "keys": ["Ctrl+R"], "essential": true },
+            { "name": "Reply all", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Forward message", "keys": ["Ctrl+F"] },
+            { "name": "Open selected message in new window", "keys": ["Shift+Enter"] },
+            { "name": "Delete message or item", "keys": ["Delete"] },
+            { "name": "Permanently delete message", "keys": ["Shift+Delete"] },
+            { "name": "Mark as read", "keys": ["Ctrl+Q"] },
+            { "name": "Mark as unread", "keys": ["Ctrl+U"] },
+            { "name": "Flag message", "keys": ["Insert"] },
+            { "name": "Send and receive all folders", "keys": ["F9"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigate Outlook",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Go to Mail", "keys": ["Ctrl+1"], "essential": true },
+            { "name": "Go to Calendar", "keys": ["Ctrl+2"], "essential": true },
+            { "name": "Go to Contacts or Copilot", "keys": ["Ctrl+3"] },
+            { "name": "Go to People", "keys": ["Ctrl+4"] },
+            { "name": "Go to next message", "keys": ["Ctrl+>"] },
+            { "name": "Go to previous message", "keys": ["Ctrl+Shift+,"] },
+            { "name": "Go to Folder pane", "keys": ["Ctrl+Y"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Text editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Insert hyperlink", "keys": ["Ctrl+K"] },
+            { "name": "Delete word to the left", "keys": ["Ctrl+Backspace"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Format text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Calendar",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Create new calendar item", "keys": ["Ctrl+N"] },
+            { "name": "Switch to Day view", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Switch to Work week view", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Switch to full Week view", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Switch to Month view", "keys": ["Ctrl+Alt+4"] },
+            { "name": "Go to previous time period", "keys": ["Ctrl+Alt+Left"] },
+            { "name": "Go to next time period", "keys": ["Ctrl+Alt+Right"] },
+            { "name": "Go to today", "keys": ["Alt+Shift+Y"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "People",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Create a contact", "keys": ["Ctrl+N"] },
+            { "name": "Search for a contact", "keys": ["Ctrl+E"] },
+            { "name": "Save contact", "keys": ["Ctrl+S"] },
+            { "name": "Select all contacts", "keys": ["Ctrl+A"] },
+            { "name": "Create a contact list", "keys": ["Ctrl+L"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

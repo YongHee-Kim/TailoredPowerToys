@@ -1,6 +1,10 @@
 #include "pch.h"
 #include "resource.h"
 
+#include <Fonts.h>
+#include <Theme.h>
+#include <Views/Widgets.h>
+
 #include <ExplorerSelection.h>
 #include <FileClassifier.h>
 #include <FolderDriveScanner.h>
@@ -22,13 +26,15 @@
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
+namespace Theme = SettingsGui::Theme;
+namespace Widgets = SettingsGui::Views::Widgets;
+
 namespace
 {
     constexpr wchar_t kWindowClass[] = L"PowerToys_ImGui_Peek";
     constexpr wchar_t kWindowTitle[] = L"Peek";
     constexpr UINT WM_APP_PREVIEW_READY = WM_APP + 1;
     constexpr UINT WM_APP_FOLDER_STATS = WM_APP + 2;
-    constexpr float kBaseFontSize = 15.0f;
 
     std::string WideToUtf8(std::wstring_view w)
     {
@@ -154,6 +160,8 @@ namespace
         bool requestQuit = false;
         bool needsRender = true;
         float dpiScale = 1.0f;
+        SettingsGui::AppFonts fonts;
+        bool pendingStyleUpdate = true;
 
         Microsoft::WRL::ComPtr<ID3D11Device> device;
         Microsoft::WRL::ComPtr<ID3D11DeviceContext> context;
@@ -298,43 +306,6 @@ namespace
         tex.height = h;
         tex.delayMs = delayMs;
         return tex;
-    }
-
-    void ApplyImGuiTheme(float dpiScale)
-    {
-        ImGuiIO& io = ImGui::GetIO();
-        io.Fonts->Clear();
-        const float fontSize = std::round(kBaseFontSize * dpiScale);
-        if (std::filesystem::exists(L"C:\\Windows\\Fonts\\segoeui.ttf"))
-        {
-            io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", fontSize);
-        }
-        else
-        {
-            ImFontConfig cfg;
-            cfg.SizePixels = fontSize;
-            io.Fonts->AddFontDefault(&cfg);
-        }
-        io.Fonts->Build();
-        ImGui_ImplDX11_InvalidateDeviceObjects();
-
-        ImGui::StyleColorsDark();
-        ImGuiStyle& s = ImGui::GetStyle();
-        s.WindowRounding = 0.0f;
-        s.FrameRounding = 5.0f;
-        s.PopupRounding = 6.0f;
-        s.ScrollbarRounding = 6.0f;
-        s.FramePadding = ImVec2(8.0f * dpiScale, 5.0f * dpiScale);
-        s.ItemSpacing = ImVec2(8.0f * dpiScale, 6.0f * dpiScale);
-        s.Colors[ImGuiCol_WindowBg] = ImVec4(0.11f, 0.11f, 0.12f, 1.0f);
-        s.Colors[ImGuiCol_ChildBg] = ImVec4(0.09f, 0.09f, 0.10f, 1.0f);
-        s.Colors[ImGuiCol_Button] = ImVec4(0.20f, 0.21f, 0.24f, 1.0f);
-        s.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.28f, 0.30f, 0.35f, 1.0f);
-        s.Colors[ImGuiCol_ButtonActive] = ImVec4(0.16f, 0.45f, 0.85f, 1.0f);
-        s.Colors[ImGuiCol_Header] = ImVec4(0.18f, 0.36f, 0.65f, 0.85f);
-        s.Colors[ImGuiCol_FrameBg] = ImVec4(0.16f, 0.17f, 0.19f, 1.0f);
-        s.Colors[ImGuiCol_TableHeaderBg] = ImVec4(0.17f, 0.18f, 0.21f, 1.0f);
-        s.Colors[ImGuiCol_TableRowBgAlt] = ImVec4(1.0f, 1.0f, 1.0f, 0.03f);
     }
 
     void ApplyWindowStyleFromSettings(AppState& app)
@@ -827,6 +798,9 @@ namespace
         app.items = std::move(snap.items);
         app.currentIndex = snap.activeIndex;
         CenterOnMonitorOf(app, fg);
+        Overseer::Refresh(); // The window was hidden and may have missed a change.
+        Theme::ApplyOverseerWindowChrome(app.hwnd);
+        app.pendingStyleUpdate = true;
         app.isVisible = true;
         ShowWindow(app.hwnd, SW_SHOW);
         SetForegroundWindow(app.hwnd);
@@ -855,18 +829,70 @@ namespace
         }
     }
 
+    // The palette has too few colours for code. Green and violet were chosen for 4.5:1 on the panel colour.
     ImVec4 TokenColor(peek::TokenKind kind) noexcept
     {
+        const auto& p = Theme::GetOverseerPalette();
         switch (kind)
         {
-        case peek::TokenKind::Keyword: return ImVec4(0.36f, 0.65f, 0.98f, 1.0f);
-        case peek::TokenKind::String: return ImVec4(0.84f, 0.60f, 0.45f, 1.0f);
-        case peek::TokenKind::Comment: return ImVec4(0.45f, 0.65f, 0.42f, 1.0f);
-        case peek::TokenKind::Number: return ImVec4(0.71f, 0.81f, 0.66f, 1.0f);
-        case peek::TokenKind::Preprocessor: return ImVec4(0.78f, 0.55f, 0.85f, 1.0f);
+        case peek::TokenKind::Keyword: return p.fgPrimary;
+        case peek::TokenKind::String: return Theme::HexColor(p.light ? 0x1B6B3A : 0x8FDDA0);
+        case peek::TokenKind::Comment: return p.fgMid;
+        case peek::TokenKind::Number: return Theme::HexColor(p.light ? 0x6B2FA0 : 0xC9A6FF);
+        case peek::TokenKind::Preprocessor: return p.stateWarn;
         case peek::TokenKind::Plain:
-        default: return ImVec4(0.90f, 0.90f, 0.92f, 1.0f);
+        default: return p.fgHot;
         }
+    }
+
+    // Information that is less important than the preview.
+    void SecondaryText(const std::string& text)
+    {
+        ImGui::PushStyleColor(ImGuiCol_Text, Theme::GetOverseerPalette().fgMid);
+        ImGui::TextUnformatted(text.c_str());
+        ImGui::PopStyleColor();
+    }
+
+    void ErrorText(const std::wstring& text)
+    {
+        ImGui::PushStyleColor(ImGuiCol_Text, Theme::GetOverseerPalette().stateError);
+        ImGui::TextWrapped("%s", WideToUtf8(text).c_str());
+        ImGui::PopStyleColor();
+    }
+
+    float ButtonWidth(const char* label)
+    {
+        return ImGui::CalcTextSize(label).x + ImGui::GetStyle().FramePadding.x * 2.0f;
+    }
+
+    void ZoomControls(AppState& app, float highest)
+    {
+        if (ImGui::Button("-")) app.zoom = std::max(0.25f, app.zoom * 0.8f);
+        ImGui::SameLine();
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text("%.0f%%", static_cast<double>(app.zoom) * 100.0);
+        ImGui::SameLine();
+        if (ImGui::Button("+")) app.zoom = std::min(highest, app.zoom * 1.25f);
+        ImGui::SameLine();
+        if (ImGui::Button("Fit")) app.zoom = 1.0f;
+        ImGui::Separator();
+    }
+
+    void TaskBox(bool checked, float scale)
+    {
+        const auto& p = Theme::GetOverseerPalette();
+        const float side = std::floor(12.0f * scale);
+        const float height = ImGui::GetTextLineHeight();
+        const ImVec2 start = ImGui::GetCursorScreenPos();
+        const ImVec2 pos(start.x, start.y + std::floor((height - side) * 0.5f));
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        dl->AddRect(pos, ImVec2(pos.x + side, pos.y + side), Theme::ToU32(p.fgMid), 2.0f * scale, 0, scale);
+        if (checked)
+        {
+            const ImVec2 mark[] = { { pos.x + side * 0.22f, pos.y + side * 0.52f }, { pos.x + side * 0.43f, pos.y + side * 0.73f }, { pos.x + side * 0.80f, pos.y + side * 0.27f } };
+            dl->AddPolyline(mark, ARRAYSIZE(mark), Theme::ToU32(p.fgPrimary), 0, 2.0f * scale);
+        }
+        ImGui::Dummy(ImVec2(side, height));
     }
 
     void RenderTokenizedLine(const peek::TextLine& line)
@@ -905,40 +931,46 @@ namespace
         }
     }
 
-    void RenderMarkdownSpans(const std::vector<MarkdownInlineSpan>& spans, float scale = 1.0f)
+    void RenderMarkdownSpans(const std::vector<MarkdownInlineSpan>& spans)
     {
         if (spans.empty())
         {
             ImGui::NewLine();
             return;
         }
-        ImGui::SetWindowFontScale(scale);
+        const auto& p = Theme::GetOverseerPalette();
+        ImDrawList* dl = ImGui::GetWindowDrawList();
         bool first = true;
         for (const auto& sp : spans)
         {
             if (!first) ImGui::SameLine(0.0f, 0.0f);
             first = false;
             const std::string utf8 = WideToUtf8(sp.text);
-            int pushed = 0;
-            if (HasInlineStyle(sp.style, MarkdownInlineStyle::Code))
+            const bool code = HasInlineStyle(sp.style, MarkdownInlineStyle::Code);
+            const bool link = !code && HasInlineStyle(sp.style, MarkdownInlineStyle::Link);
+            const bool bold = !code && !link && HasInlineStyle(sp.style, MarkdownInlineStyle::Bold);
+            if (code)
             {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.95f, 0.72f, 0.45f, 1.0f));
-                ++pushed;
+                const ImVec2 pos = ImGui::GetCursorScreenPos();
+                const ImVec2 size = ImGui::CalcTextSize(utf8.c_str());
+                dl->AddRectFilled(pos, ImVec2(pos.x + size.x, pos.y + size.y), Theme::ToU32(p.bgRaised));
             }
-            else if (HasInlineStyle(sp.style, MarkdownInlineStyle::Link))
+            if (link || bold)
             {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.38f, 0.70f, 1.0f, 1.0f));
-                ++pushed;
-            }
-            else if (HasInlineStyle(sp.style, MarkdownInlineStyle::Bold))
-            {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-                ++pushed;
+                ImGui::PushStyleColor(ImGuiCol_Text, p.fgPrimary);
             }
             ImGui::TextUnformatted(utf8.c_str(), utf8.c_str() + utf8.size());
-            if (pushed > 0) ImGui::PopStyleColor(pushed);
+            if (link || bold)
+            {
+                ImGui::PopStyleColor();
+            }
+            if (link)
+            {
+                const ImVec2 min = ImGui::GetItemRectMin();
+                const ImVec2 max = ImGui::GetItemRectMax();
+                dl->AddLine(ImVec2(min.x, max.y), max, Theme::ToU32(p.fgPrimary));
+            }
         }
-        ImGui::SetWindowFontScale(1.0f);
     }
 
     void RenderImageCanvas(AppState& app, const GpuTexture& tex)
@@ -965,49 +997,55 @@ namespace
 
         // Top toolbar
         const std::string fileName = app.activePath.empty() ? "Peek" : WideToUtf8(app.activePath.filename().wstring());
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted(fileName.c_str());
-        ImGui::SameLine();
-        if (app.items.size() > 1)
-        {
-            ImGui::TextDisabled("(%zu / %zu)", app.currentIndex + 1, app.items.size());
-            ImGui::SameLine();
-        }
         const std::string typeUtf8 = WideToUtf8(app.activeTypeName);
-        if (app.activeKind == peek::PeekKind::Folder || app.activeKind == peek::PeekKind::Drive)
+        const bool several = app.items.size() > 1;
+        std::string details = several ? std::format("{} of {}   ", app.currentIndex + 1, app.items.size()) : std::string{};
+        details += typeUtf8;
+        if (app.activeKind != peek::PeekKind::Folder && app.activeKind != peek::PeekKind::Drive)
         {
-            ImGui::TextDisabled("• %s", typeUtf8.c_str());
-        }
-        else
-        {
-            ImGui::TextDisabled("• %s • %s", typeUtf8.c_str(), FormatBytes(app.activeFileSize).c_str());
+            details += (typeUtf8.empty() ? "" : "   ") + FormatBytes(app.activeFileSize);
         }
 
-        // Right-aligned toolbar buttons
-        const float btnAreaW = 360.0f * app.dpiScale;
-        const float rightX = std::max(ImGui::GetCursorPosX() + 16.0f, ImGui::GetWindowWidth() - btnAreaW);
-        ImGui::SameLine(rightX);
-        if (app.items.size() > 1)
+        const float spacing = ImGui::GetStyle().ItemSpacing.x;
+        float buttonsWidth = several ? (ImGui::GetFrameHeight() + spacing) * 2.0f : 0.0f;
+        for (const char* label : { "Pin", "Open", "Copy path", "Delete", "Close" })
         {
-            if (ImGui::Button("<")) Navigate(app, -1);
+            buttonsWidth += ButtonWidth(label) + spacing;
+        }
+        const float detailsWidth = ImGui::CalcTextSize(details.c_str()).x + spacing * 2.0f;
+        const float textWidth = std::max(0.0f, ImGui::GetContentRegionAvail().x - buttonsWidth);
+        const bool showDetails = textWidth > detailsWidth + 120.0f * app.dpiScale;
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(Widgets::Ellipsize(fileName, textWidth - (showDetails ? detailsWidth : 0.0f)).c_str());
+        if (showDetails)
+        {
+            ImGui::SameLine(0.0f, spacing * 2.0f);
+            SecondaryText(details);
+        }
+
+        ImGui::SameLine();
+        Widgets::AlignRight(buttonsWidth - spacing);
+        if (several)
+        {
+            if (ImGui::ArrowButton("##previous", ImGuiDir_Left)) Navigate(app, -1);
             ImGui::SameLine();
-            if (ImGui::Button(">")) Navigate(app, 1);
+            if (ImGui::ArrowButton("##next", ImGuiDir_Right)) Navigate(app, 1);
             ImGui::SameLine();
         }
-        const char* pinLabel = app.settings.alwaysOnTop ? "Pinned" : "Pin";
-        if (ImGui::Button(pinLabel))
+        if (Widgets::ToggleButton("Pin", app.settings.alwaysOnTop))
         {
             app.settings.alwaysOnTop = !app.settings.alwaysOnTop;
             ApplyWindowStyleFromSettings(app);
             peek::SaveSettings(app.settingsPath, app.settings);
         }
+        ImGui::SetItemTooltip("Keep Peek open and in front");
         ImGui::SameLine();
         if (ImGui::Button("Open") && !app.activePath.empty())
         {
             ShellExecuteW(app.hwnd, L"open", app.activePath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Copy") && !app.activePath.empty())
+        if (ImGui::Button("Copy path") && !app.activePath.empty())
         {
             CopyTextToClipboard(app.hwnd, app.activePath.wstring());
         }
@@ -1027,35 +1065,22 @@ namespace
         // Optional PDF / Image zoom bar or Text find bar
         if (app.activeKind == peek::PeekKind::Pdf && app.pdfPageCount > 0)
         {
-            if (ImGui::Button("Prev Page") && app.pdfPageIndex > 0)
+            if (ImGui::Button("Previous page") && app.pdfPageIndex > 0)
                 StartLoadCurrentItem(app, app.pdfPageIndex - 1, false);
             ImGui::SameLine();
-            ImGui::Text("Page %u / %u", app.pdfPageIndex + 1, app.pdfPageCount);
+            ImGui::Text("Page %u of %u", app.pdfPageIndex + 1, app.pdfPageCount);
             ImGui::SameLine();
-            if (ImGui::Button("Next Page") && app.pdfPageIndex + 1 < app.pdfPageCount)
+            if (ImGui::Button("Next page") && app.pdfPageIndex + 1 < app.pdfPageCount)
                 StartLoadCurrentItem(app, app.pdfPageIndex + 1, false);
             ImGui::SameLine();
-            if (ImGui::Button("-")) app.zoom = std::max(0.25f, app.zoom * 0.8f);
-            ImGui::SameLine();
-            ImGui::Text("%.0f%%", static_cast<double>(app.zoom) * 100.0);
-            ImGui::SameLine();
-            if (ImGui::Button("+")) app.zoom = std::min(5.0f, app.zoom * 1.25f);
-            ImGui::SameLine();
-            if (ImGui::Button("Fit")) app.zoom = 1.0f;
-            ImGui::Separator();
+            ZoomControls(app, 5.0f);
         }
         else if ((app.activeKind == peek::PeekKind::Image || app.activeKind == peek::PeekKind::Svg) && !app.textures.empty())
         {
-            ImGui::TextDisabled("%u x %u px", app.textures[0].width, app.textures[0].height);
+            ImGui::AlignTextToFramePadding();
+            SecondaryText(std::format("{} x {} px", app.textures[0].width, app.textures[0].height));
             ImGui::SameLine();
-            if (ImGui::Button("-")) app.zoom = std::max(0.25f, app.zoom * 0.8f);
-            ImGui::SameLine();
-            ImGui::Text("%.0f%%", static_cast<double>(app.zoom) * 100.0);
-            ImGui::SameLine();
-            if (ImGui::Button("+")) app.zoom = std::min(8.0f, app.zoom * 1.25f);
-            ImGui::SameLine();
-            if (ImGui::Button("Fit")) app.zoom = 1.0f;
-            ImGui::Separator();
+            ZoomControls(app, 8.0f);
         }
         else if (app.activeKind == peek::PeekKind::TextCode && app.showFindBar)
         {
@@ -1064,16 +1089,17 @@ namespace
                 ImGui::SetKeyboardFocusHere();
                 app.focusFindInput = false;
             }
-            if (ImGui::InputText("Find", app.findQuery, ARRAYSIZE(app.findQuery), ImGuiInputTextFlags_EnterReturnsTrue))
+            ImGui::SetNextItemWidth(std::max(120.0f * app.dpiScale, ImGui::GetContentRegionAvail().x - ButtonWidth("Previous") - ButtonWidth("Next") - ButtonWidth("Close search") - ImGui::GetStyle().ItemSpacing.x * 3.0f));
+            if (ImGui::InputTextWithHint("##find", "Search in this file", app.findQuery, ARRAYSIZE(app.findQuery), ImGuiInputTextFlags_EnterReturnsTrue))
             {
                 FindNextInText(app, false);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Prev")) FindNextInText(app, true);
+            if (ImGui::Button("Previous")) FindNextInText(app, true);
             ImGui::SameLine();
             if (ImGui::Button("Next")) FindNextInText(app, false);
             ImGui::SameLine();
-            if (ImGui::Button("x")) app.showFindBar = false;
+            if (ImGui::Button("Close search")) app.showFindBar = false;
             ImGui::Separator();
         }
 
@@ -1107,15 +1133,17 @@ namespace
         }
         else
         {
-            ImGui::BeginChild("##PeekCanvas", ImVec2(avail.x, canvasH), false, ImGuiWindowFlags_HorizontalScrollbar);
+            // Details and messages wrap instead of scrolling sideways.
+            const bool wraps = app.loading || !app.activeError.empty() || app.activeKind == peek::PeekKind::Drive ||
+                               app.activeKind == peek::PeekKind::Folder || app.activeKind == peek::PeekKind::Unsupported;
+            ImGui::BeginChild("##PeekCanvas", ImVec2(avail.x, canvasH), ImGuiChildFlags_Borders, wraps ? ImGuiWindowFlags_None : ImGuiWindowFlags_HorizontalScrollbar);
             if (app.loading)
             {
-                ImGui::TextDisabled("Loading preview...");
+                SecondaryText("Loading...");
             }
             else if (!app.activeError.empty())
             {
-                const std::string errUtf8 = WideToUtf8(app.activeError);
-                ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.45f, 1.0f), "%s", errUtf8.c_str());
+                ErrorText(app.activeError);
             }
             else if (app.activeKind == peek::PeekKind::Image || app.activeKind == peek::PeekKind::Svg || app.activeKind == peek::PeekKind::Pdf)
             {
@@ -1129,16 +1157,15 @@ namespace
             {
                 const auto ms = app.mediaHost.GetState();
                 ImGui::Spacing();
-                ImGui::TextUnformatted("Audio Playback");
-                ImGui::TextDisabled("%s", fileName.c_str());
-                if (ms.hasError) ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.45f, 1.0f), "%s", WideToUtf8(ms.error).c_str());
+                ImGui::TextUnformatted(fileName.c_str());
+                if (ms.hasError) ErrorText(ms.error);
             }
             else if (app.activeKind == peek::PeekKind::TextCode)
             {
-                ImGui::TextDisabled("Encoding: %s • %zu lines%s",
-                    WideToUtf8(app.textDoc.encodingLabel).c_str(),
+                SecondaryText(std::format("{}   {} lines{}",
+                    WideToUtf8(app.textDoc.encodingLabel),
                     app.textDoc.lines.size(),
-                    app.textDoc.truncated ? " (truncated at 2 MiB)" : "");
+                    app.textDoc.truncated ? ", only the first 2 MiB" : ""));
                 ImGui::Separator();
                 ImGuiListClipper clipper;
                 clipper.Begin(static_cast<int>(app.textDoc.lines.size()));
@@ -1152,8 +1179,15 @@ namespace
                     for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row)
                     {
                         const bool isMatch = (row == app.findMatchLine);
-                        if (isMatch) ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), "%5d ", row + 1);
-                        else ImGui::TextDisabled("%5d ", row + 1);
+                        if (isMatch)
+                        {
+                            const ImVec2 line = ImGui::GetCursorScreenPos();
+                            ImGui::GetWindowDrawList()->AddRectFilled(
+                                line,
+                                ImVec2(line.x + ImGui::GetContentRegionAvail().x + ImGui::GetScrollX(), line.y + ImGui::GetTextLineHeight()),
+                                Theme::ToU32(Theme::GetOverseerPalette().fgPrimary, 0.24f));
+                        }
+                        SecondaryText(std::format("{:5} ", row + 1));
                         ImGui::SameLine();
                         RenderTokenizedLine(app.textDoc.lines[static_cast<size_t>(row)]);
                     }
@@ -1161,22 +1195,31 @@ namespace
             }
             else if (app.activeKind == peek::PeekKind::Markdown)
             {
+                int blockId = 0;
                 for (const auto& blk : app.mdDoc.blocks)
                 {
+                    ImGui::PushID(blockId++);
                     switch (blk.type)
                     {
                     case MarkdownBlockType::Heading:
                     {
-                        const float sc = (blk.headingLevel == 1) ? 1.55f : (blk.headingLevel == 2 ? 1.3f : 1.15f);
-                        RenderMarkdownSpans(blk.spans, sc);
+                        const float sc = (blk.headingLevel == 1) ? 1.5f : (blk.headingLevel == 2 ? 1.25f : 1.0f);
+                        ImGui::PushFont(app.fonts.Display(), SettingsGui::AppFonts::kDisplayBaseSize * sc);
+                        ImGui::PushStyleColor(ImGuiCol_Text, Theme::GetOverseerPalette().fgPrimary);
+                        RenderMarkdownSpans(blk.spans);
+                        ImGui::PopStyleColor();
+                        ImGui::PopFont();
                         ImGui::Separator();
                         break;
                     }
                     case MarkdownBlockType::CodeBlock:
                     {
-                        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.14f, 0.15f, 0.17f, 1.0f));
-                        const std::string code = WideToUtf8(blk.codeText);
-                        ImGui::TextWrapped("%s", code.c_str());
+                        ImGui::PushStyleColor(ImGuiCol_ChildBg, Theme::GetOverseerPalette().bgRaised);
+                        if (ImGui::BeginChild("##code", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY))
+                        {
+                            ImGui::TextWrapped("%s", WideToUtf8(blk.codeText).c_str());
+                        }
+                        ImGui::EndChild();
                         ImGui::PopStyleColor();
                         ImGui::Spacing();
                         break;
@@ -1186,14 +1229,15 @@ namespace
                         break;
                     case MarkdownBlockType::ListItem:
                         ImGui::Indent(static_cast<float>(blk.listDepth + 1) * 16.0f * app.dpiScale);
-                        ImGui::TextUnformatted(blk.listKind == MarkdownListKind::Task ? (blk.taskChecked ? "[x]" : "[ ]") : "•");
+                        if (blk.listKind == MarkdownListKind::Task) TaskBox(blk.taskChecked, app.dpiScale);
+                        else ImGui::Bullet();
                         ImGui::SameLine();
                         RenderMarkdownSpans(blk.spans);
                         ImGui::Unindent(static_cast<float>(blk.listDepth + 1) * 16.0f * app.dpiScale);
                         break;
                     case MarkdownBlockType::Blockquote:
                         ImGui::Indent(16.0f * app.dpiScale);
-                        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.75f, 0.78f, 0.82f, 1.0f));
+                        ImGui::PushStyleColor(ImGuiCol_Text, Theme::GetOverseerPalette().fgMid);
                         RenderMarkdownSpans(blk.spans);
                         ImGui::PopStyleColor();
                         ImGui::Unindent(16.0f * app.dpiScale);
@@ -1230,15 +1274,16 @@ namespace
                         ImGui::Spacing();
                         break;
                     }
+                    ImGui::PopID();
                 }
             }
             else if (app.activeKind == peek::PeekKind::Archive)
             {
-                ImGui::TextDisabled("%llu entries • %s uncompressed (%s compressed)%s",
-                    static_cast<unsigned long long>(app.zipInfo.totalEntries),
-                    FormatBytes(app.zipInfo.totalUncompressedBytes).c_str(),
-                    FormatBytes(app.zipInfo.totalCompressedBytes).c_str(),
-                    app.zipInfo.truncated ? " (truncated)" : "");
+                SecondaryText(std::format("{} items   {}, {} compressed{}",
+                    app.zipInfo.totalEntries,
+                    FormatBytes(app.zipInfo.totalUncompressedBytes),
+                    FormatBytes(app.zipInfo.totalCompressedBytes),
+                    app.zipInfo.truncated ? "   Not all items are shown." : ""));
                 if (ImGui::BeginTable("##zip", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollY))
                 {
                     ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch);
@@ -1251,9 +1296,9 @@ namespace
                         ImGui::TableSetColumnIndex(0);
                         ImGui::TextUnformatted(e.nameUtf8.c_str());
                         ImGui::TableSetColumnIndex(1);
-                        ImGui::TextUnformatted(e.isDirectory ? "<dir>" : FormatBytes(e.uncompressedSize).c_str());
+                        ImGui::TextUnformatted(e.isDirectory ? "Folder" : FormatBytes(e.uncompressedSize).c_str());
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted(e.isDirectory ? "-" : FormatBytes(e.compressedSize).c_str());
+                        ImGui::TextUnformatted(e.isDirectory ? "" : FormatBytes(e.compressedSize).c_str());
                     }
                     ImGui::EndTable();
                 }
@@ -1262,13 +1307,14 @@ namespace
             {
                 if (app.sqliteInfo.tables.empty())
                 {
-                    ImGui::TextDisabled("Database contains no user tables.");
+                    SecondaryText("This database has no tables.");
                 }
                 else
                 {
                     if (app.selectedSqliteTable >= static_cast<int>(app.sqliteInfo.tables.size())) app.selectedSqliteTable = 0;
                     const auto& cur = app.sqliteInfo.tables[static_cast<size_t>(app.selectedSqliteTable)];
-                    if (ImGui::BeginCombo("Table", cur.nameUtf8.c_str()))
+                    ImGui::SetNextItemWidth(260.0f * app.dpiScale);
+                    if (ImGui::BeginCombo("##table", cur.nameUtf8.c_str()))
                     {
                         for (int i = 0; i < static_cast<int>(app.sqliteInfo.tables.size()); ++i)
                         {
@@ -1281,7 +1327,8 @@ namespace
                         ImGui::EndCombo();
                     }
                     ImGui::SameLine();
-                    ImGui::TextDisabled("%lld rows (showing up to %zu)", static_cast<long long>(cur.rowCount), cur.rows.size());
+                    ImGui::AlignTextToFramePadding();
+                    SecondaryText(cur.rowCount > static_cast<int64_t>(cur.rows.size()) ? std::format("First {} of {} rows", cur.rows.size(), cur.rowCount) : std::format("{} rows", cur.rowCount));
                     if (!cur.columns.empty() && ImGui::BeginTable("##sqlite", static_cast<int>(cur.columns.size()), ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY))
                     {
                         for (const auto& col : cur.columns) ImGui::TableSetupColumn(col.c_str());
@@ -1308,37 +1355,39 @@ namespace
                 }
                 ImGui::BeginGroup();
                 ImGui::TextUnformatted(fileName.c_str());
-                ImGui::TextDisabled("Type: %s", typeUtf8.c_str());
-                ImGui::TextDisabled("Path: %s", WideToUtf8(app.activePath.wstring()).c_str());
-                if (!app.activeModified.empty()) ImGui::TextDisabled("Modified: %s", app.activeModified.c_str());
+                const float labelWidth = 90.0f * app.dpiScale;
+                Widgets::DetailRow("Type", typeUtf8, labelWidth);
+                Widgets::DetailRow("Path", WideToUtf8(app.activePath.wstring()), labelWidth);
+                if (!app.activeModified.empty()) Widgets::DetailRow("Modified", app.activeModified, labelWidth);
                 if (app.activeKind == peek::PeekKind::Drive && app.driveInfo.ok)
                 {
                     ImGui::Spacing();
-                    ImGui::Text("Volume: %s (%s)", WideToUtf8(app.driveInfo.volumeLabel).c_str(), WideToUtf8(app.driveInfo.fileSystem).c_str());
-                    ImGui::Text("Used: %s / %s (Free: %s)", FormatBytes(app.driveInfo.usedBytes).c_str(), FormatBytes(app.driveInfo.totalBytes).c_str(), FormatBytes(app.driveInfo.freeBytes).c_str());
+                    Widgets::DetailRow("Volume", WideToUtf8(app.driveInfo.volumeLabel) + "   " + WideToUtf8(app.driveInfo.fileSystem), labelWidth);
+                    Widgets::DetailRow("Used", FormatBytes(app.driveInfo.usedBytes) + " of " + FormatBytes(app.driveInfo.totalBytes), labelWidth);
+                    Widgets::DetailRow("Free", FormatBytes(app.driveInfo.freeBytes), labelWidth);
                     const float frac = app.driveInfo.totalBytes > 0 ? static_cast<float>(static_cast<double>(app.driveInfo.usedBytes) / static_cast<double>(app.driveInfo.totalBytes)) : 0.0f;
-                    ImGui::ProgressBar(frac, ImVec2(320.0f * app.dpiScale, 0.0f));
+                    ImGui::PushStyleColor(ImGuiCol_PlotHistogram, Theme::GetOverseerPalette().accentFill);
+                    ImGui::ProgressBar(frac, ImVec2(320.0f * app.dpiScale, 14.0f * app.dpiScale), "");
+                    ImGui::PopStyleColor();
                 }
                 else if (app.activeKind == peek::PeekKind::Folder)
                 {
                     ImGui::Spacing();
                     if (app.folderScanning)
                     {
-                        ImGui::TextDisabled("Scanning folder contents...");
+                        SecondaryText("Counting files...");
                     }
                     else if (app.folderStats.ok)
                     {
-                        ImGui::Text("%llu files, %llu folders • %s%s",
-                            static_cast<unsigned long long>(app.folderStats.fileCount),
-                            static_cast<unsigned long long>(app.folderStats.folderCount),
-                            FormatBytes(app.folderStats.totalBytes).c_str(),
-                            app.folderStats.truncated ? " (partial)" : "");
+                        const char* prefix = app.folderStats.truncated ? "At least " : "";
+                        Widgets::DetailRow("Contents", std::format("{}{} files, {} folders", prefix, app.folderStats.fileCount, app.folderStats.folderCount), labelWidth);
+                        Widgets::DetailRow("Size", prefix + FormatBytes(app.folderStats.totalBytes), labelWidth);
                     }
                 }
                 else
                 {
                     ImGui::Spacing();
-                    ImGui::Text("Size: %s", FormatBytes(app.activeFileSize).c_str());
+                    Widgets::DetailRow("Size", FormatBytes(app.activeFileSize), labelWidth);
                     if (ImGui::Button("Open with default app"))
                     {
                         ShellExecuteW(app.hwnd, L"open", app.activePath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
@@ -1359,15 +1408,18 @@ namespace
                 app.mediaHost.TogglePlayPause();
             }
             ImGui::SameLine();
-            float pos = static_cast<float>(ms.positionSec);
-            const float dur = static_cast<float>(std::max(ms.durationSec, 0.1));
-            ImGui::SetNextItemWidth(std::max(120.0f, ImGui::GetContentRegionAvail().x - 240.0f * app.dpiScale));
-            if (ImGui::SliderFloat("##seek", &pos, 0.0f, dur, ""))
+            // In milliseconds.
+            int pos = static_cast<int>(ms.positionSec * 1000.0);
+            const int duration = std::max(100, static_cast<int>(ms.durationSec * 1000.0));
+            const std::string time = FormatTime(ms.positionSec) + " / " + FormatTime(ms.durationSec);
+            const float after = ImGui::CalcTextSize(time.c_str()).x + ButtonWidth("Unmute") + ImGui::GetStyle().ItemSpacing.x * 2.0f;
+            if (Widgets::Slider("##seek", &pos, 0, duration, std::max(80.0f * app.dpiScale, ImGui::GetContentRegionAvail().x - after), app.dpiScale))
             {
-                app.mediaHost.Seek(static_cast<double>(pos));
+                app.mediaHost.Seek(static_cast<double>(pos) / 1000.0);
             }
             ImGui::SameLine();
-            ImGui::Text("%s / %s", FormatTime(ms.positionSec).c_str(), FormatTime(ms.durationSec).c_str());
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextUnformatted(time.c_str());
             ImGui::SameLine();
             if (ImGui::Button(ms.muted ? "Unmute" : "Mute"))
             {
@@ -1381,13 +1433,19 @@ namespace
     void RenderFrame(AppState& app)
     {
         if (!app.isVisible || !app.device || !app.swapChain || !app.rtv) return;
+        if (app.pendingStyleUpdate)
+        {
+            Theme::ApplyOverseerStyle(app.dpiScale);
+            app.pendingStyleUpdate = false;
+        }
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
         RenderUi(app);
         ImGui::Render();
 
-        const float clear[4] = { 0.11f, 0.11f, 0.12f, 1.0f };
+        const ImVec4& background = Theme::GetOverseerPalette().bgVoid;
+        const float clear[4] = { background.x, background.y, background.z, 1.0f };
         ID3D11RenderTargetView* rtv = app.rtv.Get();
         app.context->OMSetRenderTargets(1, &rtv, nullptr);
         app.context->ClearRenderTargetView(rtv, clear);
@@ -1399,6 +1457,11 @@ namespace
     LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         auto* app = reinterpret_cast<AppState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (app && Theme::OnWindowMessage(hwnd, msg, wParam))
+        {
+            app->pendingStyleUpdate = true;
+            app->needsRender = true;
+        }
         if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wParam, lParam))
         {
             if (app) app->needsRender = true;
@@ -1429,7 +1492,7 @@ namespace
             if (std::fabs(newScale - app->dpiScale) > 0.01f)
             {
                 app->dpiScale = newScale;
-                ApplyImGuiTheme(app->dpiScale);
+                app->pendingStyleUpdate = true;
             }
             const auto* suggested = reinterpret_cast<const RECT*>(lParam);
             if (suggested)
@@ -1584,8 +1647,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
     }
     SetWindowLongPtrW(app.hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&app));
 
-    BOOL dark = TRUE;
-    DwmSetWindowAttribute(app.hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+    Theme::ApplyOverseerWindowChrome(app.hwnd);
 
     const UINT dpi = GetDpiForWindow(app.hwnd);
     app.dpiScale = (dpi > 0) ? (static_cast<float>(dpi) / 96.0f) : 1.0f;
@@ -1604,7 +1666,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
     io.LogFilename = nullptr;
     ImGui_ImplWin32_Init(app.hwnd);
     ImGui_ImplDX11_Init(app.device.Get(), app.context.Get());
-    ApplyImGuiTheme(app.dpiScale);
+    app.fonts.LoadEmbeddedFonts(hInstance);
     ApplyWindowStyleFromSettings(app);
 
     if (app.standaloneMode)

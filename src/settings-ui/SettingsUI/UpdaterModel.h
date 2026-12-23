@@ -44,6 +44,9 @@ namespace SettingsGui::Updater
 
     bool TryParseSha256Text(std::string_view text, std::string& outLowerHex);
 
+    // Release notes without the Markdown marks for headings, bold and code.
+    std::string PlainReleaseNotes(std::string_view markdown);
+
     std::wstring BuildSwapperPowerShellScript(
         const std::wstring& zipPath,
         const std::wstring& installDir,

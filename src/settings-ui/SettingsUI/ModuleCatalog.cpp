@@ -53,7 +53,7 @@ namespace SettingsGui
                 2,
                 {},
                 true,
-                L"Show an on-screen overlay of common Windows key shortcuts."
+                L"Show the keyboard shortcuts of the app you are using, and of Windows."
             },
             {
                 L"Awake",

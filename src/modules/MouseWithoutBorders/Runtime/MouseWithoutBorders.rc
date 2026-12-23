@@ -3,6 +3,8 @@
 #include "../../../common/version/version.h"
 
 IDI_MWB_LOGO ICON "..\\Assets\\Logo.ico"
+IDR_FONT_SHARE_TECH_MONO RCDATA "..\\..\\..\\settings-ui\\SettingsUI\\Resources\\ShareTechMono-Regular.ttf"
+IDR_FONT_VT323           RCDATA "..\\..\\..\\settings-ui\\SettingsUI\\Resources\\VT323-Regular.ttf"
 
 1 VERSIONINFO
 FILEVERSION FILE_VERSION

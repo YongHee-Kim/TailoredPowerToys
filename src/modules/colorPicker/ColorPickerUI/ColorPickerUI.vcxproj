@@ -33,7 +33,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>d2d1.lib;dwrite.lib;dwmapi.lib;shcore.lib;shlwapi.lib;uxtheme.lib;gdi32.lib;user32.lib;shell32.lib;ole32.lib;runtimeobject.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d2d1.lib;dwrite.lib;dwmapi.lib;shcore.lib;shlwapi.lib;uxtheme.lib;gdi32.lib;user32.lib;shell32.lib;ole32.lib;advapi32.lib;runtimeobject.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -57,6 +57,7 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="ColorPickerUI.rc" />
+    <ResourceCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\VisualIdentityFonts.rc" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="ColorPickerUI.manifest" />
@@ -75,9 +76,6 @@
     </ProjectReference>
     <ProjectReference Include="$(RepoRoot)src\common\SettingsAPI\SettingsAPI.vcxproj">
       <Project>{6955446d-23f7-4023-9bb3-8657f904af99}</Project>
-    </ProjectReference>
-    <ProjectReference Include="$(RepoRoot)src\common\Themes\Themes.vcxproj">
-      <Project>{98537082-0fdb-40de-abd8-0dc5a4269bab}</Project>
     </ProjectReference>
     <ProjectReference Include="$(RepoRoot)src\common\Display\Display.vcxproj">
       <Project>{caba8dfb-823b-4bf2-93ac-3f31984150d9}</Project>

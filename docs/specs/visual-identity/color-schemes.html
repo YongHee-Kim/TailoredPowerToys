@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colour schemes</title>
+<style>@font-face{font-family:'Share Tech Mono';src:url('../../../src/settings-ui/SettingsUI/Resources/ShareTechMono-Regular.ttf')}@font-face{font-family:VT323;src:url('../../../src/settings-ui/SettingsUI/Resources/VT323-Regular.ttf')}</style>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;padding:28px clamp(16px,4vw,48px) 60px;font:15px/1.5 var(--font-sans,system-ui,"Segoe UI",sans-serif);
+ --pg:var(--background,light-dark(#fff,#18191b));--tx:var(--foreground,light-dark(#1b1c1e,#ececee));--mu:var(--muted-foreground,light-dark(#5d6167,#a3a7ae));--ln:var(--border,light-dark(#d9dbde,#3a3d41));--sf:var(--muted,light-dark(#f1f2f3,#232528));
+ background:var(--pg);color:var(--tx)}
+h1{font-size:24px;line-height:1.2;margin:0 0 6px;font-weight:600}
+h2{font-size:18px;line-height:1.3;margin:40px 0 4px;font-weight:600}
+p{margin:0 0 12px;max-width:72ch}
+.mu{color:var(--mu)}
+code{font-family:var(--font-mono,Consolas,monospace);font-size:.92em}
+button{font:inherit}
+/* scheme cards */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;margin:18px 0 0}
+.card{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.card .mini{outline:1px solid var(--ln);outline-offset:0;border-radius:4px;overflow:hidden}
+.cards{padding:0 5px}.card[aria-pressed=true] .mini{outline:3px solid var(--tx);outline-offset:2px}
+.card:focus-visible{outline:none}.card:focus-visible .mini{outline:3px solid var(--ring,#2563eb);outline-offset:2px}
+.card .nm{display:block;margin-top:9px;font-weight:600;font-size:14px}
+.card .ds{display:block;font-size:13px;line-height:1.35;color:var(--mu)}
+@media(max-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{display:grid;grid-template-columns:44% 1fr;height:118px;background:var(--bgVoid);font:11px/1 "Share Tech Mono",Consolas,monospace;color:var(--fgHot)}
+.mini .l{background:var(--bgPanel);border-right:1px solid var(--lineDim);padding:10px 7px;display:grid;gap:9px;align-content:start}
+.mini .l i{display:flex;justify-content:space-between;align-items:center;font-style:normal}
+.mini .r{padding:9px 8px;min-width:0}
+.mini b{display:block;font:17px/1 VT323,monospace;color:var(--fgPrimary);border-bottom:1px solid var(--lineDim);padding-bottom:4px;margin-bottom:8px}
+.mini u{text-decoration:none;display:inline-block;border:1px solid var(--lineDim);background:var(--bgRaised);border-radius:2px;padding:3px 5px;margin-right:3px}
+.mini s{text-decoration:none;display:inline-block;background:var(--accentFill);color:var(--onAccent);box-shadow:inset 0 0 0 1px var(--accentEdge);border-radius:2px;padding:5px 9px;margin-top:11px}
+.mini em{font-style:normal;color:var(--fgMid)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 14px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:var(--radius,6px);overflow:hidden}
+.seg button{border:0;background:none;color:var(--mu);padding:6px 12px;cursor:pointer;font-size:14px}
+.seg button+button{border-left:1px solid var(--ln)}
+.seg button[aria-pressed=true]{background:var(--tx);color:var(--pg)}
+.seg button:focus-visible{outline:2px solid var(--ring,#2563eb);outline-offset:-3px}
+/* windows */
+.wins{display:flex;flex-wrap:wrap;gap:26px 22px;align-items:flex-start}
+.fig{margin:0;min-width:0;max-width:100%}
+.fig.full{width:100%}
+.fig figcaption{font-size:13px;color:var(--mu);margin-bottom:6px}
+.sc{overflow-x:auto;border-radius:4px}
+.w{background:var(--bgVoid);color:var(--fgHot);border:1px solid var(--lineDim);border-radius:4px;font:15px/1.25 "Share Tech Mono",Consolas,monospace;overflow:hidden;position:relative}
+.w .tb{height:32px;display:flex;align-items:center;padding:0 12px;font:12px system-ui,"Segoe UI",sans-serif;color:var(--fgHot);justify-content:space-between}
+.w .tb span:last-child{letter-spacing:12px;margin-right:-12px;color:var(--fgMid)}
+.w h3{font:21px/1 VT323,monospace;color:var(--fgPrimary);margin:0 0 7px;padding-bottom:6px;border-bottom:1px solid var(--lineDim)}
+.w h3.off{color:var(--fgMid)}
+.mid{color:var(--fgMid)}.acc{color:var(--fgPrimary)}.warn{color:var(--stateWarn)}.err{color:var(--stateError)}
+.off{opacity:var(--offAlpha)}
+.sw{width:24px;height:14px;border-radius:2px;border:1px solid var(--fgMid);display:inline-block;position:relative;flex:none}
+.sw:after{content:"";position:absolute;left:2px;top:2px;width:9px;height:8px;background:var(--fgMid)}
+.sw.on{background:var(--accentFill);border-color:var(--accentEdge)}
+.sw.on:after{left:auto;right:2px;background:var(--onAccent)}
+.k{display:inline-flex;height:23px;min-width:23px;align-items:center;justify-content:center;padding:0 6px;border:1px solid var(--fgMid);border-radius:3px;background:var(--bgRaised);margin-left:3px;white-space:nowrap}
+.k.m{background:var(--bgPanel);border-color:var(--lineDim);color:var(--fgMid)}
+.k.wr{border-color:var(--stateWarn)}
+.ks{white-space:nowrap;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 13px;border:1px solid var(--lineDim);border-radius:2px;background:var(--bgRaised);color:var(--fgHot);white-space:nowrap;flex:none}
+.btn.pri{background:var(--accentFill);border-color:var(--accentEdge);color:var(--onAccent)}
+.btn.foc{outline:2px solid var(--fgHot);outline-offset:1px}
+.btn.acc{color:var(--fgPrimary)}
+.btn.sm{height:25px;padding:0 9px}
+.btn.wide{min-width:120px}
+.in{display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 9px;border:1px solid var(--lineDim);border-radius:2px;background:var(--bgRaised);min-width:0;white-space:nowrap;overflow:hidden}
+.in.hot{border-color:var(--fgHot)}
+.dd:after{content:"";border:5px solid transparent;border-top-color:var(--fgMid);border-bottom:0;margin-left:9px;flex:none}
+.cb{display:flex;align-items:center;gap:9px;min-height:26px}
+.cb i{width:16px;height:16px;border:1px solid var(--fgMid);border-radius:2px;flex:none;display:grid;place-items:center}
+.cb.on i{background:var(--accentFill);border-color:var(--accentEdge)}
+.cb.on i:after{content:"";width:9px;height:5px;border:solid var(--onAccent);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.op{min-height:27px}
+.sl{height:6px;border-radius:2px;background:var(--bgRaised);box-shadow:inset 0 0 0 1px var(--lineDim);position:relative;flex:1;min-width:60px}
+.sl i{position:absolute;inset:0 auto 0 0;background:var(--accentFill);box-shadow:inset 0 0 0 1px var(--accentEdge);border-radius:2px}
+.sl i:after{content:"";position:absolute;right:-5px;top:-5px;width:10px;height:16px;border-radius:2px;background:var(--fgHot)}
+.ft{border-top:1px solid var(--lineDim);display:flex;align-items:center;gap:8px;padding:8px 14px}
+.pad{padding:12px 16px 14px}
+.set{min-width:620px}
+.set .hd{height:46px;display:flex;align-items:center;gap:26px;padding:0 16px;border-bottom:1px solid var(--lineDim);font:22px VT323,monospace;color:var(--fgMid)}
+.set .hd small{font:15px "Share Tech Mono",Consolas,monospace;margin-left:46px}
+.set .bd{display:grid;grid-template-columns:232px 1fr}
+.set .ls{font-size:14px;background:var(--bgPanel);border-right:1px solid var(--lineDim);padding:8px 0}
+.set .ls div{height:32px;display:flex;align-items:center;gap:7px;padding:0 9px}
+.set .ls div.hv{background:var(--bgRaised)}
+.set .ls svg{width:19px;height:19px;flex:none;fill:currentColor}
+.set .ls .n{flex:1;min-width:0;white-space:nowrap}
+.set .ls .o{color:var(--fgMid)}
+.set .ls .o .n,.set .ls .o svg{opacity:var(--offAlpha)}
+.set .ct{padding:16px 18px;columns:300px 3;column-gap:28px}
+.set .ct section{break-inside:avoid;margin-bottom:18px}
+.set .ct section>div{min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dim{position:relative;padding:34px 22px}
+.dim>.bk{position:absolute;inset:0;padding:14px 18px;overflow:hidden}
+.dim>.bk:after{content:"";position:absolute;inset:0;background:var(--scrim);opacity:.6}
+.dlg{position:relative;background:var(--bgPanel);border:1px solid var(--lineDim);border-radius:2px}
+.dlg .t{padding:7px 11px;border-bottom:1px solid var(--lineDim)}
+.dlg table,.ren table{width:100%;border-collapse:collapse}
+.dlg td,.dlg th{font-weight:400;text-align:left;padding:5px 0;border-bottom:1px solid var(--lineDim)}
+.dlg th{color:var(--fgMid)}
+.card2{background:var(--bgPanel);border:1px solid var(--lineDim);border-radius:2px;padding:10px 12px;margin-bottom:9px}
+.tag{border:1px solid var(--lineDim);border-radius:2px;padding:1px 6px;color:var(--fgMid);font-size:13px}
+.ren{min-width:760px}
+.ren .g{display:grid;grid-template-columns:290px 1fr}
+.ren .lp{background:var(--bgPanel);border-right:1px solid var(--lineDim);padding:12px 14px}
+.ren td,.ren th{height:30px;font-weight:400;text-align:left;padding:0 8px;border-bottom:1px solid var(--lineDim);white-space:nowrap}
+.ren th{color:var(--fgMid);height:36px}
+.ren tr.hv td{background:var(--bgPanel)}
+.lab{color:var(--fgMid);margin:0 0 4px}
+.pk svg.ph{display:block;width:100%;height:auto}
+.swt{display:flex;gap:6px;flex-wrap:wrap}.swt i{width:30px;height:30px;border-radius:2px;border:1px solid var(--lineDim)}.swt i.s{outline:2px solid var(--fgHot);outline-offset:1px}
+.fmt{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px;background:var(--bgPanel);border:1px solid var(--lineDim);border-radius:2px;padding:5px 6px 5px 10px;margin-bottom:6px}
+/* tables */
+.tw{overflow-x:auto}
+table.tk{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+.tk th,.tk td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--ln);vertical-align:middle}
+.tk th{font-weight:600;color:var(--mu);font-size:13px}
+.tk .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:16px}
+.chip{display:inline-block;width:34px;height:20px;border-radius:3px;border:1px solid var(--ln);vertical-align:middle;margin-right:9px}
+pre{margin:10px 0 0;padding:14px 16px;background:var(--sf);border-radius:var(--radius,6px);overflow-x:auto;font:13px/1.5 var(--font-mono,Consolas,monospace)}
+.copy{border:1px solid var(--ln);background:var(--pg);color:var(--tx);border-radius:var(--radius,6px);padding:6px 12px;cursor:pointer;font-size:14px}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin:5px 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-always_on_top" viewBox="0 0 64 64"> <path d="M10,7 H24 V16 H6 V11 Z"/> <path d="M6,19 H14 V38 H10 L6,34 Z"/> <path fill-rule="evenodd" d=" M23.0,23.0 H53.0 L58.0,28.0 V52.0 L53.0,57.0 H23.0 L18.0,52.0 V28.0 Z M23,28 H29 V31.5 H23 Z M47,28 H53 V31.5 H47 Z M31,23 H45 V33 L48.5,36.5 V42 H41 V52.5 L38,56 L35,52.5 V42 H27.5 V36.5 L31,33 Z "/> <path d="M32.5,6.0 H43.5 L45.5,8.0 V11.0 L43.5,13.0 H32.5 L30.5,11.0 V8.0 Z"/> <polygon points="33.5,16 42.5,16 42.5,34 46,37.5 46,40 30,40 30,37.5 33.5,34"/> <polygon points="35.8,43 40.2,43 40.2,50.5 38,53.5 35.8,50.5"/> </symbol><symbol id="i-grab_and_move" viewBox="0 0 64 64"> <path fill-rule="evenodd" d=" M8.5,7.0 H55.5 L59.0,10.5 V18.5 L55.5,22.0 H8.5 L5.0,18.5 V10.5 Z M10,12.5 H26 V16.5 H10 Z M36,12 H40.5 V17 H36 Z M43.5,12 H48 V17 H43.5 Z M51,12 H55.5 V17 H51 Z "/> <path d="M21.5,25.0 H24.0 L26.5,27.5 V35.5 L24.0,38.0 H21.5 L19.0,35.5 V27.5 Z"/> <path d="M31.5,25.0 H34.0 L36.5,27.5 V35.5 L34.0,38.0 H31.5 L29.0,35.5 V27.5 Z"/> <path d="M41.5,25.0 H44.0 L46.5,27.5 V35.5 L44.0,38.0 H41.5 L39.0,35.5 V27.5 Z"/> <path d="M51.5,25.0 H54.0 L56.5,27.5 V35.5 L54.0,38.0 H51.5 L49.0,35.5 V27.5 Z"/> <polygon points="7,31 12.5,27.5 16.5,31.5 16.5,48.5 12,48.5 7,43.5"/> <path d="M19.5,41 H56.5 V52.5 L51,58 H25 L19.5,52.5 Z"/> </symbol><symbol id="i-shortcut_guide" viewBox="0 0 64 64"> <path fill-rule="evenodd" d=" M6.5,13 H30.5 L33,15.5 V26.5 L30.5,29 H6.5 L4,26.5 V15.5 Z M18.5,15.8 L25.6,22.4 H21.6 V26.4 H15.4 V22.4 H11.4 Z "/> <path fill-rule="evenodd" d=" M6.2,33 H15.3 L17.5,35.2 V46.8 L15.3,49 H6.2 L4,46.8 V35.2 Z M14.2,36.2 H8.6 L7.2,37.6 V44.4 L8.6,45.8 H14.2 V43.2 H10.0 V38.8 H14.2 Z "/> <path fill-rule="evenodd" d=" M21.7,33 H30.8 L33,35.2 V46.8 L30.8,49 H21.7 L19.5,46.8 V35.2 Z M22.1,45.8 L24.9,36.2 H27.6 L30.4,45.8 H27.8 L27.2,43.5 H25.3 L24.7,45.8 Z M25.7,41.3 H26.8 L26.25,38.8 Z "/> <path d="M36.8,26.8 H39.6 V30.1 H42.8 V32.9 H39.6 V36.2 H36.8 V32.9 H33.6 V30.1 H36.8 Z"/> <path d="M44,15 L48.2,9 H56.2 L60,13.8 V25.8 L54.4,31.4 V38.2 H48.2 V28.8 L53.8,23.2 V15.4 H49.6 V19.6 H44 Z"/> <rect x="48.0" y="42.5" width="7.2" height="7.5"/> </symbol><symbol id="i-awake" viewBox="0 0 64 64"> <path d="M16.5,6 H27.5 V9.8 H23.8 V17.5 H20.2 V9.8 H16.5 Z"/> <path d="M36.5,6 H47.5 V9.8 H43.8 V17.5 H40.2 V9.8 H36.5 Z"/> <path d="M16.5,54.2 H20.2 V46.5 H23.8 V54.2 H27.5 V58 H16.5 Z"/> <path d="M36.5,54.2 H40.2 V46.5 H43.8 V54.2 H47.5 V58 H36.5 Z"/> <path fill-rule="evenodd" d=" M4.5,32 L17,16.5 H47 L59.5,32 L47,47.5 H17 Z M10.8,32 L19.4,21.5 H44.6 L53.2,32 L44.6,42.5 H19.4 Z "/> <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"> <polyline points="11.2,32 15.5,29.0 19.2,30.6 22.0,28.8"/> <polyline points="12.6,33.4 16.8,36.6 21.4,35.6"/> <polyline points="52.8,32 48.5,29.0 44.8,30.6 42.0,28.8"/> <polyline points="51.4,33.4 47.2,36.6 42.6,35.6"/> </g> <path fill-rule="evenodd" d=" M28.3,23 H35.7 L41,28.3 V35.7 L35.7,41 H28.3 L23,35.7 V28.3 Z M29.7,26.2 H34.3 L37.8,29.7 V34.3 L34.3,37.8 H29.7 L26.2,34.3 V29.7 Z "/> <circle cx="32" cy="32" r="3.2"/> </symbol><symbol id="i-color_picker" viewBox="0 0 64 64"> <g id="base" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <g transform="rotate(45 34 25)"> <path stroke-width="4.2" d="M34,4 C39,4 42,7.8 42,12.5 V16.5 H46.5 V22.2 H41.2 V37.2 L36.6,44.2 L34,47.6 L31.4,44.2 L26.8,37.2 V22.2 H21.5 V16.5 H26 V12.5 C26,7.8 29,4 34,4 Z"/> <line stroke-width="3.6" x1="25.5" y1="22.2" x2="42.5" y2="22.2"/> </g> </g> <g id="accent" data-accent="blue" fill="var(--iconDrop)"> <path d="M18.1,43.0 C18.1,43.0 24.4,49.8 24.4,53.2 A6.3,6.3 0 1,1 11.8,53.2 C11.8,49.8 18.1,43.0 18.1,43.0 Z"/> </g> </symbol><symbol id="i-power_display" viewBox="0 0 64 64"> <path d="M11,7 H30 V13.5 H14 L12,15.5 V24.5 H5.5 V12.5 Z"/> <path d="M34,7 H53 L58.5,12.5 V24.5 H52 V15.5 L50,13.5 H34 Z"/> <path d="M5.5,28.5 H12 V37.5 L14,39.5 H30 V46 H11 L5.5,40.5 Z"/> <path d="M52,28.5 H58.5 V40.5 L53,46 H34 V39.5 H50 L52,37.5 Z"/> <polygon points="30.0,21.6 34.0,21.6 36.9,24.5 36.9,28.5 34.0,31.4 30.0,31.4 27.1,28.5 27.1,24.5"/> <line x1="39.70" y1="26.50" x2="43.90" y2="26.50" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <line x1="37.44" y1="31.94" x2="40.41" y2="34.91" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <line x1="32.00" y1="34.20" x2="32.00" y2="38.40" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <line x1="26.56" y1="31.94" x2="23.59" y2="34.91" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <line x1="24.30" y1="26.50" x2="20.10" y2="26.50" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <line x1="26.56" y1="21.06" x2="23.59" y2="18.09" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <line x1="32.00" y1="18.80" x2="32.00" y2="14.60" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <line x1="37.44" y1="21.06" x2="40.41" y2="18.09" stroke="currentColor" stroke-width="2.6" stroke-linecap="butt"/> <rect x="25.5" y="48.5" width="13" height="3.5"/> <path d="M19,52 H45 L48.5,55.5 V58 H15.5 V55.5 Z"/> </symbol><symbol id="i-mouse_without_borders" viewBox="0 0 64 64"> <path fill-rule="evenodd" d=" M6.8,7 H22.2 L25,9.8 V22.2 L22.2,25 H6.8 L4,22.2 V9.8 Z M8,11 H21 V21 H8 Z "/> <rect x="12" y="26.5" width="5" height="2.2"/> <rect x="8.5" y="28.7" width="12" height="2.3"/> <path fill-rule="evenodd" d=" M41.8,7 H57.2 L60,9.8 V22.2 L57.2,25 H41.8 L39,22.2 V9.8 Z M43,11 H56 V21 H43 Z "/> <rect x="47" y="26.5" width="5" height="2.2"/> <rect x="43.5" y="28.7" width="12" height="2.3"/> <rect x="25" y="14.6" width="14" height="2.8"/> <rect x="30.6" y="16.0" width="2.8" height="17.0"/> <polygon points="30.2,13.2 33.8,13.2 34.8,14.2 34.8,17.8 33.8,18.8 30.2,18.8 29.2,17.8 29.2,14.2"/> <path d="M26.5,33 H30.5 V44.5 H20 V39.5 Z"/> <path d="M33.5,33 H37.5 L44,39.5 V44.5 H33.5 Z"/> <rect x="30.8" y="35.8" width="2.4" height="5.8" rx="1"/> <path d="M20,47.2 H44 V52 L37,59 H27 L20,52 Z"/> </symbol><symbol id="i-zoomit" viewBox="0 0 64 64"> <polygon points="18,6 35,6 41.2,12.2 35.8,17.6 32.1,13.5 20.9,13.5 13.5,20.9 13.5,32.1 17.6,35.8 12.2,41.2 6,35 6,18"/> <polygon points="44.2,15.8 47,18.6 47,35 35,47 18.6,47 15.8,44.2 21.1,38.9 21.6,39.5 32.1,39.5 39.5,32.1 39.5,21.6 38.9,21.1"/> <path d="M23.2,17.5 H29.8 V23.2 H35.5 V29.8 H29.8 V35.5 H23.2 V29.8 H17.5 V23.2 H23.2 Z"/> <polygon points="43.5,49.5 49.5,43.5 58.8,52.8 58.8,56.5 56.5,58.8 52.8,58.8"/> </symbol><symbol id="i-peek" viewBox="0 0 64 64"> <path d="M5,20 V9 L9,5 H20 V10.4 H11.4 L10.4,11.4 V20 Z"/> <path d="M44,5 H55 L59,9 V20 H53.6 V11.4 L52.6,10.4 H44 Z"/> <path d="M5,44 H10.4 V52.6 L11.4,53.6 H20 V59 H9 L5,55 Z"/> <path d="M53.6,44 H59 V55 L55,59 H44 V53.6 H52.6 L53.6,52.6 Z"/> <path fill-rule="evenodd" d=" M22,15 H36.5 V25 H45 V46 L42,49 H22 L19,46 V18 Z M24,31 H40 V34.8 H24 Z M24,38.5 H35.5 V42.3 H24 Z "/> <polygon points="39.2,15 45,22.2 39.2,22.2"/> </symbol><symbol id="i-powerrename" viewBox="0 0 64 64"> <path fill-rule="evenodd" d=" M5,29 L17.5,16.5 H24.5 V47.5 H17.5 L5,35 Z M14.8,27.8 L18.2,27.8 L20.7,30.3 L20.7,33.7 L18.2,36.2 L14.8,36.2 L12.3,33.7 L12.3,30.3 Z "/> <path fill-rule="evenodd" d=" M27.5,16.5 H54.5 L59,21 V43 L54.5,47.5 H27.5 Z M35,22 H51 V26.2 H45.2 V37.8 H51 V42 H35 V37.8 H40.8 V26.2 H35 Z "/> </symbol><symbol id="i-image_resizer" viewBox="0 0 64 64"> <path d="M11,8 H34 V14.5 H13.5 L12.5,15.5 V50 L13.5,51 H50 L51,50 V30 H57.5 V51.5 L52,57 H11 L5.5,51.5 V13.5 Z"/> <polygon points="20.1,18.5 23.9,18.5 26.5,21.1 26.5,24.9 23.9,27.5 20.1,27.5 17.5,24.9 17.5,21.1"/> <polygon points="15.5,47 25.5,33 34,43.5 39,37 47.5,47"/> <polygon points="41,8 57,8 57,24 51.5,18.5 39.5,30.5 45,36 29,36 29,20 34.5,25.5 46.5,13.5"/> </symbol><symbol id="i-display_toggle" viewBox="0 0 64 64"> <path fill-rule="evenodd" d=" M30,10 H56 L60,14 V33 L56,37 H36 V32 H54.5 V15.5 H31.5 V26 H26 V14 Z "/> <rect x="42" y="39.5" width="7" height="3.2"/> <rect x="36.5" y="42.7" width="18" height="3.5"/> <path fill-rule="evenodd" d=" M11.5,29 H33 L36,32 V49 H8.5 V32 Z M13.5,33.5 H31 V44.5 H13.5 Z "/> <path d="M4.5,51.5 H40 L37,56 H7.5 Z"/> <path d="M12,24 V14 L17.5,8.5 H22 V13.2 H19.2 L16.7,15.7 V24 Z"/> <polygon points="19.5,5.2 28.5,10.8 19.5,16.4"/> <path d="M54.5,47 V52.5 L49,57.5 H44 V52.8 H47.3 L49.8,50.3 V47 Z"/> <polygon points="46.5,49.8 37.5,55 46.5,60"/> </symbol></svg>
+<h1>Colour schemes for Tailored PowerToys</h1>
+<p>Four colour families, each with a dark and a light version. Layout, fonts and sizes stay the same; only the colours change. <b>Overseer is the one in use</b>, dark and light. The other three are ideas for later. Pick a scheme to see it on every window below.</p>
+<div class="cards" id="cards"></div>
+
+<h2>Settings and dialogs</h2>
+<div class="bar" data-pick></div>
+<div class="wins stage">
+ <figure class="fig full"><figcaption>Settings window</figcaption><div class="sc"><div class="w set">
+  <div class="tb"><span>Tailored PowerToys settings</span><span>–□×</span></div>
+  <div class="hd"><span>Main</span><span>About</span><small>Search by name or keys (Ctrl+F)</small></div>
+  <div class="bd"><div class="ls" id="mods"></div>
+  <div class="ct">
+   <section><h3>Always On Top</h3><div>Pin / unpin window<span class="ks"><span class="k m">Win</span><span class="k m">Ctrl</span><span class="k">T</span></span></div><div>Increase opacity<span class="ks"><span class="k m">Win</span><span class="k m">Ctrl</span><span class="k">=</span></span></div></section>
+   <section><h3>Grab And Move</h3><div>Drag modifier<span class="in dd" style="height:24px">Alt</span></div></section>
+   <section><h3>Color Picker</h3><div>Pick a color<span class="ks"><span class="warn">▲</span> <span class="k m wr">Win</span><span class="k m wr">Shift</span><span class="k wr">C</span></span></div></section>
+   <section><h3>Peek</h3><div>Peek selected file<span class="ks acc">Press keys...</span></div><div class="err" style="font-size:14px">Same keys as Window Hopper</div></section>
+   <section><h3 class="off">ZoomIt</h3><div class="off">Zoom toggle<span class="ks"><span class="k m">Ctrl</span><span class="k">1</span></span></div><div class="off">Break timer<span class="ks"><span class="k m">Ctrl</span><span class="k">3</span></span></div></section>
+   <section><h3>Display Toggle</h3><div>Toggle displays<span class="ks"><span class="k m">Win</span><span class="k m">Ctrl</span><span class="k">D</span></span></div></section>
+  </div></div>
+  <div class="ft"><span class="mid">Click a shortcut to change it</span><span class="sp"></span><span class="btn">Reset keymap to default</span></div>
+ </div></div></figure>
+
+ <figure class="fig" style="flex:1 1 460px"><figcaption>Dialog over a dimmed window</figcaption><div class="w dim">
+  <div class="bk"><h3>Always On Top</h3><div class="row"><span>Pin / unpin window</span><span class="sp"></span><span class="k m">Win</span><span class="k">T</span></div><h3 style="margin-top:150px">Peek</h3><div>Peek selected file</div></div>
+  <div class="dlg"><div class="t">Reset keymap</div><div class="pad">These shortcuts go back to their defaults (2). You can't undo this.
+   <table style="margin:8px 0 14px"><tr><th>Shortcut</th><th>Now</th><th>Default</th></tr><tr><td>Pin / unpin window</td><td class="mid">Win + Ctrl + Y</td><td>Win + Ctrl + T</td></tr><tr><td>Drag modifier</td><td class="mid">Win</td><td>Alt</td></tr></table>
+   <div class="row" style="justify-content:flex-end;gap:10px"><span class="btn wide foc">Cancel</span><span class="btn wide pri">Reset</span></div></div></div>
+ </div></figure>
+ <figure class="fig" style="flex:1 1 360px"><figcaption>Bug report</figcaption><div class="w">
+  <div class="tb"><span>PowerToys bug report</span><span>×</span></div>
+  <div class="pad"><h3>Your bug report is ready</h3><p class="mid" style="margin:0 0 10px">After the GitHub issue page opens, drag the highlighted .zip file into the report to attach it.</p><div class="in" style="margin-bottom:14px">Desktop\PowerToysReport.zip</div>
+  <div class="row" style="flex-wrap:wrap"><span class="btn">Open folder</span><span class="btn pri">Report on GitHub</span><span class="sp"></span><span class="btn">Close</span></div></div>
+ </div></figure>
+</div>
+
+<h2>Tool windows</h2>
+<p class="mu">These are drawings. The real windows have the Overseer colours; details can differ.</p>
+<div class="bar" data-pick></div>
+<div class="wins stage">
+ <figure class="fig full"><figcaption>PowerRename</figcaption><div class="sc"><div class="w ren">
+  <div class="tb"><span>PowerRename</span><span>–□×</span></div>
+  <div class="g" style="border-top:1px solid var(--lineDim)"><div class="lp">
+   <p class="lab">Search for</p><div class="row" style="margin-bottom:10px"><span class="in dd hot sp">IMG_(\d+)</span><span class="btn">?</span></div>
+   <p class="lab">Replace with</p><div class="row" style="margin-bottom:10px"><span class="in dd sp">holiday-$1</span><span class="btn">?</span></div>
+   <div class="row op">Use regular expressions<span class="sp"></span><span class="sw on"></span></div><div class="row op">Match all occurrences<span class="sp"></span><span class="sw"></span></div><div class="row op">Case sensitive<span class="sp"></span><span class="sw"></span></div>
+   <h3 style="margin-top:14px">Apply to</h3><div class="in dd" style="margin-bottom:8px">Filename only</div>
+   <div class="row op">Files<span class="sp"></span><span class="sw on"></span></div><div class="row op">Folders<span class="sp"></span><span class="sw on"></span></div>
+  </div><div><table><tr><th style="width:38px"><span class="cb on"><i></i></span></th><th>Original (5)</th><th>Renamed (3)</th></tr>
+   <tr><td><span class="cb on"><i></i></span></td><td>IMG_0412.jpg</td><td class="acc">holiday-0412.jpg</td></tr>
+   <tr class="hv"><td><span class="cb on"><i></i></span></td><td>IMG_0413.jpg</td><td class="acc">holiday-0413.jpg</td></tr>
+   <tr><td><span class="cb on"><i></i></span></td><td>IMG_0414.jpg</td><td class="acc">holiday-0414.jpg</td></tr>
+   <tr><td><span class="cb"><i></i></span></td><td class="mid">notes.txt</td><td class="mid">notes.txt</td></tr>
+   <tr><td><span class="cb on"><i></i></span></td><td>IMG_final.jpg</td><td class="err">Name already exists</td></tr></table></div></div>
+  <div class="ft"><span class="btn">Add files...</span><span class="btn">Add folder...</span><span class="btn">Clear</span><span class="sp"></span><span class="btn pri wide">Apply</span></div>
+ </div></div></figure>
+
+ <figure class="fig" style="flex:1 1 420px"><figcaption>Image Resizer</figcaption><div class="w">
+  <div class="tb"><span>Image Resizer</span><span>×</span></div>
+  <div class="pad"><h3>Resize 3 pictures</h3>
+   <p class="lab">Size</p><div class="in dd" style="margin-bottom:8px">Custom</div>
+   <div class="row" style="margin-bottom:6px"><span class="in dd sp">Fit</span><span class="in" style="width:66px">1920</span><span class="mid">×</span><span class="in" style="width:66px">1080</span><span class="in dd">Pixels</span></div>
+   <p class="mid" style="margin:0 0 8px">Enter 0 to work out width or height.</p>
+   <div class="row op">Make pictures smaller but not larger<span class="sp"></span><span class="sw on"></span></div><div class="row op">Ignore the orientation of pictures<span class="sp"></span><span class="sw on"></span></div><div class="row op">Resize the originals, don't make copies<span class="sp"></span><span class="sw"></span></div>
+   <div class="row" style="margin:12px 0 4px;gap:14px"><span>JPEG quality</span><span class="sl"><i style="width:90%"></i></span><span class="mid">90</span></div></div>
+  <div class="ft" style="justify-content:flex-end"><span class="btn wide">Cancel</span><span class="btn wide pri">Resize</span></div>
+ </div></figure>
+
+ <figure class="fig" style="flex:1 1 340px"><figcaption>Power Display</figcaption><div class="w">
+  <div class="pad"><div class="row" style="margin-bottom:10px"><span class="acc" style="font:22px/1 VT323,monospace">Power Display</span><span class="sp"></span><span>Link</span><span class="sw on"></span></div>
+   <div class="row" style="margin-bottom:12px"><span class="in dd sp">Evening</span><span class="btn">Save current</span></div>
+   <div class="card2"><div class="row" style="margin-bottom:13px"><span>DELL U2723QE</span><span class="tag">DDC</span><span class="sp"></span><span>65%</span></div><div class="row"><span class="sl"><i style="width:65%"></i></span></div></div>
+   <div class="card2"><div class="row" style="margin-bottom:13px"><span>Built-in display</span><span class="tag">WMI</span><span class="sp"></span><span>40%</span></div><div class="row"><span class="sl"><i style="width:40%"></i></span></div></div>
+   <div class="card2"><div class="row"><span>LG HDR 4K</span><span class="sp"></span><span class="warn">▲ Not responding</span></div></div>
+   <div class="row"><span class="btn">Refresh</span><span class="btn">Identify</span></div></div>
+ </div></figure>
+
+ <figure class="fig" style="flex:1 1 420px"><figcaption>Peek</figcaption><div class="w pk">
+  <div class="tb"><span>Peek</span><span>–□×</span></div>
+  <div class="ft" style="border-bottom:1px solid var(--lineDim);flex-wrap:wrap"><span>coast.jpg</span><span class="mid">2 / 14</span><span class="sp"></span><span class="btn sm">&lt;</span><span class="btn sm">&gt;</span><span class="btn sm">Open</span><span class="btn sm">Copy</span></div>
+  <div style="padding:18px"><svg class="ph" viewBox="0 0 400 210" role="img" aria-label="Sample picture"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5E8FBF"/><stop offset=".7" stop-color="#D9C9B4"/><stop offset="1" stop-color="#E9B98C"/></linearGradient></defs><rect width="400" height="210" fill="url(#sky)"/><circle cx="292" cy="104" r="15" fill="#FFF3D6"/><path d="M0 118 60 84l42 24 50-44 70 58 40-14 60 26H0z" fill="#6D7F92"/><rect y="132" width="400" height="78" fill="#3F6E86"/><path d="M0 150q70-18 130 14t150 46H0z" fill="#B79A74"/><path d="M0 172q60-8 100 14t70 24H0z" fill="#5C6B45"/></svg></div>
+  <div class="ft"><span class="mid">4032 × 2268 px, 3.1 MB</span><span class="sp"></span><span class="btn sm">-</span><span>100%</span><span class="btn sm">+</span><span class="btn sm">Fit</span></div>
+ </div></figure>
+
+ <figure class="fig" style="flex:1 1 340px"><figcaption>Color Picker</figcaption><div class="w">
+  <div class="tb"><span>Color Picker</span><span>×</span></div>
+  <div class="pad" style="padding-top:4px"><div class="row" style="margin-bottom:14px;gap:12px"><span style="width:104px;height:62px;border-radius:2px;background:#C8553D;border:1px solid var(--lineDim)"></span><span><span style="display:block;margin-bottom:7px">#C8553D</span><span class="btn pri">Pick a color</span></span></div>
+   <h3>History</h3><div class="swt" style="margin:2px 0 16px"><i class="s" style="background:#C8553D"></i><i style="background:#F28F3B"></i><i style="background:#FFD5C2"></i><i style="background:#588B8B"></i><i style="background:#2D3047"></i><i style="background:#93B7BE"></i><i style="background:#E0E2DB"></i></div>
+   <h3>Formats</h3>
+   <div class="fmt"><span class="mid">HEX</span><span>c8553d</span><span class="btn sm acc">Copied</span></div><div class="fmt"><span class="mid">RGB</span><span>rgb(200, 85, 61)</span><span class="btn sm">Copy</span></div><div class="fmt"><span class="mid">HSL</span><span>hsl(10, 56%, 51%)</span><span class="btn sm">Copy</span></div></div>
+ </div></figure>
+</div>
+
+<h2>Colour values</h2>
+<div class="bar" data-pick></div>
+<p class="mu">The three right columns are contrast against the window, panel and raised backgrounds. Text needs 4.5 or more. Lines and fills don't carry text, so they may be lower.</p>
+<div class="tw"><table class="tk"><thead><tr><th>Role</th><th>Colour</th><th>Used for</th><th class="num">Window</th><th class="num">Panel</th><th class="num">Raised</th></tr></thead><tbody id="tok"></tbody></table></div>
+<p id="extra" style="margin-top:12px"></p>
+<button class="copy" id="copy" type="button">Copy as C++</button>
+<pre id="cpp"></pre>
+
+<h2>If a second family is added</h2>
+<ul>
+<li><b>Take Graphite first.</b> Its greys are almost neutral, so they don't tint how you see a picture in Peek or a colour in Color Picker.</li>
+<li><b>Use one family for all windows.</b> If every tool has its own colours, they stop looking like one product.</li>
+</ul>
+
+<h2>What it needs in the code</h2>
+<ul>
+<li><b>The palettes.</b> Add the new colours next to <code>kDark</code> and <code>kLight</code> in <code>src/common/Themes/overseer.h</code>. The button above copies the values. Leave out <code>iconDrop</code>, and add <code>scrimAlpha</code> and <code>light</code>.</li>
+<li><b>A setting.</b> Add the family next to <code>"theme"</code> in the general settings, and a menu under Color scheme. The windows already change while they are open.</li>
+<li><b>The contrast tests.</b> <code>VisualIdentityTests.cpp</code> has to check the new palettes too.</li>
+</ul>
+<script>
+const P={"overseer": {"name": "Overseer", "dark": {"bgVoid": "#08111F", "bgPanel": "#0E1B30", "bgRaised": "#152742", "lineDim": "#2C4A78", "fgMid": "#8FA8CC", "fgPrimary": "#F5C518", "fgHot": "#FFF1B0", "accentFill": "#F5C518", "accentHover": "#FFF1B0", "onAccent": "#08111F", "stateWarn": "#FF9F43", "stateError": "#FF5A4D", "iconDrop": "#38B6FF", "scrim": "#08111F", "accentEdge": "#F5C518"}, "light": {"bgVoid": "#E6EDF7", "bgPanel": "#F7FAFE", "bgRaised": "#D3DFF0", "lineDim": "#93AACB", "fgMid": "#3A5074", "fgPrimary": "#1A47A0", "fgHot": "#0B1A33", "accentFill": "#F5C518", "accentHover": "#FFD84A", "onAccent": "#08111F", "stateWarn": "#7D4E00", "stateError": "#B5123B", "iconDrop": "#005CE6", "scrim": "#0B1A33", "accentEdge": "#1A47A0"}}, "graphite": {"name": "Graphite", "dark": {"bgVoid": "#121314", "bgPanel": "#1C1D1F", "bgRaised": "#2A2C2F", "lineDim": "#505459", "fgMid": "#A9AEB4", "fgPrimary": "#7FD6E8", "fgHot": "#F2F4F5", "accentFill": "#7FD6E8", "accentHover": "#C4EFF7", "onAccent": "#121314", "stateWarn": "#F5A742", "stateError": "#FF6B60", "iconDrop": "#7FD6E8", "scrim": "#000000", "accentEdge": "#7FD6E8"}, "light": {"bgVoid": "#ECEDEE", "bgPanel": "#FAFAFA", "bgRaised": "#DCDEE0", "lineDim": "#A3A8AD", "fgMid": "#474C51", "fgPrimary": "#0B6173", "fgHot": "#151719", "accentFill": "#0B6173", "accentHover": "#0E7489", "onAccent": "#FFFFFF", "stateWarn": "#7D4E00", "stateError": "#B5123B", "iconDrop": "#0B6173", "scrim": "#151719", "accentEdge": "#0B6173"}}, "conifer": {"name": "Conifer", "dark": {"bgVoid": "#0B1712", "bgPanel": "#12231B", "bgRaised": "#1C3428", "lineDim": "#3B6450", "fgMid": "#9DBFAD", "fgPrimary": "#C3E88D", "fgHot": "#F3FBE4", "accentFill": "#C3E88D", "accentHover": "#E2F7BF", "onAccent": "#0B1712", "stateWarn": "#FFA94D", "stateError": "#FF6F61", "iconDrop": "#C3E88D", "scrim": "#000000", "accentEdge": "#C3E88D"}, "light": {"bgVoid": "#E7EFE8", "bgPanel": "#F6FAF5", "bgRaised": "#D3E1D6", "lineDim": "#93B09B", "fgMid": "#3A5546", "fgPrimary": "#1C6335", "fgHot": "#0E2418", "accentFill": "#1C6335", "accentHover": "#277543", "onAccent": "#FFFFFF", "stateWarn": "#7D4E00", "stateError": "#B5123B", "iconDrop": "#1C6335", "scrim": "#0E2418", "accentEdge": "#1C6335"}}, "bakelite": {"name": "Bakelite", "dark": {"bgVoid": "#1A1210", "bgPanel": "#261A17", "bgRaised": "#36251F", "lineDim": "#6B4C40", "fgMid": "#C4A99C", "fgPrimary": "#6ED0BE", "fgHot": "#F6E6DC", "accentFill": "#6ED0BE", "accentHover": "#B2EADF", "onAccent": "#1A1210", "stateWarn": "#FFB04A", "stateError": "#FF7466", "iconDrop": "#6ED0BE", "scrim": "#000000", "accentEdge": "#6ED0BE"}, "light": {"bgVoid": "#F3E9E4", "bgPanel": "#FCF7F4", "bgRaised": "#E6D5CC", "lineDim": "#BC9C8D", "fgMid": "#624539", "fgPrimary": "#0C5F57", "fgHot": "#2B1A14", "accentFill": "#0C5F57", "accentHover": "#0F736A", "onAccent": "#FFFFFF", "stateWarn": "#7D4E00", "stateError": "#B5123B", "iconDrop": "#0C5F57", "scrim": "#2B1A14", "accentEdge": "#0C5F57"}}};
+const DS={"overseer-dark":"Navy, yellow. In use","overseer-light":"Pale blue, navy. In use","graphite-dark":"Neutral grey, ice blue","graphite-light":"Neutral grey, deep teal","conifer-dark":"Dark green, pale lime","conifer-light":"Sage, deep green","bakelite-dark":"Warm brown, aqua","bakelite-light":"Clay, dark teal"};
+const ROLES=[["bgVoid","Window, title bar"],["bgPanel","Lists, dialogs, menus"],["bgRaised","Buttons, fields, keycaps"],["lineDim","Lines and borders, never text"],["fgMid","Labels, hints, anything off"],["fgPrimary","Headings, selected text"],["fgHot","Body text, focus outline"],["accentFill","Main button, switch that is on"],["accentHover","Main button under the mouse"],["onAccent","Text on the main button"],["accentEdge","Outline around accent fills"],["stateWarn","Works, but look at this"],["stateError","Failed or clashes"],["iconDrop","Drop in the Color Picker icon"],["scrim","Dims the window behind a dialog"]];
+const TEXT=["fgMid","fgPrimary","fgHot","stateWarn","stateError"];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let fam="overseer",mode="light";
+const nm=(f,m)=>P[f].name+" "+m, off=m=>m=="dark"?.75:.85;
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const vars=(el,f,m)=>{for(const k in P[f][m])el.style.setProperty("--"+k,P[f][m][k]);el.style.setProperty("--offAlpha",off(m))};
+const MODS=[["always_on_top","Always On Top",1],["grab_and_move","Grab And Move",1],["shortcut_guide","Shortcut Guide",1],["awake","Awake",1],["color_picker","Color Picker",1],["power_display","Power Display",1],["mouse_without_borders","Mouse Without Borders",0],["zoomit","ZoomIt",0],["peek","Peek",1],["powerrename","PowerRename",1],["image_resizer","Image Resizer",1],["display_toggle","Display Toggle",1]];
+$("#mods").innerHTML=MODS.map((m,i)=>`<div class="${m[2]?"":"o"}${i==2?" hv":""}"><svg viewBox="0 0 64 64"><use href="#i-${m[0]}"/></svg><span class="n">${m[1]}</span><span class="sw ${m[2]?"on":""}"></span></div>`).join("");
+for(const m of ["dark","light"])for(const f in P){const b=document.createElement("button");b.type="button";b.className="card";b.dataset.id=f+"-"+m;
+ b.innerHTML=`<span class="mini"><span class="l"><i>Peek<span class="sw on"></span></i><i>Awake<span class="sw on"></span></i><i><em>Zoom</em><span class="sw"></span></i></span><span class="r"><b>Shortcuts</b><u>Win</u><u>T</u><br><s>Apply</s></span></span><span class="nm">${nm(f,m)}</span><span class="ds">${DS[f+"-"+m]}</span>`;
+ vars($(".mini",b),f,m);b.onclick=()=>{fam=f;mode=m;draw()};$("#cards").append(b)}
+$$("[data-pick]").forEach(d=>{d.innerHTML=`<span class="seg" role="group" aria-label="Family">${Object.keys(P).map(f=>`<button type="button" data-f="${f}">${P[f].name}</button>`).join("")}</span><span class="seg" role="group" aria-label="Version"><button type="button" data-m="dark">Dark</button><button type="button" data-m="light">Light</button></span>`;
+ d.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.f)fam=b.dataset.f;if(b.dataset.m)mode=b.dataset.m;draw()}});
+function draw(){const c=P[fam][mode];
+ $$(".stage").forEach(e=>vars(e,fam,mode));
+ $$(".card").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id==fam+"-"+mode));
+ $$("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==fam));$$("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mode));
+ $("#tok").innerHTML=ROLES.map(([k,u])=>{const bg=["bgVoid","bgPanel","bgRaised"].map(b=>["bgVoid","bgPanel","bgRaised","onAccent","scrim","accentHover"].includes(k)?"":cr(c[k],c[b]).toFixed(1));return `<tr><td><code>${k}</code></td><td style="white-space:nowrap"><span class="chip" style="background:${c[k]}"></span><code>${c[k]}</code></td><td>${u}</td>${bg.map(v=>`<td class="num">${v}</td>`).join("")}</tr>`}).join("");
+ $("#extra").textContent=`Text on the main button: ${cr(c.onAccent,c.accentFill).toFixed(1)}, and ${cr(c.onAccent,c.accentHover).toFixed(1)} under the mouse. Switched-off text fades to ${off(mode)}.`;
+ const id=P[fam].name+(mode=="dark"?"Dark":"Light");
+ $("#cpp").textContent=`inline constexpr Palette k${id}{\n`+ROLES.map(([k])=>`    .${k} = 0x${c[k].slice(1)}U,`).join("\n")+`\n    .offAlpha = ${off(mode).toFixed(2)}F,\n};`;
+}
+$("#copy").onclick=async()=>{const t=$("#cpp").textContent,b=$("#copy");let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const r=document.createRange();r.selectNodeContents($("#cpp"));const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand("copy")}catch{}}
+ b.textContent=ok?"Copied":"Selected, press Ctrl+C";setTimeout(()=>b.textContent="Copy as C++",1600)};
+draw();
+</script>
+</body>
+</html>

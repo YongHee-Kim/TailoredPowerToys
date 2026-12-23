@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Adobe InDesign", "exe": ["indesign.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Tools",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Selection tool", "keys": ["V"] },
+            { "name": "Direct Selection tool", "keys": ["A"] },
+            { "name": "Toggle Selection and Direct Selection tool", "keys": ["Ctrl+Tab"] },
+            { "name": "Page tool", "keys": ["Shift+P"] },
+            { "name": "Gap tool", "keys": ["U"] },
+            { "name": "Pen tool", "keys": ["P"] },
+            { "name": "Add Anchor Point tool", "keys": ["="] },
+            { "name": "Delete Anchor Point tool", "keys": ["Minus"] },
+            { "name": "Convert Direction Point tool", "keys": ["Shift+C"] },
+            { "name": "Type tool", "keys": ["T"] },
+            { "name": "Type On A Path tool", "keys": ["Shift+T"] },
+            { "name": "Pencil tool (Note tool)", "keys": ["N"] },
+            { "name": "Line tool", "keys": ["Backslash"] },
+            { "name": "Rectangle Frame tool", "keys": ["F"] },
+            { "name": "Rectangle tool", "keys": ["M"] },
+            { "name": "Ellipse tool", "keys": ["L"] },
+            { "name": "Rotate tool", "keys": ["R"] },
+            { "name": "Scale tool", "keys": ["S"] },
+            { "name": "Shear tool", "keys": ["O"] },
+            { "name": "Free Transform tool", "keys": ["E"] },
+            { "name": "Eyedropper tool", "keys": ["I"] },
+            { "name": "Measure tool", "keys": ["K"] },
+            { "name": "Gradient tool", "keys": ["G"] },
+            { "name": "Scissors tool", "keys": ["C"] },
+            { "name": "Hand tool", "keys": ["H"] },
+            { "name": "Zoom tool", "keys": ["Z"] },
+            { "name": "Temporarily selects Zoom In tool", "keys": ["Ctrl+Space"] },
+            { "name": "Toggle Fill and Stroke", "keys": ["X"] },
+            { "name": "Swap Fill and Stroke", "keys": ["Shift+X"] },
+            { "name": "Toggle between Formatting Affects Container and Formatting Affects Text", "keys": ["J"] },
+            { "name": "Apply Gradient", "keys": ["."] },
+            { "name": "Apply No Color", "keys": ["Slash"] },
+            { "name": "Switch between Normal View and Preview Mode", "keys": ["W"] },
+            { "name": "Frame Grid tool (horizontal)", "keys": ["Y"] },
+            { "name": "Frame Grid tool (vertical)", "keys": ["Q"] },
+            { "name": "Gradient Feather tool", "keys": ["Shift+G"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selecting and moving objects",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Duplicate and offset selection", "keys": ["Alt+Left"] },
+            { "name": "Duplicate and offset selection by 10 times", "keys": ["Alt+Shift+Left"] },
+            { "name": "Move selection", "keys": ["Left"] },
+            { "name": "Move selection by 10th", "keys": ["Ctrl+Shift+Left"] },
+            { "name": "Move selection by 10 times", "keys": ["Shift+Left"] },
+            { "name": "Select next or previous frame in story", "keys": ["Ctrl+Alt+PageDown/Alt+PageUp"] },
+            { "name": "Select first or last frame in story", "keys": ["Ctrl+Alt+Shift+PageDown/Shift+PageUp"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transforming objects",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Decrease scale by 1%", "keys": ["Ctrl"] },
+            { "name": "Decrease scale by 5%", "keys": ["Ctrl+Alt"] },
+            { "name": "Increase scale by 1%", "keys": ["Ctrl+Period"] },
+            { "name": "Increase scale by 5%", "keys": ["Ctrl+Alt+Period"] },
+            { "name": "Switch image from High Quality Display to Fast Display", "keys": ["Ctrl+Alt+Shift+Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Editing paths and frames",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Temporarily select Convert Direction Point tool", "keys": ["Ctrl+Alt+Direct_Selection_tool"] },
+            { "name": "Temporarily switch between Add Anchor Point and Delete Anchor Point tool", "keys": ["Alt"] },
+            { "name": "Temporarily select Add Anchor Point tool", "keys": ["Alt+Scissors_tool"] },
+            { "name": "Keep Pen tool selected when pointer is over path or anchor point", "keys": ["Shift+Pen_tool"] },
+            { "name": "Move anchor point and handles while drawing", "keys": ["Pen_tool+Space"] },
+            { "name": "Display the Stroke panel", "keys": ["F10"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tables",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move to next/previous cell", "keys": ["Tab/Shift+Tab"] },
+            { "name": "Move to first/last cell in column", "keys": ["Alt+PageUp/Alt+PageDown"] },
+            { "name": "Move to first/last cell in row", "keys": ["Alt+Home/Alt+End"] },
+            { "name": "Select cell above/below the current cell", "keys": ["Shift+Up/Shift+Down"] },
+            { "name": "Select cell to the right/left of the current cell", "keys": ["Shift+Right/Shift+Left"] },
+            { "name": "Start row on next frame", "keys": ["Shift+Enter"] },
+            { "name": "Toggle between text selection and cell selection", "keys": ["Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finding and changing text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Insert selected text into Find What box", "keys": ["Ctrl+F1"] },
+            { "name": "Insert selected text into Find What box and finds next", "keys": ["Shift+F1"] },
+            { "name": "Find next occurrence of Find What text", "keys": ["Shift+F2"] },
+            { "name": "Insert selected text into Change To box", "keys": ["Ctrl+F2"] },
+            { "name": "Replace selection with Change To text", "keys": ["Ctrl+F3"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Working with type",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold (only for fonts with bold face)", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Italic (only for fonts with italic face)", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Normal", "keys": ["Ctrl+Shift+Y"] },
+            { "name": "Underline", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Strikethrough", "keys": ["Ctrl+Shift+Slash"] },
+            { "name": "All caps (on/off)", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Asian language hyphenation", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Small caps (on/off)", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Tate-chu-yoko setting", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Superscript", "keys": ["Ctrl+Shift+(+)"] },
+            { "name": "Subscript", "keys": ["Ctrl+Alt+Shift+(+)"] },
+            { "name": "Reset horizontal or vertical scale to 100%", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Basic letter group setting or detail setting", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Align left, right, or center", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Justify all lines", "keys": ["Ctrl+Shift+F_(all_lines)"] },
+            { "name": "Align both ends or equal spacing", "keys": ["Ctrl+Shift+F_(align_both_end)"] },
+            { "name": "Increase or decrease point size", "keys": ["Ctrl+Shift+>"] },
+            { "name": "Increase or decrease point size by five times", "keys": ["Ctrl+Alt+Shift+>"] },
+            { "name": "Increase or decrease leading (horizontal text)", "keys": ["Alt+Up/Alt+Down"] },
+            { "name": "Increase or decrease leading (vertical text)", "keys": ["Alt+Right/Alt+Left"] },
+            { "name": "Increase or decrease leading by five times (horizontal text)", "keys": ["Ctrl+Alt+Up/Alt+Down"] },
+            { "name": "Increase or decrease leading by five times (vertical text)", "keys": ["Ctrl+Alt+Right/Alt+Left"] },
+            { "name": "Auto leading", "keys": ["Ctrl+Alt+Shift+A"] },
+            { "name": "Align to grid (on/off)", "keys": ["Ctrl+Alt+Shift+G"] },
+            { "name": "Auto-hyphenate (on/off)", "keys": ["Ctrl+Alt+Shift+H"] },
+            { "name": "Increase or decrease kerning and tracking (horizontal text)", "keys": ["Alt+Left/Alt+Right"] },
+            { "name": "Increase or decrease kerning and tracking (vertical text)", "keys": ["Alt+Up/Alt+Down"] },
+            { "name": "Increase or decrease kerning and tracking by five times (horizontal text)", "keys": ["Ctrl+Alt+Left/Alt+Right"] },
+            { "name": "Increase or decrease kerning and tracking by five times (vertical text)", "keys": ["Ctrl+Alt+Up/Alt+Down"] },
+            { "name": "Increase kerning between words", "keys": ["Ctrl+Alt+Backslash"] },
+            { "name": "Decrease kerning between words", "keys": ["Ctrl+Alt+Backspace"] },
+            { "name": "Clear all manual kerning and reset tracking to 0", "keys": ["Ctrl+Alt+Q"] },
+            { "name": "Increase or decrease baseline shift (horizontal text)", "keys": ["Alt+Shift+Up/Shift+Down"] },
+            { "name": "Increase or decrease baseline shift (vertical text)", "keys": ["Alt+Shift+Right/Shift+Left"] },
+            { "name": "Increase or decrease baseline shift by five times (horizontal text)", "keys": ["Ctrl+Alt+Shift+Up/Shift+Down"] },
+            { "name": "Increase or decrease baseline shift by five times (vertical text)", "keys": ["Ctrl+Alt+Shift+Right/Shift+Left"] },
+            { "name": "Recompose all stories", "keys": ["Ctrl+Alt+Slash"] },
+            { "name": "Insert current page number", "keys": ["Ctrl+Alt+N"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigating through and selecting text",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move to right or left one word", "keys": ["Ctrl+Right/Ctrl+Left"] },
+            { "name": "Move to start or end of line", "keys": ["Home/End"] },
+            { "name": "Move to previous or next paragraph", "keys": ["Ctrl+Up/Ctrl+Down"] },
+            { "name": "Move to start or end of story", "keys": ["Ctrl+Home/Ctrl+End"] },
+            { "name": "Select one character right or left", "keys": ["Shift+Right/Shift+Left"] },
+            { "name": "Select one line above or below", "keys": ["Shift+Up/Shift+Down"] },
+            { "name": "Select start or end of line", "keys": ["Shift+Home/Shift+End"] },
+            { "name": "Select one paragraph before or after", "keys": ["Ctrl+Shift+Up/Shift+Down"] },
+            { "name": "Select current line", "keys": ["Ctrl+Shift+Backslash"] },
+            { "name": "Select start or end of story", "keys": ["Ctrl+Shift+Home/Shift+End"] },
+            { "name": "Select all in story", "keys": ["Ctrl+A"] },
+            { "name": "Select first/last frame", "keys": ["Ctrl+Alt+Shift+PageUp/Shift+PageDown"] },
+            { "name": "Select previous/next frame", "keys": ["Ctrl+Alt+PageUp/Alt+PageDown"] },
+            { "name": "Delete word in front of insertion point (Story Editor)", "keys": ["Ctrl+Backspace"] },
+            { "name": "Update missing font list", "keys": ["Ctrl+Alt+Shift+Slash"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Viewing documents and document workspaces",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Temporarily select Zoom In tool", "keys": ["Ctrl+Space"] },
+            { "name": "Temporarily select Zoom Out tool", "keys": ["Ctrl+Alt+Space"] },
+            { "name": "Zoom to 50%, 200%, or 400%", "keys": ["Ctrl+5"] },
+            { "name": "Redraw screen", "keys": ["Shift+F5"] },
+            { "name": "Open new default document", "keys": ["Ctrl+Alt+N"] },
+            { "name": "Switch between current and previous zoom levels", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Switch to next/previous document window", "keys": ["Ctrl+~/Shift+F6"] },
+            { "name": "Go back/forward to last-viewed page", "keys": ["Ctrl+PageUp/Ctrl+PageDown"] },
+            { "name": "Go to previous/next spread", "keys": ["Alt+PageUp/Alt+PageDown"] },
+            { "name": "Activate the Go To command", "keys": ["Ctrl+J"] },
+            { "name": "Fit selection in window", "keys": ["Ctrl+Alt+(+)"] },
+            { "name": "Display the entire object", "keys": ["Ctrl+Alt+(+)"] },
+            { "name": "Go to master page while \\ panel is closed", "keys": ["Ctrl+J"] },
+            { "name": "Cycle through units of measurement", "keys": ["Ctrl+Alt+Shift+U"] },
+            { "name": "Select all guides", "keys": ["Ctrl+Alt+G"] },
+            { "name": "Show information on installed plug‑ins and InDesign components", "keys": ["Ctrl+Help_>_About_Design"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Control panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle focus to/from Control panel", "keys": ["Ctrl+6"] },
+            { "name": "Toggle Character/Paragraph text attributes mode", "keys": ["Ctrl+Alt+7"] },
+            { "name": "Display the pop-up menu that has focus", "keys": ["Alt+Down"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Type panels and dialog boxes",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Justification dialog box", "keys": ["Ctrl+Alt+Shift+J"] },
+            { "name": "Open Paragraph Rules dialog box", "keys": ["Ctrl+Alt+J"] },
+            { "name": "Open Keep Options dialog box", "keys": ["Ctrl+Alt+K"] },
+            { "name": "Activate Character panel", "keys": ["Ctrl+T"] },
+            { "name": "Activate Paragraph panel", "keys": ["Ctrl+Alt+T"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Character and paragraph styles",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Justification dialog box", "keys": ["Ctrl+Alt+Shift+J"] },
+            { "name": "Open Paragraph Rules dialog box", "keys": ["Ctrl+Alt+J"] },
+            { "name": "Open Keep Options dialog box", "keys": ["Ctrl+Alt+K"] },
+            { "name": "Activate Character panel", "keys": ["Ctrl+T"] },
+            { "name": "Activate Paragraph panel", "keys": ["Ctrl+Alt+T"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tabs panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Activate Tabs panel", "keys": ["Ctrl+Shift+T"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pages panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Add new page after last page", "keys": ["Ctrl+Shift+P"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Separations Preview panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Turn on Overprint preview", "keys": ["Ctrl+Alt+Shift+Y"] },
+            { "name": "Show all plates", "keys": ["Ctrl+Alt+Shift+~"] },
+            { "name": "Show Cyan plate", "keys": ["Ctrl+Alt+Shift+1"] },
+            { "name": "Show Magenta plate", "keys": ["Ctrl+Alt+Shift+2"] },
+            { "name": "Show Yellow plate", "keys": ["Ctrl+Alt+Shift+3"] },
+            { "name": "Show Black plate", "keys": ["Ctrl+Alt+Shift+4"] },
+            { "name": "Show 1st Spot plate", "keys": ["Ctrl+Alt+Shift+5"] },
+            { "name": "Show 2nd Spot plate", "keys": ["Ctrl+Alt+Shift+6"] },
+            { "name": "Show 3rd Spot plate", "keys": ["Ctrl+Alt+Shift+7"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transform panel",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Apply value and copy object", "keys": ["Alt+Enter"] },
+            { "name": "Apply width, height, or scale value proportionally", "keys": ["Ctrl+Enter"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

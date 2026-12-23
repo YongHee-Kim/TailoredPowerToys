@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "PowerPoint", "exe": ["powerpnt.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New presentation", "keys": ["Ctrl+N"] },
+            { "name": "Open presentation", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Save", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste Special", "keys": ["Ctrl+Alt+V"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Insert hyperlink", "keys": ["Ctrl+K"] },
+            { "name": "Insert new comment", "keys": ["Ctrl+Alt+M"] },
+            { "name": "Close PowerPoint", "keys": ["Ctrl+Q"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slides",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Insert new slide", "keys": ["Ctrl+M"], "essential": true },
+            { "name": "Duplicate selected slide", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Next slide", "keys": ["PageDown"] },
+            { "name": "Previous slide", "keys": ["PageUp"] },
+            { "name": "Move slide up in order", "keys": ["Ctrl+Up"] },
+            { "name": "Move slide down in order", "keys": ["Ctrl+Down"] },
+            { "name": "Move slide to beginning", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Move slide to end", "keys": ["Ctrl+Shift+Down"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slide show and view",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Start slide show", "keys": ["F5"], "essential": true },
+            { "name": "Start Presenter view", "keys": ["Alt+F5"] },
+            { "name": "End slide show", "keys": ["Esc"] },
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Zoom to fit", "keys": ["Ctrl+Alt+O"] },
+            { "name": "Full screen", "keys": ["Ctrl+F1"] },
+            { "name": "Show or hide guides", "keys": ["Alt+F9"] },
+            { "name": "Show or hide grid", "keys": ["Shift+F9"] },
+            { "name": "Toggle Outline and Thumbnail views", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Cycle through panes", "keys": ["F6"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Objects",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select all objects", "keys": ["Ctrl+A"] },
+            { "name": "Duplicate selected object", "keys": ["Ctrl+D"] },
+            { "name": "Group selected objects", "keys": ["Ctrl+G"] },
+            { "name": "Ungroup selected group", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Regroup objects", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Send object back one position", "keys": ["Ctrl+Shift+["] },
+            { "name": "Send object forward one position", "keys": ["Ctrl+Shift+]"] },
+            { "name": "Rotate object clockwise 15 degrees", "keys": ["Alt+Right"] },
+            { "name": "Rotate object counterclockwise 15 degrees", "keys": ["Alt+Left"] },
+            { "name": "Copy object formatting", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Paste object formatting", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Copy animation painter", "keys": ["Alt+Shift+C"] },
+            { "name": "Paste animation painter", "keys": ["Alt+Shift+V"] },
+            { "name": "Play or pause media", "keys": ["Ctrl+Space"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Text editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Find", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Replace", "keys": ["Ctrl+H"] },
+            { "name": "Delete word to the left", "keys": ["Ctrl+Backspace"] },
+            { "name": "Delete word to the right", "keys": ["Ctrl+Delete"] },
+            { "name": "Move one word left", "keys": ["Ctrl+Left"] },
+            { "name": "Move one word right", "keys": ["Ctrl+Right"] },
+            { "name": "Move up one paragraph", "keys": ["Ctrl+Up"] },
+            { "name": "Move down one paragraph", "keys": ["Ctrl+Down"] },
+            { "name": "Beginning of text box", "keys": ["Ctrl+Home"] },
+            { "name": "End of text box", "keys": ["Ctrl+End"] },
+            { "name": "Select to end of word", "keys": ["Ctrl+Shift+Right"] },
+            { "name": "Select to beginning of word", "keys": ["Ctrl+Shift+Left"] },
+            { "name": "Select to end of paragraph", "keys": ["Ctrl+Shift+Down"] },
+            { "name": "Select to beginning of paragraph", "keys": ["Ctrl+Shift+Up"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Text formatting",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"], "essential": true },
+            { "name": "Italic", "keys": ["Ctrl+I"], "essential": true },
+            { "name": "Underline", "keys": ["Ctrl+U"], "essential": true },
+            { "name": "Open Font dialog", "keys": ["Ctrl+T"] },
+            { "name": "Change case", "keys": ["Shift+F3"] },
+            { "name": "Subscript", "keys": ["Ctrl+="] },
+            { "name": "Superscript", "keys": ["Ctrl+Shift+Plus"] },
+            { "name": "Remove manual character formatting", "keys": ["Ctrl+Space"] },
+            { "name": "Center paragraph", "keys": ["Ctrl+E"] },
+            { "name": "Justify paragraph", "keys": ["Ctrl+J"] },
+            { "name": "Left align paragraph", "keys": ["Ctrl+L"] },
+            { "name": "Right align paragraph", "keys": ["Ctrl+R"] },
+            { "name": "Promote paragraph", "keys": ["Alt+Shift+Left"] },
+            { "name": "Demote paragraph", "keys": ["Alt+Shift+Right"] },
+            { "name": "Move paragraph up", "keys": ["Alt+Shift+Up"] },
+            { "name": "Move paragraph down", "keys": ["Alt+Shift+Down"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tables",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move to next cell", "keys": ["Tab"] },
+            { "name": "Move to preceding cell", "keys": ["Shift+Tab"] },
+            { "name": "Insert tab in a cell", "keys": ["Ctrl+Tab"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

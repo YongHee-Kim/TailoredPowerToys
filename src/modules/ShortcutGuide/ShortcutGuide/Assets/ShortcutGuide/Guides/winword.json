@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Word", "exe": ["winword.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Frequently used",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New document", "keys": ["Ctrl+N"] },
+            { "name": "Open", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Save", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Close document", "keys": ["Ctrl+W"] },
+            { "name": "Print", "keys": ["Ctrl+P"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Paste text only", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Select all", "keys": ["Ctrl+A"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"], "essential": true },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Cancel a command", "keys": ["Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Delete one word to the left", "keys": ["Ctrl+Backspace"] },
+            { "name": "Delete one word to the right", "keys": ["Ctrl+Delete"] },
+            { "name": "Find", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Find and replace", "keys": ["Ctrl+H"] },
+            { "name": "Go to", "keys": ["Ctrl+G"] },
+            { "name": "Copy formatting", "keys": ["Ctrl+Alt+C"] },
+            { "name": "Paste formatting", "keys": ["Ctrl+Alt+V"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move one word to the left", "keys": ["Ctrl+Left"] },
+            { "name": "Move one word to the right", "keys": ["Ctrl+Right"] },
+            { "name": "Move up one paragraph", "keys": ["Ctrl+Up"] },
+            { "name": "Move down one paragraph", "keys": ["Ctrl+Down"] },
+            { "name": "Beginning of document", "keys": ["Ctrl+Home"] },
+            { "name": "End of document", "keys": ["Ctrl+End"] },
+            { "name": "Top of next page", "keys": ["Ctrl+PageDown"] },
+            { "name": "Top of previous page", "keys": ["Ctrl+PageUp"] },
+            { "name": "Previous revision", "keys": ["Shift+F5"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selection",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select word to the left", "keys": ["Ctrl+Shift+Left"] },
+            { "name": "Select word to the right", "keys": ["Ctrl+Shift+Right"] },
+            { "name": "Select to beginning of line", "keys": ["Shift+Home"] },
+            { "name": "Select to end of line", "keys": ["Shift+End"] },
+            { "name": "Select to beginning of paragraph", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Select to end of paragraph", "keys": ["Ctrl+Shift+Down"] },
+            { "name": "Select to beginning of document", "keys": ["Ctrl+Shift+Home"] },
+            { "name": "Select to end of document", "keys": ["Ctrl+Shift+End"] },
+            { "name": "Start extending the selection", "keys": ["F8"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Character formatting",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Bold", "keys": ["Ctrl+B"], "essential": true },
+            { "name": "Italic", "keys": ["Ctrl+I"], "essential": true },
+            { "name": "Underline", "keys": ["Ctrl+U"], "essential": true },
+            { "name": "Double underline", "keys": ["Ctrl+Shift+D"] },
+            { "name": "All uppercase", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Change case", "keys": ["Shift+F3"] },
+            { "name": "Font dialog box", "keys": ["Ctrl+D"] },
+            { "name": "Increase font size by 1 point", "keys": ["Ctrl+]"] },
+            { "name": "Decrease font size by 1 point", "keys": ["Ctrl+["] },
+            { "name": "Subscript", "keys": ["Ctrl+Shift+Minus"] },
+            { "name": "Superscript", "keys": ["Ctrl+Shift+Plus"] },
+            { "name": "Remove manual character formatting", "keys": ["Ctrl+Space"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paragraph formatting",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Center", "keys": ["Ctrl+E"] },
+            { "name": "Align left", "keys": ["Ctrl+L"] },
+            { "name": "Align right", "keys": ["Ctrl+R"] },
+            { "name": "Justify", "keys": ["Ctrl+J"] },
+            { "name": "Increase indent", "keys": ["Ctrl+M"] },
+            { "name": "Decrease indent", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Hanging indent", "keys": ["Ctrl+T"] },
+            { "name": "Remove paragraph formatting", "keys": ["Ctrl+Q"] },
+            { "name": "Apply Normal style", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Single line spacing", "keys": ["Ctrl+1"] },
+            { "name": "Double line spacing", "keys": ["Ctrl+2"] },
+            { "name": "1.5 line spacing", "keys": ["Ctrl+5"] },
+            { "name": "Apply Heading 1", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Apply Heading 2", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Apply Heading 3", "keys": ["Ctrl+Alt+3"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "View and zoom",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset zoom to 100%", "keys": ["Ctrl+0"] },
+            { "name": "Split the document window", "keys": ["Ctrl+Alt+S"] },
+            { "name": "Print preview", "keys": ["Ctrl+Alt+I"] },
+            { "name": "Show or hide nonprinting characters", "keys": ["Ctrl+Shift+8"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Insert",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Insert hyperlink", "keys": ["Ctrl+K"] },
+            { "name": "Insert page break", "keys": ["Ctrl+Enter"] },
+            { "name": "Insert line break", "keys": ["Shift+Enter"] },
+            { "name": "Insert column break", "keys": ["Ctrl+Shift+Enter"] },
+            { "name": "Insert non-breaking space", "keys": ["Ctrl+Shift+Space"] },
+            { "name": "Insert footnote", "keys": ["Ctrl+Alt+F"] },
+            { "name": "Insert endnote", "keys": ["Ctrl+Alt+D"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Review",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Insert comment", "keys": ["Ctrl+Alt+M"] },
+            { "name": "Turn Track Changes on or off", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Close the Reviewing pane", "keys": ["Alt+Shift+C"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tables",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move to next cell", "keys": ["Tab"] },
+            { "name": "Move to previous cell", "keys": ["Shift+Tab"] },
+            { "name": "First cell in the row", "keys": ["Alt+Home"] },
+            { "name": "Last cell in the row", "keys": ["Alt+End"] },
+            { "name": "First cell in the column", "keys": ["Alt+PageUp"] },
+            { "name": "Last cell in the column", "keys": ["Alt+PageDown"] },
+            { "name": "Insert tab character in a cell", "keys": ["Ctrl+Tab"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

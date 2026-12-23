@@ -5,6 +5,7 @@
 #include "JsonDoc.h"
 #include "Localization.h"
 #include "ModuleCatalog.h"
+#include "PanelLayout.h"
 #include "SettingsModel.h"
 #include "UpdaterModel.h"
 
@@ -222,20 +223,20 @@ namespace SettingsUIUnitTests
             Assert::IsTrue(easyMouseRow.kind == ShortcutRowKind::Enum);
             Assert::AreEqual(1, easyMouseRow.defaultIntValue);
             Assert::AreEqual(static_cast<size_t>(4), easyMouseRow.enumOptions.size());
-            Assert::AreEqual(std::string("CTRL+ALT+F1"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine1Shortcut").defaultChord));
-            Assert::AreEqual(std::string("CTRL+ALT+F2"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine2Shortcut").defaultChord));
-            Assert::AreEqual(std::string("CTRL+ALT+F3"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine3Shortcut").defaultChord));
-            Assert::AreEqual(std::string("CTRL+ALT+F4"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine4Shortcut").defaultChord));
+            Assert::AreEqual(std::string("Ctrl + Alt + F1"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine1Shortcut").defaultChord));
+            Assert::AreEqual(std::string("Ctrl + Alt + F2"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine2Shortcut").defaultChord));
+            Assert::AreEqual(std::string("Ctrl + Alt + F3"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine3Shortcut").defaultChord));
+            Assert::AreEqual(std::string("Ctrl + Alt + F4"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine4Shortcut").defaultChord));
             Assert::IsTrue(IsUnassigned(RequireRow(L"MouseWithoutBorders", L"CycleMachineShortcut").defaultChord));
             Assert::IsFalse(RequireRow(L"MouseWithoutBorders", L"CycleMachineShortcut").wrappedInValue);
             Assert::IsTrue(IsUnassigned(RequireRow(L"MouseWithoutBorders", L"Switch2AllPCShortcut").defaultChord));
-            Assert::AreEqual(std::string("WIN+CTRL+T"), ToDisplayString(RequireRow(L"AlwaysOnTop", L"hotkey").defaultChord));
-            Assert::AreEqual(std::string("WIN+CTRL+="), ToDisplayString(RequireRow(L"AlwaysOnTop", L"increase-opacity-hotkey").defaultChord));
-            Assert::AreEqual(std::string("WIN+CTRL+-"), ToDisplayString(RequireRow(L"AlwaysOnTop", L"decrease-opacity-hotkey").defaultChord));
-            Assert::AreEqual(std::string("WIN+SHIFT+/"), ToDisplayString(RequireRow(L"Shortcut Guide", L"open_shortcutguide").defaultChord));
-            Assert::AreEqual(std::string("ALT+`"), ToDisplayString(RequireRow(L"AltWindowCycle", L"next_window_shortcut").defaultChord));
-            Assert::AreEqual(std::string("ALT+SHIFT+`"), ToDisplayString(RequireRow(L"AltWindowCycle", L"previous_window_shortcut").defaultChord));
-            Assert::AreEqual(std::string("CTRL+SPACE"), ToDisplayString(RequireRow(L"Peek", L"ActivationShortcut").defaultChord));
+            Assert::AreEqual(std::string("Win + Ctrl + T"), ToDisplayString(RequireRow(L"AlwaysOnTop", L"hotkey").defaultChord));
+            Assert::AreEqual(std::string("Win + Ctrl + ="), ToDisplayString(RequireRow(L"AlwaysOnTop", L"increase-opacity-hotkey").defaultChord));
+            Assert::AreEqual(std::string("Win + Ctrl + -"), ToDisplayString(RequireRow(L"AlwaysOnTop", L"decrease-opacity-hotkey").defaultChord));
+            Assert::AreEqual(std::string("Win + Shift + /"), ToDisplayString(RequireRow(L"Shortcut Guide", L"open_shortcutguide").defaultChord));
+            Assert::AreEqual(std::string("Alt + `"), ToDisplayString(RequireRow(L"AltWindowCycle", L"next_window_shortcut").defaultChord));
+            Assert::AreEqual(std::string("Alt + Shift + `"), ToDisplayString(RequireRow(L"AltWindowCycle", L"previous_window_shortcut").defaultChord));
+            Assert::AreEqual(std::string("Ctrl + Space"), ToDisplayString(RequireRow(L"Peek", L"ActivationShortcut").defaultChord));
         }
     };
 
@@ -255,22 +256,25 @@ namespace SettingsUIUnitTests
             Assert::IsTrue(grid[15].empty());
         }
 
-        TEST_METHOD(SwapAndResetSlotsWorkAndRejectInvalidCalls)
+        TEST_METHOD(MoveGridSlotShiftsTheModulesInBetween)
         {
             GridSlots grid = BuildDefaultGridOrder();
-            Assert::IsFalse(SwapGridSlots(grid, -1, 0));
-            Assert::IsFalse(SwapGridSlots(grid, 0, 16));
-            Assert::IsFalse(SwapGridSlots(grid, 3, 3));
+            const GridSlots original = grid;
+            Assert::IsFalse(MoveGridSlot(grid, -1, 0));
+            Assert::IsFalse(MoveGridSlot(grid, 0, 16));
+            Assert::IsFalse(MoveGridSlot(grid, 3, 3));
+            Assert::IsTrue(grid == original);
 
-            Assert::IsTrue(SwapGridSlots(grid, 0, 15));
-            Assert::IsTrue(grid[0].empty());
-            Assert::AreEqual(L"AlwaysOnTop", grid[15].c_str());
+            // Down: 0 goes to 2, and 1 and 2 move up.
+            Assert::IsTrue(MoveGridSlot(grid, 0, 2));
+            Assert::AreEqual(original[1], grid[0]);
+            Assert::AreEqual(original[2], grid[1]);
+            Assert::AreEqual(original[0], grid[2]);
+            Assert::AreEqual(original[3], grid[3]);
 
-            Assert::IsFalse(ResetSlotToDefault(grid, L"UnknownModule"));
-            Assert::IsFalse(ResetSlotToDefault(grid, L"Awake")); // Already at default slot 3.
-            Assert::IsTrue(ResetSlotToDefault(grid, L"AlwaysOnTop"));
-            Assert::AreEqual(L"AlwaysOnTop", grid[0].c_str());
-            Assert::IsTrue(grid[15].empty());
+            // Up again restores the order.
+            Assert::IsTrue(MoveGridSlot(grid, 2, 0));
+            Assert::IsTrue(grid == original);
         }
 
         TEST_METHOD(NormalizeGridDropsUnknownDeduplicatesAndAppendsMissing)
@@ -307,11 +311,10 @@ namespace SettingsUIUnitTests
         {
             UiState input{};
             input.grid = BuildDefaultGridOrder();
-            Assert::IsTrue(SwapGridSlots(input.grid, 0, 14));
+            std::swap(input.grid[0], input.grid[14]);
             input.bootSplash = true;
             input.sound = false;
             input.volume = 140;           // Clamped to 100
-            input.leftPanelWidth = 200.0f; // Clamped to 320
 
             const std::string serialized = SerializeUiStateJson(input);
             Assert::IsFalse(HasUtf8Bom(serialized));
@@ -325,13 +328,11 @@ namespace SettingsUIUnitTests
             Assert::IsTrue(roundTripped.bootSplash);
             Assert::IsFalse(roundTripped.sound);
             Assert::AreEqual(100, roundTripped.volume);
-            Assert::AreEqual(320.0f, roundTripped.leftPanelWidth);
 
-            // Short array with non-string item & negative volume / excessive width.
+            // Short array with non-string item, negative volume, and a field from an older version.
             const UiState fromShort = ParseUiStateJson(R"({"grid":["ZoomIt", 42, "Bogus"],"volume":-5,"leftPanelWidth":900.5})");
             Assert::AreEqual(L"ZoomIt", fromShort.grid[0].c_str());
             Assert::AreEqual(0, fromShort.volume);
-            Assert::AreEqual(520.0f, fromShort.leftPanelWidth);
             Assert::AreEqual(false, fromShort.bootSplash);
             Assert::AreEqual(true, fromShort.sound);
 
@@ -355,7 +356,67 @@ namespace SettingsUIUnitTests
             const UiState fromBad = ParseUiStateJson("{bad");
             Assert::AreEqual(L"AlwaysOnTop", fromBad.grid[0].c_str());
             Assert::AreEqual(50, fromBad.volume);
-            Assert::AreEqual(420.0f, fromBad.leftPanelWidth);
+        }
+    };
+
+    TEST_CLASS(PanelLayoutTests)
+    {
+        static std::vector<Panel::FlowItem> Sections(std::initializer_list<int> rowCounts)
+        {
+            std::vector<Panel::FlowItem> items;
+            for (const int rows : rowCounts)
+            {
+                items.push_back({ .height = 30.0f, .gapBefore = 18.0f, .heading = true });
+                items.insert(items.end(), static_cast<size_t>(rows), { .height = 30.0f });
+            }
+            return items;
+        }
+
+    public:
+        TEST_METHOD(ColumnCountFollowsTheWidth)
+        {
+            Assert::AreEqual(1, Panel::CountColumns(100.0f, 290.0f, 28.0f));
+            Assert::AreEqual(1, Panel::CountColumns(607.0f, 290.0f, 28.0f));
+            Assert::AreEqual(2, Panel::CountColumns(608.0f, 290.0f, 28.0f));
+            Assert::AreEqual(3, Panel::CountColumns(926.0f, 290.0f, 28.0f));
+            Assert::AreEqual(3, Panel::CountColumns(5000.0f, 290.0f, 28.0f));
+        }
+
+        TEST_METHOD(ColumnsKeepOrderAndNeverEndWithAHeading)
+        {
+            const auto items = Sections({ 3, 2, 2, 1, 10, 1, 11, 2, 1 });
+            for (int columns = 1; columns <= 3; ++columns)
+            {
+                const Panel::Flow flow = Panel::FlowColumns(items, columns);
+                size_t next = 0;
+                for (size_t i = 0; i < flow.placements.size(); ++i)
+                {
+                    const Panel::FlowPlacement& placed = flow.placements[i];
+                    Assert::IsTrue(placed.column < columns);
+                    const bool lastInColumn = i + 1 == flow.placements.size() || flow.placements[i + 1].column != placed.column;
+                    Assert::IsFalse(items[placed.item].heading && lastInColumn);
+                    const bool firstInColumn = i == 0 || flow.placements[i - 1].column != placed.column;
+                    Assert::IsTrue(!firstInColumn || items[placed.item].heading);
+                    // A heading can come back at the top of a column. Everything else appears once, in order.
+                    if (placed.item == next)
+                    {
+                        ++next;
+                    }
+                    else
+                    {
+                        Assert::IsTrue(firstInColumn && items[placed.item].heading && placed.item < next);
+                    }
+                }
+                Assert::AreEqual(items.size(), next);
+            }
+        }
+
+        TEST_METHOD(ColumnsAreBalanced)
+        {
+            const Panel::Flow flow = Panel::FlowColumns(Sections({ 4, 4, 4 }), 3);
+            Assert::AreEqual(150.0f, flow.height);
+            Assert::AreEqual(static_cast<size_t>(15), flow.placements.size());
+            Assert::AreEqual(0.0f, Panel::FlowColumns({}, 3).height);
         }
     };
 
@@ -393,6 +454,17 @@ namespace SettingsUIUnitTests
             Assert::IsFalse(IsValidBinding(HotkeyChord{ true, false, false, false, 256U }));
         }
 
+        TEST_METHOD(KeyLabelsAreReadable)
+        {
+            Assert::AreEqual(std::string("Ctrl + Alt + Num 0"), ToDisplayString(HotkeyChord{ .ctrl = true, .alt = true, .code = 0x60U }));
+            Assert::AreEqual(std::string("Num 9"), VkCodeToKeyLabel(0x69U));
+            Assert::AreEqual(std::string("Num /"), VkCodeToKeyLabel(0x6FU));
+            Assert::AreEqual(std::string("Print Screen"), VkCodeToKeyLabel(0x2CU));
+            Assert::AreEqual(std::string("Volume Up"), VkCodeToKeyLabel(0xAFU));
+            // The name in the settings files doesn't change.
+            Assert::AreEqual(std::string("0x60"), VkCodeToKeyName(0x60U));
+        }
+
         TEST_METHOD(KeyNamesChipsAndDisplayStringsMatchSpec)
         {
             Assert::AreEqual(std::string("T"), VkCodeToKeyName(static_cast<uint32_t>('T')));
@@ -400,7 +472,10 @@ namespace SettingsUIUnitTests
             Assert::AreEqual(std::string("F1"), VkCodeToKeyName(0x70U));
             Assert::AreEqual(std::string("F24"), VkCodeToKeyName(0x87U));
             Assert::AreEqual(std::string("SPACE"), VkCodeToKeyName(0x20U));
+            Assert::AreEqual(std::string("Space"), VkCodeToKeyLabel(0x20U));
             Assert::AreEqual(std::string("PGUP"), VkCodeToKeyName(0x21U));
+            Assert::AreEqual(std::string("Page Up"), VkCodeToKeyLabel(0x21U));
+            Assert::AreEqual(std::string("F1"), VkCodeToKeyLabel(0x70U));
             Assert::AreEqual(std::string("PGDN"), VkCodeToKeyName(0x22U));
             Assert::AreEqual(std::string(";"), VkCodeToKeyName(0xBAU));
             Assert::AreEqual(std::string("="), VkCodeToKeyName(0xBBU));
@@ -419,13 +494,13 @@ namespace SettingsUIUnitTests
             const HotkeyChord chord{ true, true, false, false, static_cast<uint32_t>('T') };
             const auto chips = ToChips(chord);
             Assert::AreEqual(static_cast<size_t>(3), chips.size());
-            Assert::AreEqual(std::string("WIN"), chips[0]);
-            Assert::AreEqual(std::string("CTRL"), chips[1]);
+            Assert::AreEqual(std::string("Win"), chips[0]);
+            Assert::AreEqual(std::string("Ctrl"), chips[1]);
             Assert::AreEqual(std::string("T"), chips[2]);
-            Assert::AreEqual(std::string("WIN+CTRL+T"), ToDisplayString(chord));
+            Assert::AreEqual(std::string("Win + Ctrl + T"), ToDisplayString(chord));
 
             Assert::IsTrue(ToChips(HotkeyChord{}).empty());
-            Assert::AreEqual(std::string("\xE2\x80\x94 UNASSIGNED \xE2\x80\x94"), ToDisplayString(HotkeyChord{}));
+            Assert::IsTrue(ToDisplayString(HotkeyChord{}).empty());
         }
 
         TEST_METHOD(JsonRoundTripSupportsBareWrappedAndRejectsInvalid)
@@ -593,6 +668,57 @@ namespace SettingsUIUnitTests
             Assert::IsFalse(ReadModuleBoolProp(R"({"properties":{"use_legacy_press_win_key_behavior":123}})", sgBoolRow));
         }
 
+        TEST_METHOD(ResetModuleShortcutsRestoresEveryRowAndKeepsOtherSettings)
+        {
+            for (const ModuleDescriptor& mod : GetModuleCatalog())
+            {
+                const std::vector<size_t> indices = GetShortcutRowIndicesForModule(mod.settingsKey);
+                std::string json = R"({"name":"x","keepTop":7,"properties":{"unrelated":{"value":"keep-me"}}})";
+                for (const size_t index : indices)
+                {
+                    const ShortcutRowDescriptor& row = GetShortcutRows()[index];
+                    switch (row.kind)
+                    {
+                    case ShortcutRowKind::Chord:
+                        json = WriteModuleHotkeyInJson(json, mod.settingsKey, row, HotkeyChord{ true, true, true, true, 0x87U });
+                        Assert::IsFalse(ReadModuleHotkey(json, row) == row.defaultChord);
+                        break;
+                    case ShortcutRowKind::Enum:
+                        json = WriteModuleIntPropInJson(json, mod.settingsKey, row, row.defaultIntValue + 1);
+                        break;
+                    case ShortcutRowKind::Bool:
+                        json = WriteModuleBoolPropInJson(json, mod.settingsKey, row, !row.defaultBoolValue);
+                        break;
+                    }
+                }
+
+                const std::string reset = ResetModuleShortcutsInJson(json, mod.settingsKey);
+                for (const size_t index : indices)
+                {
+                    const ShortcutRowDescriptor& row = GetShortcutRows()[index];
+                    switch (row.kind)
+                    {
+                    case ShortcutRowKind::Chord:
+                        Assert::IsTrue(ReadModuleHotkey(reset, row) == row.defaultChord);
+                        break;
+                    case ShortcutRowKind::Enum:
+                        Assert::AreEqual(row.defaultIntValue, ReadModuleIntProp(reset, row));
+                        break;
+                    case ShortcutRowKind::Bool:
+                        Assert::AreEqual(row.defaultBoolValue, ReadModuleBoolProp(reset, row));
+                        break;
+                    }
+                }
+
+                JsonValue parsed;
+                Assert::IsTrue(ParseJsonDocument(reset, parsed));
+                Assert::IsNotNull(parsed.FindObjectField("keepTop"));
+                std::string kept;
+                Assert::IsTrue(parsed.FindAtPath({ "properties", "unrelated", "value" })->TryGetString(kept));
+                Assert::AreEqual(std::string("keep-me"), kept);
+            }
+        }
+
         TEST_METHOD(RunnerIpcBuildersEmitValidExpectedEnvelopes)
         {
             const std::string moduleSettings = R"({"name":"AlwaysOnTop","version":"1.0","properties":{"round-corners-enabled":{"value":true}}})";
@@ -618,10 +744,8 @@ namespace SettingsUIUnitTests
     TEST_CLASS(SettingsModelTests)
     {
     public:
-        TEST_METHOD(GridConstantsAreFourByFour)
+        TEST_METHOD(GridHasRoomForEveryModule)
         {
-            Assert::AreEqual(4, kGridRows);
-            Assert::AreEqual(4, kGridCols);
             Assert::AreEqual(16, kGridSlotCount);
             Assert::AreEqual(14, kModuleCount);
         }
@@ -961,6 +1085,14 @@ namespace SettingsUIUnitTests
                 hex);
 
             Assert::IsFalse(Updater::TryParseSha256Text("too-short-hash", hex));
+        }
+
+        TEST_METHOD(PlainReleaseNotesDropsMarkdownMarks)
+        {
+            Assert::AreEqual(
+                std::string("New modules\n- Peek: press Ctrl+Space, #1\n  a * b\n"),
+                Updater::PlainReleaseNotes("### New modules\r\n- **Peek**: press `Ctrl+Space`, #1\r\n  a * b\r\n"));
+            Assert::AreEqual(std::string(), Updater::PlainReleaseNotes(""));
         }
 
         TEST_METHOD(BuildSwapperScriptEscapesSingleQuotes)

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Teams", "exe": ["ms-teams.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Show keyboard shortcuts", "keys": ["Ctrl+."], "essential": true },
+            { "name": "Go to Search", "keys": ["Ctrl+E"], "essential": true },
+            { "name": "Open filter", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Start a new chat", "keys": ["Ctrl+N"] },
+            { "name": "Start a chat in a new window", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Open Settings", "keys": ["Ctrl+,"] },
+            { "name": "Open Help", "keys": ["F1"] },
+            { "name": "Close", "keys": ["Esc"] },
+            { "name": "Zoom in", "keys": ["Ctrl+="] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset zoom level", "keys": ["Ctrl+0"] },
+            { "name": "Go to a specific chat or channel", "keys": ["Ctrl+G"], "essential": true },
+            { "name": "Pin a window on top", "keys": ["Ctrl+Shift+T"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open 1st app on app bar", "keys": ["Ctrl+1"] },
+            { "name": "Open 2nd app on app bar", "keys": ["Ctrl+2"] },
+            { "name": "Open 3rd app on app bar", "keys": ["Ctrl+3"] },
+            { "name": "Move focus to chat or channel list", "keys": ["Ctrl+L"] },
+            { "name": "Move focus to message pane", "keys": ["Ctrl+M"] },
+            { "name": "Go to compose box", "keys": ["Ctrl+R"] },
+            { "name": "Go to previous section", "keys": ["Ctrl+Shift+F6"] },
+            { "name": "Go to next section", "keys": ["Ctrl+F6"] },
+            { "name": "Go back", "keys": ["Alt+Left"] },
+            { "name": "Go forward", "keys": ["Alt+Right"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Messaging",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Mark all as read", "keys": ["Shift+Esc"] },
+            { "name": "Jump to last read or newest message", "keys": ["Ctrl+J"] },
+            { "name": "Find in current chat or channel", "keys": ["Ctrl+F"] },
+            { "name": "Reply to the last message", "keys": ["Alt+Shift+R"] },
+            { "name": "React to the last message", "keys": ["Ctrl+Alt+R"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Compose",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Expand compose box", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Send message", "keys": ["Ctrl+Enter"] },
+            { "name": "Start new line", "keys": ["Shift+Enter"] },
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] },
+            { "name": "Strikethrough", "keys": ["Ctrl+Alt+X"] },
+            { "name": "Insert link", "keys": ["Ctrl+K"] },
+            { "name": "Insert inline code", "keys": ["Ctrl+Shift+C"] },
+            { "name": "Insert code block", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Mark message as important", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Apply Heading 1", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Apply Heading 2", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Apply Heading 3", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Attach file", "keys": ["Alt+Shift+O"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Meetings and calls",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle mute", "keys": ["Ctrl+Shift+M"], "essential": true },
+            { "name": "Temporarily unmute", "keys": ["Ctrl+Space"] },
+            { "name": "Raise or lower your hand", "keys": ["Ctrl+Shift+K"], "essential": true },
+            { "name": "Toggle video", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Accept video call", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Accept audio call", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Decline call", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Start audio call", "keys": ["Alt+Shift+A"] },
+            { "name": "Start video call", "keys": ["Alt+Shift+V"] },
+            { "name": "End call", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Schedule a meeting", "keys": ["Alt+N"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Visual Studio Code", "exe": ["code.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Show All Commands (Command Palette)", "keys": ["Ctrl+Shift+P F1"], "essential": true },
+            { "name": "Quick Open / Go to File", "keys": ["Ctrl+P"], "essential": true },
+            { "name": "New Window", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Close Window", "keys": ["Alt+F4"] },
+            { "name": "Open Settings", "keys": ["Ctrl+Comma"] },
+            { "name": "Open Keyboard Shortcuts", "keys": ["Ctrl+K Ctrl+S"] },
+            { "name": "Toggle Full Screen", "keys": ["F11"] },
+            { "name": "Toggle Zen Mode", "keys": ["Ctrl+K Z"] },
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Basic editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Cut line (empty selection)", "keys": ["Ctrl+X"] },
+            { "name": "Copy line (empty selection)", "keys": ["Ctrl+C"] },
+            { "name": "Paste", "keys": ["Ctrl+V"] },
+            { "name": "Delete Line", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Insert Line Below", "keys": ["Ctrl+Enter"] },
+            { "name": "Insert Line Above", "keys": ["Ctrl+Shift+Enter"] },
+            { "name": "Move Line Down", "keys": ["Alt+Down"] },
+            { "name": "Move Line Up", "keys": ["Alt+Up"] },
+            { "name": "Copy Line Down", "keys": ["Alt+Shift+Down"] },
+            { "name": "Copy Line Up", "keys": ["Alt+Shift+Up"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Y"] },
+            { "name": "Add Selection To Next Find Match", "keys": ["Ctrl+D"] },
+            { "name": "Select all occurrences of current selection", "keys": ["Ctrl+Shift+L"] },
+            { "name": "Insert Cursor Below", "keys": ["Ctrl+Alt+Down"] },
+            { "name": "Insert Cursor Above", "keys": ["Ctrl+Alt+Up"] },
+            { "name": "Toggle Line Comment", "keys": ["Ctrl+Slash"] },
+            { "name": "Toggle Block Comment", "keys": ["Alt+Shift+A"] },
+            { "name": "Indent Line", "keys": ["Ctrl+RightBracket"] },
+            { "name": "Outdent Line", "keys": ["Ctrl+LeftBracket"] },
+            { "name": "Find", "keys": ["Ctrl+F"] },
+            { "name": "Replace", "keys": ["Ctrl+H"] },
+            { "name": "Find Next", "keys": ["F3"] },
+            { "name": "Find Previous", "keys": ["Shift+F3"] },
+            { "name": "Toggle Word Wrap", "keys": ["Alt+Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rich languages editing",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Trigger Suggest", "keys": ["Ctrl+Space"] },
+            { "name": "Trigger Parameter Hints", "keys": ["Ctrl+Shift+Space"] },
+            { "name": "Format Document", "keys": ["Alt+Shift+F"] },
+            { "name": "Format Selection", "keys": ["Ctrl+K Ctrl+F"] },
+            { "name": "Go to Definition", "keys": ["F12"] },
+            { "name": "Show Hover", "keys": ["Ctrl+K Ctrl+I"] },
+            { "name": "Peek Definition", "keys": ["Alt+F12"] },
+            { "name": "Quick Fix", "keys": ["Ctrl+Period"] },
+            { "name": "Go to References", "keys": ["Shift+F12"] },
+            { "name": "Rename Symbol", "keys": ["F2"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Show All Symbols", "keys": ["Ctrl+T"] },
+            { "name": "Go to Line", "keys": ["Ctrl+G"] },
+            { "name": "Go to Symbol", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Show Problems", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Go to Next Error or Warning", "keys": ["F8"] },
+            { "name": "Go to Previous Error or Warning", "keys": ["Shift+F8"] },
+            { "name": "Go Back", "keys": ["Alt+Left"] },
+            { "name": "Go Forward", "keys": ["Alt+Right"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Editor and window management",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Close Editor", "keys": ["Ctrl+F4"] },
+            { "name": "Split Editor", "keys": ["Ctrl+Backslash"] },
+            { "name": "Focus into First Editor Group", "keys": ["Ctrl+1"] },
+            { "name": "Focus into Second Editor Group", "keys": ["Ctrl+2"] },
+            { "name": "Focus into Third Editor Group", "keys": ["Ctrl+3"] },
+            { "name": "Move Editor Left", "keys": ["Ctrl+Shift+PageUp"] },
+            { "name": "Move Editor Right", "keys": ["Ctrl+Shift+PageDown"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "File management",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New File", "keys": ["Ctrl+N"] },
+            { "name": "Open File", "keys": ["Ctrl+O"] },
+            { "name": "Save", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Close", "keys": ["Ctrl+W"] },
+            { "name": "Close All", "keys": ["Ctrl+K Ctrl+W"] },
+            { "name": "Reopen Closed Editor", "keys": ["Ctrl+Shift+T"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Display",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle Sidebar Visibility", "keys": ["Ctrl+B"] },
+            { "name": "Show Explorer / Toggle Focus", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Show Search", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Show Source Control", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Show Run", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Show Extensions", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Show Output", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Toggle Markdown Preview", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Toggle Integrated Terminal", "keys": ["Ctrl+Tilde"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Replace in Files", "keys": ["Ctrl+Shift+H"] },
+            { "name": "Toggle Search Details", "keys": ["Ctrl+Shift+J"] },
+            { "name": "Focus Next Search Result", "keys": ["F4"] },
+            { "name": "Focus Previous Search Result", "keys": ["Shift+F4"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chat and AI",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Chat view", "keys": ["Ctrl+Alt+I"] },
+            { "name": "Open chat in agent mode", "keys": ["Ctrl+Shift+I"] },
+            { "name": "Open editor inline chat", "keys": ["Ctrl+I"] },
+            { "name": "Open quick chat", "keys": ["Ctrl+Alt+Shift+L"] },
+            { "name": "New chat session", "keys": ["Ctrl+N"] },
+            { "name": "Accept inline suggestion", "keys": ["Tab"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Debug",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Toggle Breakpoint", "keys": ["F9"] },
+            { "name": "Start / Continue", "keys": ["F5"], "essential": true },
+            { "name": "Start without debugging", "keys": ["Ctrl+F5"] },
+            { "name": "Pause", "keys": ["F6"] },
+            { "name": "Step Into", "keys": ["F11"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Run Build Task", "keys": ["Ctrl+Shift+B"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -43,15 +43,8 @@ namespace SettingsGui
             const IconAccentInfo& accent,
             const ImVec2& pMin,
             const ImVec2& pMax,
-            bool isOn,
-            bool isInstalled) const;
-        void DrawModuleIcon(
-            ImDrawList* dl,
-            const ModuleDescriptor& desc,
-            const ImVec2& pMin,
-            const ImVec2& pMax,
-            bool isOn,
-            bool isInstalled) const;
+            const ImVec4& color,
+            float alpha) const;
 
     private:
         wil::com_ptr<ID3D11ShaderResourceView> m_srv;

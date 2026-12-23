@@ -71,7 +71,7 @@
   - Release all COM pointers before `CoUninitialize()`.
 
 ### 3. Dear ImGui UI & Win11 Windowing
-- Window chrome: Windows 11 rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND`), dark/light synced with `WindowsColors::is_dark_mode()` + `WM_SETTINGCHANGE`.
+- Colours, fonts and the light or dark scheme follow [visual-identity.md](visual-identity.md) (since 2026-12-23).
 - `io.IniFilename = nullptr; io.LogFilename = nullptr;` (never write `imgui.ini`!).
 - Font: `C:\Windows\Fonts\segoeui.ttf` scaled to DPI (ImGui default fallback).
 - Render loop: D3D11 (hardware with WARP fallback), `Present(1, 0)`, low-CPU `MsgWaitForMultipleObjects` idle loop (wake on Win32 messages, active burst frames after input/regex completion).

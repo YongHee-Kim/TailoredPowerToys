@@ -5,7 +5,7 @@
 
 #include <common/Display/dpi_aware.h>
 #include <common/logger/logger.h>
-#include <common/Themes/windows_colors.h>
+#include <common/Themes/overseer_dwrite.h>
 
 #include <algorithm>
 #include <cmath>
@@ -25,7 +25,7 @@ namespace ColorPickerUI
         constexpr float kRowHeightDip = 46.0f;
         constexpr float kRowGapDip = 8.0f;
 
-        constexpr DWORD kDwmwaUseImmersiveDarkMode = 20;
+        constexpr float kCornerDip = 2.0f;
 
         int DipToPx(float dip, UINT dpi) noexcept
         {
@@ -154,12 +154,8 @@ namespace ColorPickerUI
             return;
         }
 
-        m_isDark = WindowsColors::is_dark_mode();
-        const BOOL darkFlag = m_isDark ? TRUE : FALSE;
-        DwmSetWindowAttribute(m_hwnd, kDwmwaUseImmersiveDarkMode, &darkFlag, sizeof(darkFlag));
-
-        const DWORD cornerPref = DWMWCP_ROUND;
-        DwmSetWindowAttribute(m_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &cornerPref, sizeof(cornerPref));
+        Overseer::Refresh(); // The window may have been hidden and missed a change.
+        Overseer::ApplyWindowChrome(m_hwnd);
     }
 
     void EditorWindow::SetState(
@@ -252,10 +248,14 @@ namespace ColorPickerUI
             m_renderTarget->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::White), m_brush.put());
         }
 
-        auto makeFormat = [&](wil::com_ptr<IDWriteTextFormat>& slot, const wchar_t* family, float size, DWRITE_FONT_WEIGHT weight, DWRITE_TEXT_ALIGNMENT align = DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT valign = DWRITE_PARAGRAPH_ALIGNMENT_CENTER) {
+        if (!m_fonts)
+        {
+            m_fonts = Overseer::LoadFontCollection(m_dwriteFactory, m_instance);
+        }
+        auto makeFormat = [&](wil::com_ptr<IDWriteTextFormat>& slot, const wchar_t* family, float size, DWRITE_TEXT_ALIGNMENT align = DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT valign = DWRITE_PARAGRAPH_ALIGNMENT_CENTER) {
             if (!slot)
             {
-                m_dwriteFactory->CreateTextFormat(family, nullptr, weight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, size, L"en-US", slot.put());
+                m_dwriteFactory->CreateTextFormat(family, m_fonts.get(), DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, size, L"en-US", slot.put());
                 if (slot)
                 {
                     slot->SetTextAlignment(align);
@@ -265,13 +265,11 @@ namespace ColorPickerUI
             }
         };
 
-        makeFormat(m_headingFormat, L"Segoe UI Variable Display", 20.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD);
-        makeFormat(m_sectionFormat, L"Segoe UI Variable Text", 10.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD);
-        makeFormat(m_bodyFormat, L"Segoe UI Variable Text", 13.0f, DWRITE_FONT_WEIGHT_NORMAL);
-        makeFormat(m_monoFormat, L"Consolas", 13.0f, DWRITE_FONT_WEIGHT_NORMAL);
-        makeFormat(m_buttonFormat, L"Segoe UI Variable Text", 12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_CENTER);
-        makeFormat(m_badgeFormat, L"Segoe UI Variable Text", 11.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD);
-        makeFormat(m_smallFormat, L"Segoe UI Variable Text", 11.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_TRAILING);
+        makeFormat(m_headingFormat, Overseer::kDisplayFace, 24.0f);
+        makeFormat(m_sectionFormat, Overseer::kDisplayFace, 21.0f);
+        makeFormat(m_bodyFormat, Overseer::kBodyFace, 15.0f);
+        makeFormat(m_buttonFormat, Overseer::kBodyFace, 15.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
+        makeFormat(m_smallFormat, Overseer::kBodyFace, 14.0f, DWRITE_TEXT_ALIGNMENT_TRAILING);
     }
 
     void EditorWindow::ReleaseRenderResources() noexcept
@@ -297,16 +295,15 @@ namespace ColorPickerUI
         const float w = size.width;
         const float h = size.height;
 
-        // Windows 11 dark/light Fluent palette
-        const D2D1_COLOR_F bg = m_isDark ? D2D1::ColorF(0.118f, 0.118f, 0.125f, 1.0f) : D2D1::ColorF(0.955f, 0.960f, 0.972f, 1.0f);
-        const D2D1_COLOR_F cardBg = m_isDark ? D2D1::ColorF(0.165f, 0.165f, 0.178f, 1.0f) : D2D1::ColorF(1.0f, 1.0f, 1.0f, 1.0f);
-        const D2D1_COLOR_F cardHover = m_isDark ? D2D1::ColorF(0.215f, 0.215f, 0.232f, 1.0f) : D2D1::ColorF(0.935f, 0.942f, 0.958f, 1.0f);
-        const D2D1_COLOR_F border = m_isDark ? D2D1::ColorF(0.255f, 0.255f, 0.278f, 1.0f) : D2D1::ColorF(0.840f, 0.850f, 0.875f, 1.0f);
-        const D2D1_COLOR_F textPrimary = m_isDark ? D2D1::ColorF(0.96f, 0.96f, 0.98f, 1.0f) : D2D1::ColorF(0.10f, 0.10f, 0.13f, 1.0f);
-        const D2D1_COLOR_F textMuted = m_isDark ? D2D1::ColorF(0.65f, 0.65f, 0.70f, 1.0f) : D2D1::ColorF(0.42f, 0.43f, 0.48f, 1.0f);
-        const D2D1_COLOR_F accent = D2D1::ColorF(0.00f, 0.47f, 0.83f, 1.0f);
-        const D2D1_COLOR_F accentHover = D2D1::ColorF(0.08f, 0.54f, 0.90f, 1.0f);
-        const D2D1_COLOR_F copiedBg = m_isDark ? D2D1::ColorF(0.16f, 0.44f, 0.28f, 1.0f) : D2D1::ColorF(0.12f, 0.55f, 0.30f, 1.0f);
+        const Overseer::Palette& palette = Overseer::Current();
+        const D2D1_COLOR_F bg = D2D1::ColorF(palette.bgVoid);
+        const D2D1_COLOR_F cardBg = D2D1::ColorF(palette.bgPanel);
+        const D2D1_COLOR_F buttonBg = D2D1::ColorF(palette.bgRaised);
+        const D2D1_COLOR_F buttonHover = D2D1::ColorF(palette.lineDim);
+        const D2D1_COLOR_F border = D2D1::ColorF(palette.lineDim);
+        const D2D1_COLOR_F textPrimary = D2D1::ColorF(palette.fgHot);
+        const D2D1_COLOR_F textMuted = D2D1::ColorF(palette.fgMid);
+        const D2D1_COLOR_F heading = D2D1::ColorF(palette.fgPrimary);
 
         m_hitTargets.clear();
 
@@ -319,7 +316,7 @@ namespace ColorPickerUI
         // 1. Top bar: Pick Color + Edit settings.json
         const float btnH = 36.0f;
         const float pickBtnW = 124.0f;
-        const float settingsBtnW = 148.0f;
+        const float settingsBtnW = 172.0f;
         const D2D1_RECT_F pickRect = D2D1::RectF(kMarginDip, y, kMarginDip + pickBtnW, y + btnH);
         const D2D1_RECT_F settingsRect = D2D1::RectF(kMarginDip + contentW - settingsBtnW, y, kMarginDip + contentW, y + btnH);
 
@@ -329,19 +326,21 @@ namespace ColorPickerUI
         m_hitTargets.push_back(settingsTarget);
 
         const bool pickHovered = m_hoveredTarget.has_value() && m_hoveredTarget->kind == HitKind::PickButton;
-        m_brush->SetColor(pickHovered ? accentHover : accent);
-        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(pickRect, 6.0f, 6.0f), m_brush.get());
+        m_brush->SetColor(D2D1::ColorF(pickHovered ? palette.accentHover : palette.accentFill));
+        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(pickRect, kCornerDip, kCornerDip), m_brush.get());
+        m_brush->SetColor(D2D1::ColorF(palette.accentEdge));
+        m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(pickRect, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
         if (m_buttonFormat)
         {
-            m_brush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 1.0f));
-            m_renderTarget->DrawTextW(L"Pick Color", 10, m_buttonFormat.get(), pickRect, m_brush.get());
+            m_brush->SetColor(D2D1::ColorF(palette.onAccent));
+            m_renderTarget->DrawTextW(L"Pick color", 10, m_buttonFormat.get(), pickRect, m_brush.get());
         }
 
         const bool settingsHovered = m_hoveredTarget.has_value() && m_hoveredTarget->kind == HitKind::SettingsButton;
-        m_brush->SetColor(settingsHovered ? cardHover : cardBg);
-        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(settingsRect, 6.0f, 6.0f), m_brush.get());
+        m_brush->SetColor(settingsHovered ? buttonHover : buttonBg);
+        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(settingsRect, kCornerDip, kCornerDip), m_brush.get());
         m_brush->SetColor(border);
-        m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(settingsRect, 6.0f, 6.0f), m_brush.get(), 1.0f);
+        m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(settingsRect, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
         if (m_buttonFormat)
         {
             m_brush->SetColor(textPrimary);
@@ -353,15 +352,15 @@ namespace ColorPickerUI
         // 2. History strip
         if (m_sectionFormat)
         {
-            m_brush->SetColor(textMuted);
-            m_renderTarget->DrawTextW(L"HISTORY", 7, m_sectionFormat.get(), D2D1::RectF(kMarginDip, y, kMarginDip + 120.0f, y + 16.0f), m_brush.get());
+            m_brush->SetColor(heading);
+            m_renderTarget->DrawTextW(L"History", 7, m_sectionFormat.get(), D2D1::RectF(kMarginDip, y, kMarginDip + 120.0f, y + 24.0f), m_brush.get());
         }
         if (m_smallFormat && !m_history.empty())
         {
             m_brush->SetColor(textMuted);
-            m_renderTarget->DrawTextW(L"Right-click to remove", 21, m_smallFormat.get(), D2D1::RectF(kMarginDip + 120.0f, y, kMarginDip + contentW, y + 16.0f), m_brush.get());
+            m_renderTarget->DrawTextW(L"Right-click to remove", 21, m_smallFormat.get(), D2D1::RectF(kMarginDip + 120.0f, y, kMarginDip + contentW, y + 24.0f), m_brush.get());
         }
-        y += 22.0f;
+        y += 30.0f;
 
         constexpr float swatchSize = 28.0f;
         constexpr float swatchGap = 6.0f;
@@ -371,9 +370,9 @@ namespace ColorPickerUI
         {
             m_brush->SetColor(cardBg);
             const D2D1_RECT_F emptyRect = D2D1::RectF(kMarginDip, y, kMarginDip + contentW, y + swatchSize);
-            m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(emptyRect, 6.0f, 6.0f), m_brush.get());
+            m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(emptyRect, kCornerDip, kCornerDip), m_brush.get());
             m_brush->SetColor(border);
-            m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(emptyRect, 6.0f, 6.0f), m_brush.get(), 1.0f);
+            m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(emptyRect, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
             if (m_bodyFormat)
             {
                 m_brush->SetColor(textMuted);
@@ -390,12 +389,12 @@ namespace ColorPickerUI
                 m_hitTargets.push_back(HitTarget{ sRect, HitKind::HistorySwatch, i });
 
                 m_brush->SetColor(ToD2D(m_history[i]));
-                m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(sRect, 5.0f, 5.0f), m_brush.get());
+                m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(sRect, kCornerDip, kCornerDip), m_brush.get());
 
                 const bool isSelected = (m_history[i] == m_activeColor);
                 const bool isHovered = m_hoveredTarget.has_value() && m_hoveredTarget->kind == HitKind::HistorySwatch && m_hoveredTarget->index == i;
                 m_brush->SetColor((isSelected || isHovered) ? textPrimary : border);
-                m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(sRect, 5.0f, 5.0f), m_brush.get(), isSelected ? 2.0f : 1.0f);
+                m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(sRect, kCornerDip, kCornerDip), m_brush.get(), isSelected ? 2.0f : 1.0f);
             }
         }
 
@@ -405,17 +404,17 @@ namespace ColorPickerUI
         const float previewCardH = 148.0f;
         const D2D1_RECT_F previewCard = D2D1::RectF(kMarginDip, y, kMarginDip + contentW, y + previewCardH);
         m_brush->SetColor(cardBg);
-        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(previewCard, 10.0f, 10.0f), m_brush.get());
+        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(previewCard, kCornerDip, kCornerDip), m_brush.get());
         m_brush->SetColor(border);
-        m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(previewCard, 10.0f, 10.0f), m_brush.get(), 1.0f);
+        m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(previewCard, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
 
         const float pad = 14.0f;
         const float bigSwatchSize = 72.0f;
         const D2D1_RECT_F bigSwatch = D2D1::RectF(previewCard.left + pad, previewCard.top + pad, previewCard.left + pad + bigSwatchSize, previewCard.top + pad + bigSwatchSize);
         m_brush->SetColor(ToD2D(m_activeColor));
-        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(bigSwatch, 8.0f, 8.0f), m_brush.get());
+        m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(bigSwatch, kCornerDip, kCornerDip), m_brush.get());
         m_brush->SetColor(border);
-        m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(bigSwatch, 8.0f, 8.0f), m_brush.get(), 1.0f);
+        m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(bigSwatch, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
 
         const float infoX = bigSwatch.right + 16.0f;
         const std::wstring colorName = Utf8ToWide(ColorPickerCore::GetColorName(m_activeColor));
@@ -427,10 +426,10 @@ namespace ColorPickerUI
             m_brush->SetColor(textPrimary);
             m_renderTarget->DrawTextW(colorName.c_str(), static_cast<UINT32>(colorName.size()), m_headingFormat.get(), D2D1::RectF(infoX, bigSwatch.top + 4.0f, previewCard.right - pad, bigSwatch.top + 32.0f), m_brush.get());
         }
-        if (m_monoFormat)
+        if (m_bodyFormat)
         {
             m_brush->SetColor(textPrimary);
-            m_renderTarget->DrawTextW(hexLabel.c_str(), static_cast<UINT32>(hexLabel.size()), m_monoFormat.get(), D2D1::RectF(infoX, bigSwatch.top + 34.0f, previewCard.right - pad, bigSwatch.top + 54.0f), m_brush.get());
+            m_renderTarget->DrawTextW(hexLabel.c_str(), static_cast<UINT32>(hexLabel.size()), m_bodyFormat.get(), D2D1::RectF(infoX, bigSwatch.top + 34.0f, previewCard.right - pad, bigSwatch.top + 54.0f), m_brush.get());
         }
         if (m_bodyFormat)
         {
@@ -452,19 +451,19 @@ namespace ColorPickerUI
             m_hitTargets.push_back(HitTarget{ sRect, HitKind::ShadeSwatch, i });
 
             m_brush->SetColor(ToD2D(shades[i]));
-            m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(sRect, 5.0f, 5.0f), m_brush.get());
+            m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(sRect, kCornerDip, kCornerDip), m_brush.get());
 
             const bool isCenter = (i == shades.size() / 2);
             const bool isHovered = m_hoveredTarget.has_value() && m_hoveredTarget->kind == HitKind::ShadeSwatch && m_hoveredTarget->index == i;
             if (isCenter || isHovered)
             {
                 m_brush->SetColor(ContrastRingColor(shades[i]));
-                m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(sRect.left + 1.5f, sRect.top + 1.5f, sRect.right - 1.5f, sRect.bottom - 1.5f), 4.0f, 4.0f), m_brush.get(), isCenter ? 2.0f : 1.5f);
+                m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(sRect.left + 1.5f, sRect.top + 1.5f, sRect.right - 1.5f, sRect.bottom - 1.5f), kCornerDip, kCornerDip), m_brush.get(), isCenter ? 2.0f : 1.5f);
             }
             else
             {
                 m_brush->SetColor(border);
-                m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(sRect, 5.0f, 5.0f), m_brush.get(), 1.0f);
+                m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(sRect, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
             }
         }
 
@@ -473,10 +472,10 @@ namespace ColorPickerUI
         // 4. Enabled formats list
         if (m_sectionFormat)
         {
-            m_brush->SetColor(textMuted);
-            m_renderTarget->DrawTextW(L"FORMATS", 7, m_sectionFormat.get(), D2D1::RectF(kMarginDip, y, kMarginDip + 120.0f, y + 16.0f), m_brush.get());
+            m_brush->SetColor(heading);
+            m_renderTarget->DrawTextW(L"Formats", 7, m_sectionFormat.get(), D2D1::RectF(kMarginDip, y, kMarginDip + 120.0f, y + 24.0f), m_brush.get());
         }
-        y += 22.0f;
+        y += 30.0f;
 
         m_listClipRect = D2D1::RectF(kMarginDip, y, kMarginDip + contentW, std::max(y + 10.0f, h - kMarginDip));
         const float viewportH = m_listClipRect.bottom - m_listClipRect.top;
@@ -494,7 +493,7 @@ namespace ColorPickerUI
             if (m_bodyFormat)
             {
                 m_brush->SetColor(textMuted);
-                m_renderTarget->DrawTextW(L"No formats enabled in settings.json", 35, m_bodyFormat.get(), D2D1::RectF(kMarginDip, y, kMarginDip + contentW, y + 32.0f), m_brush.get());
+                m_renderTarget->DrawTextW(L"No formats are turned on", 24, m_bodyFormat.get(), D2D1::RectF(kMarginDip, y, kMarginDip + contentW, y + 32.0f), m_brush.get());
             }
         }
         else
@@ -509,15 +508,15 @@ namespace ColorPickerUI
                 if (rowRect.bottom >= m_listClipRect.top && rowRect.top <= m_listClipRect.bottom)
                 {
                     m_brush->SetColor(cardBg);
-                    m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(rowRect, 7.0f, 7.0f), m_brush.get());
+                    m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(rowRect, kCornerDip, kCornerDip), m_brush.get());
                     m_brush->SetColor(border);
-                    m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(rowRect, 7.0f, 7.0f), m_brush.get(), 1.0f);
+                    m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(rowRect, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
 
                     const std::wstring nameW = Utf8ToWide(m_visibleFormats[i].name);
-                    if (m_badgeFormat)
+                    if (m_bodyFormat)
                     {
                         m_brush->SetColor(textMuted);
-                        m_renderTarget->DrawTextW(nameW.c_str(), static_cast<UINT32>(nameW.size()), m_badgeFormat.get(), D2D1::RectF(rowRect.left + 12.0f, rowRect.top, rowRect.left + 84.0f, rowRect.bottom), m_brush.get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                        m_renderTarget->DrawTextW(nameW.c_str(), static_cast<UINT32>(nameW.size()), m_bodyFormat.get(), D2D1::RectF(rowRect.left + 12.0f, rowRect.top, rowRect.left + 84.0f, rowRect.bottom), m_brush.get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
                     }
 
                     const std::wstring valW = ColorPickerCore::FormatColorW(m_activeColor, m_visibleFormats[i].format);
@@ -529,10 +528,10 @@ namespace ColorPickerUI
                         rowRect.right - 8.0f,
                         rowRect.top + ((kRowHeightDip + copyBtnH) * 0.5f));
 
-                    if (m_monoFormat)
+                    if (m_bodyFormat)
                     {
                         m_brush->SetColor(textPrimary);
-                        m_renderTarget->DrawTextW(valW.c_str(), static_cast<UINT32>(valW.size()), m_monoFormat.get(), D2D1::RectF(rowRect.left + 88.0f, rowRect.top, copyRect.left - 8.0f, rowRect.bottom), m_brush.get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                        m_renderTarget->DrawTextW(valW.c_str(), static_cast<UINT32>(valW.size()), m_bodyFormat.get(), D2D1::RectF(rowRect.left + 88.0f, rowRect.top, copyRect.left - 8.0f, rowRect.bottom), m_brush.get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
                     }
 
                     // Register hit target clamped to visible clip rect so offscreen rows aren't clickable.
@@ -546,12 +545,14 @@ namespace ColorPickerUI
 
                     const bool isCopied = (m_copiedFormatIndex.has_value() && *m_copiedFormatIndex == i);
                     const bool isHovered = m_hoveredTarget.has_value() && m_hoveredTarget->kind == HitKind::CopyButton && m_hoveredTarget->index == i;
-                    m_brush->SetColor(isCopied ? copiedBg : (isHovered ? accentHover : (m_isDark ? D2D1::ColorF(0.24f, 0.24f, 0.27f, 1.0f) : D2D1::ColorF(0.91f, 0.92f, 0.94f, 1.0f))));
-                    m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(copyRect, 5.0f, 5.0f), m_brush.get());
+                    m_brush->SetColor(isHovered && !isCopied ? buttonHover : buttonBg);
+                    m_renderTarget->FillRoundedRectangle(D2D1::RoundedRect(copyRect, kCornerDip, kCornerDip), m_brush.get());
+                    m_brush->SetColor(isCopied ? heading : border);
+                    m_renderTarget->DrawRoundedRectangle(D2D1::RoundedRect(copyRect, kCornerDip, kCornerDip), m_brush.get(), 1.0f);
                     if (m_buttonFormat)
                     {
-                        const wchar_t* label = isCopied ? L"Copied!" : L"Copy";
-                        m_brush->SetColor((isCopied || isHovered) ? D2D1::ColorF(1.0f, 1.0f, 1.0f, 1.0f) : textPrimary);
+                        const wchar_t* label = isCopied ? L"Copied" : L"Copy";
+                        m_brush->SetColor(isCopied ? heading : textPrimary);
                         m_renderTarget->DrawTextW(label, static_cast<UINT32>(wcslen(label)), m_buttonFormat.get(), copyRect, m_brush.get());
                     }
                 }
@@ -723,6 +724,11 @@ namespace ColorPickerUI
             return DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
+        if (Overseer::OnWindowMessage(hwnd, msg, wParam))
+        {
+            InvalidateRect(hwnd, nullptr, FALSE);
+        }
+
         switch (msg)
         {
         case WM_GETMINMAXINFO:
@@ -760,10 +766,6 @@ namespace ColorPickerUI
             InvalidateRect(hwnd, nullptr, FALSE);
             return 0;
         }
-        case WM_SETTINGCHANGE:
-            self->ApplyThemeAttributes();
-            InvalidateRect(hwnd, nullptr, FALSE);
-            return 0;
         case WM_PAINT:
         {
             PAINTSTRUCT ps{};
@@ -772,6 +774,18 @@ namespace ColorPickerUI
             EndPaint(hwnd, &ps);
             return 0;
         }
+        case WM_KEYDOWN:
+            if (wParam == VK_ESCAPE)
+            {
+                PostMessageW(hwnd, WM_CLOSE, 0, 0);
+                return 0;
+            }
+            if (wParam == VK_RETURN && self->m_callbacks.onPickColor)
+            {
+                self->m_callbacks.onPickColor();
+                return 0;
+            }
+            return DefWindowProcW(hwnd, msg, wParam, lParam);
         case WM_LBUTTONDOWN:
             self->HandleLeftClick(PxToDip(GET_X_LPARAM(lParam), self->m_dpi), PxToDip(GET_Y_LPARAM(lParam), self->m_dpi));
             return 0;

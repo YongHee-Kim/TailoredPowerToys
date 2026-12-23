@@ -186,7 +186,7 @@ Foreach-Object {
 
 # Write to header file if the content has changed or if the file doesnt exist
 try {
-    if (!(Test-Path -Path $generatedFilesFolder\$generatedHeaderFileName) -or (($headerFileContent + "`r`n") -ne (Get-Content $generatedFilesFolder\$generatedHeaderFileName -Raw))) {
+    if (!(Test-Path -Path $generatedFilesFolder\$generatedHeaderFileName) -or (($headerFileContent + "`r`n") -cne (Get-Content $generatedFilesFolder\$generatedHeaderFileName -Raw))) {
         Set-Content -Path $generatedFilesFolder\$generatedHeaderFileName -Value $headerFileContent
     }
     else {
@@ -200,7 +200,7 @@ catch {
 
 # Write to rc file if the content has changed or if the file doesnt exist
 try {
-    if (!(Test-Path -Path $generatedFilesFolder\$generatedRCFileName) -or (($rcFileContent + "`r`n") -ne (Get-Content $generatedFilesFolder\$generatedRCFileName -Raw))) {
+    if (!(Test-Path -Path $generatedFilesFolder\$generatedRCFileName) -or (($rcFileContent + "`r`n") -cne (Get-Content $generatedFilesFolder\$generatedRCFileName -Raw))) {
         Set-Content -Path $generatedFilesFolder\$generatedRCFileName -Value $rcFileContent -Encoding unicode
     }
     else {    

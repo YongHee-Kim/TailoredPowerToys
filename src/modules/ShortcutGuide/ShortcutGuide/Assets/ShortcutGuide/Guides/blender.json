@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Blender", "exe": ["blender.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open file", "keys": ["Ctrl+O"], "essential": true },
+            { "name": "Save file", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save As", "keys": ["Ctrl+Shift+S"] },
+            { "name": "New file", "keys": ["Ctrl+N"] },
+            { "name": "Quit Blender", "keys": ["Ctrl+Q"] },
+            { "name": "Undo", "keys": ["Ctrl+Z"] },
+            { "name": "Redo", "keys": ["Ctrl+Shift+Z"] },
+            { "name": "Search menu (operator search)", "keys": ["F3"], "essential": true },
+            { "name": "Toggle fullscreen window", "keys": ["Ctrl+Space"] },
+            { "name": "Save user preferences", "keys": ["Ctrl+U"] },
+            { "name": "Toggle Edit Mode", "keys": ["Tab"] },
+            { "name": "Toggle quad view", "keys": ["Ctrl+Alt+Q"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Editor switching",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "3D Viewport", "keys": ["Shift+F5"] },
+            { "name": "Image Editor", "keys": ["Shift+F10"] },
+            { "name": "UV Editor", "keys": ["Shift+F10"] },
+            { "name": "Shader Editor", "keys": ["Shift+F3"] },
+            { "name": "Compositor", "keys": ["Shift+F3"] },
+            { "name": "Outliner", "keys": ["Shift+F9"] },
+            { "name": "Properties", "keys": ["Shift+F7"] },
+            { "name": "Text Editor", "keys": ["Shift+F11"] },
+            { "name": "Timeline", "keys": ["Shift+F12"] },
+            { "name": "Python Console", "keys": ["Shift+F4"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selection (3D Viewport)",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select all / deselect all (toggle)", "keys": ["A"] },
+            { "name": "Deselect all", "keys": ["Alt+A"] },
+            { "name": "Invert selection", "keys": ["Ctrl+I"] },
+            { "name": "Box select", "keys": ["B"] },
+            { "name": "Circle select", "keys": ["C"] },
+            { "name": "Lasso select", "keys": ["Ctrl+drag"] },
+            { "name": "Select linked under cursor", "keys": ["L"] },
+            { "name": "Select linked", "keys": ["Ctrl+L"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Object mode",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Add menu", "keys": ["Shift+A"] },
+            { "name": "Duplicate", "keys": ["Shift+D"] },
+            { "name": "Duplicate linked", "keys": ["Alt+D"] },
+            { "name": "Move (grab)", "keys": ["G"] },
+            { "name": "Rotate", "keys": ["R"] },
+            { "name": "Scale", "keys": ["S"] },
+            { "name": "Apply transformation", "keys": ["Ctrl+A"] },
+            { "name": "Clear location", "keys": ["Alt+G"] },
+            { "name": "Clear rotation", "keys": ["Alt+R"] },
+            { "name": "Clear scale", "keys": ["Alt+S"] },
+            { "name": "Parent", "keys": ["Ctrl+P"] },
+            { "name": "Clear parent", "keys": ["Alt+P"] },
+            { "name": "Join", "keys": ["Ctrl+J"] },
+            { "name": "Move to collection", "keys": ["M"] },
+            { "name": "Hide selected", "keys": ["H"] },
+            { "name": "Hide unselected", "keys": ["Shift+H"] },
+            { "name": "Reveal hidden", "keys": ["Alt+H"] },
+            { "name": "Delete selected", "keys": ["X"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit mode (mesh)",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Vertex select mode", "keys": ["1"] },
+            { "name": "Edge select mode", "keys": ["2"] },
+            { "name": "Face select mode", "keys": ["3"] },
+            { "name": "Extrude region", "keys": ["E"] },
+            { "name": "Inset faces", "keys": ["I"] },
+            { "name": "Bevel", "keys": ["Ctrl+B"] },
+            { "name": "Loop cut", "keys": ["Ctrl+R"] },
+            { "name": "Knife tool", "keys": ["K"] },
+            { "name": "Subdivide", "keys": ["Right-click_menu"] },
+            { "name": "Merge vertices menu", "keys": ["M"] },
+            { "name": "Separate selection", "keys": ["P"] },
+            { "name": "Fill", "keys": ["F"] },
+            { "name": "Toggle proportional editing", "keys": ["O"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Viewport navigation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "View selected", "keys": ["NumDecimal"] },
+            { "name": "View all", "keys": ["Home"] },
+            { "name": "Toggle perspective / orthographic", "keys": ["Num5"] },
+            { "name": "Front view", "keys": ["Num1"] },
+            { "name": "Right view", "keys": ["Num3"] },
+            { "name": "Top view", "keys": ["Num7"] },
+            { "name": "Camera view", "keys": ["Num0"] },
+            { "name": "Local view (toggle)", "keys": ["NumDivide"] },
+            { "name": "Toggle wireframe / solid shading", "keys": ["Z"] },
+            { "name": "Toggle x-ray", "keys": ["Alt+Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Render and animation",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Render image", "keys": ["F12"], "essential": true },
+            { "name": "Render animation", "keys": ["Ctrl+F12"] },
+            { "name": "Show / hide render window", "keys": ["F11"] },
+            { "name": "Play / pause animation", "keys": ["Space"] },
+            { "name": "Next frame", "keys": ["Right"] },
+            { "name": "Previous frame", "keys": ["Left"] },
+            { "name": "First frame", "keys": ["Shift+Left"] },
+            { "name": "Last frame", "keys": ["Shift+Right"] },
+            { "name": "Forward 10 frames", "keys": ["Up"] },
+            { "name": "Back 10 frames", "keys": ["Down"] },
+            { "name": "Insert keyframe", "keys": ["I"] },
+            { "name": "Delete keyframe", "keys": ["Alt+I"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

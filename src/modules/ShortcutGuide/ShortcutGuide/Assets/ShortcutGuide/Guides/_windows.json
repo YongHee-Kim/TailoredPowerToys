@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Windows", "exe": [] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Desktop Shortcuts",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Close active window", "keys": ["Alt+F4"] },
+            { "name": "Open shutdown box", "keys": ["Alt+F4"] },
+            { "name": "Cycle through open Windows", "keys": ["Alt+Esc"] },
+            { "name": "Reveal typed password", "keys": ["Alt+F8"] },
+            { "name": "Go back", "keys": ["Alt+Left"] },
+            { "name": "Go forward", "keys": ["Alt+Right"] },
+            { "name": "Move up one screen", "keys": ["Alt+PageUp"] },
+            { "name": "Move down one screen", "keys": ["Alt+PageDown"] },
+            { "name": "Window context menu", "keys": ["Alt+Space"] },
+            { "name": "Switch between open apps", "keys": ["Alt+Tab"] },
+            { "name": "Run command", "keys": ["Alt+Underlined_letter"] },
+            { "name": "View open apps", "keys": ["Ctrl+Alt+Tab"] },
+            { "name": "Change start menu size", "keys": ["Ctrl+Arrows"] },
+            { "name": "Move cursor", "keys": ["Ctrl+Left/Right"] },
+            { "name": "Switch keyboard layout", "keys": ["Ctrl+Shift"] },
+            { "name": "Select block of text", "keys": ["Ctrl+Shift+Arrows"] },
+            { "name": "Open Task Manager", "keys": ["Ctrl+Shift+Esc"] },
+            { "name": "Enable/Disable Chinese IME", "keys": ["Ctrl+Space"] },
+            { "name": "Open context menu", "keys": ["Shift+F10"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Virtual desktop",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open task view", "keys": ["Win+Tab"] },
+            { "name": "Add a virtual desktop", "keys": ["Ctrl+Win+D"] },
+            { "name": "Close current desktop", "keys": ["Ctrl+Win+F4"] },
+            { "name": "Switch desktop", "keys": ["Ctrl+Win+Left/Right"], "essential": true }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Windows key",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open start menu", "keys": ["Win"] },
+            { "name": "Open Action Center", "keys": ["Win+A"] },
+            { "name": "Open Date and Time", "keys": ["Alt+Win+D"] },
+            { "name": "Focus on the notification area", "keys": ["Win+B"] },
+            { "name": "Open narrator", "keys": ["Ctrl+Win+Enter"] },
+            { "name": "Open domain search", "keys": ["Ctrl+Win+F"] },
+            { "name": "Open Quick Assist", "keys": ["Ctrl+Win+Q"] },
+            { "name": "Wake up device", "keys": ["Ctrl+Shift+Win+B"] },
+            { "name": "Change input option", "keys": ["Win+Space", "Ctrl+Win+Space"] },
+            { "name": "Peek at desktop temporarily", "keys": ["Win+,"] },
+            { "name": "Display/Hide desktop", "keys": ["Win+D"] },
+            { "name": "Minimize the active window", "keys": ["Win+Down"], "essential": true },
+            { "name": "Open file Explorer", "keys": ["Win+E"] },
+            { "name": "Close Magnifier", "keys": ["Win+Esc"] },
+            { "name": "Open Feedback Hub", "keys": ["Win+F"], "essential": true },
+            { "name": "Start IME reconversion", "keys": ["Win+/"] },
+            { "name": "Open Game Bar", "keys": ["Win+G"] },
+            { "name": "Open voice dictation", "keys": ["Win+H"] },
+            { "name": "Minimize or restore all other windows", "keys": ["Win+Home"] },
+            { "name": "Open Settings", "keys": ["Win+I"] },
+            { "name": "Set focus to a Windows tip", "keys": ["Win+J"] },
+            { "name": "Open Cast", "keys": ["Win+K"] },
+            { "name": "Lock the device", "keys": ["Win+L"] },
+            { "name": "Snap the window", "keys": ["Win+Left/Right"] },
+            { "name": "Minimize all windows", "keys": ["Win+M"] },
+            { "name": "Zoom out Magnifier", "keys": ["Win+-"] },
+            { "name": "Zoom in Magnifier", "keys": ["Win+="] },
+            { "name": "Open notification center", "keys": ["Win+N"] },
+            { "name": "Lock the device orientation", "keys": ["Win+O"] },
+            { "name": "Open project Settings", "keys": ["Win+P"] },
+            { "name": "Open Settings about Page", "keys": ["Win+Pause"] },
+            { "name": "Open the emoji panel", "keys": ["Win+.", "Win+;"] },
+            { "name": "Capture a screenshot", "keys": ["Win+PrintScreen"] },
+            { "name": "Open Click to Do", "keys": ["Win+Q"] },
+            { "name": "Open search", "keys": ["Win+S"] },
+            { "name": "Open Run dialog", "keys": ["Win+R"] },
+            { "name": "Restore window", "keys": ["Shift+Win+Down"] },
+            { "name": "Make UWP app full screen", "keys": ["Shift+Win+Up"] },
+            { "name": "Move window to monitor", "keys": ["Shift+Win+Arrows"] },
+            { "name": "Open Snipping Tool", "keys": ["Shift+Win+S"] },
+            { "name": "Stretch window", "keys": ["Shift+Win+Up"] },
+            { "name": "Open task view", "keys": ["Win+Tab"] },
+            { "name": "Open Accessibility Settings", "keys": ["Win+U"] },
+            { "name": "Maximize the active window", "keys": ["Win+Up"] },
+            { "name": "Open the clipboard history", "keys": ["Win+V"] },
+            { "name": "Open widgets", "keys": ["Win+W"] },
+            { "name": "Open Quick Link menu", "keys": ["Win+X"] },
+            { "name": "Open snap layouts", "keys": ["Win+Z"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clipboard",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy", "keys": ["Ctrl+C"] },
+            { "name": "Cut", "keys": ["Ctrl+X"] },
+            { "name": "Paste", "keys": ["Ctrl+V", "Shift+Insert"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Taskbar Shortcuts",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open app in Taskbar", "keys": ["Win+1-9"] },
+            { "name": "Open jump list", "keys": ["Alt+Win+1-9"] },
+            { "name": "Switch to last active window", "keys": ["Ctrl+Win+1-9"] },
+            { "name": "Open as administrator", "keys": ["Ctrl+Shift+Win+1-9"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Copilot key",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Copilot", "keys": ["Copilot"] },
+            { "name": "Open Windows search", "keys": ["Copilot"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Office key",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Word", "keys": ["Office+W"] },
+            { "name": "Open Excel", "keys": ["Office+X"] },
+            { "name": "Open PowerPoint", "keys": ["Office+P"] },
+            { "name": "Open Outlook", "keys": ["Office+O"] },
+            { "name": "Open Microsoft Teams", "keys": ["Office+T"] },
+            { "name": "Open OneNote", "keys": ["Office+N"] },
+            { "name": "Open OneDrive", "keys": ["Office+D"] },
+            { "name": "Open Yammer", "keys": ["Office+Y"] },
+            { "name": "Open LinkedIn", "keys": ["Office+L"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

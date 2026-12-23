@@ -316,6 +316,37 @@ namespace SettingsGui::Updater
         return true;
     }
 
+    std::string PlainReleaseNotes(std::string_view markdown)
+    {
+        std::string text;
+        text.reserve(markdown.size());
+        bool lineStart = true;
+        for (size_t i = 0; i < markdown.size(); ++i)
+        {
+            const char c = markdown[i];
+            if (lineStart && c == '#')
+            {
+                const size_t end = markdown.find_first_not_of('#', i);
+                if (end != std::string_view::npos && markdown[end] == ' ')
+                {
+                    i = end; // Skips the space too.
+                    lineStart = false;
+                    continue;
+                }
+            }
+            lineStart = c == '\n';
+            if (c == '*' && i + 1 < markdown.size() && markdown[i + 1] == '*')
+            {
+                ++i;
+            }
+            else if (c != '`' && c != '\r')
+            {
+                text.push_back(c);
+            }
+        }
+        return text;
+    }
+
     bool TryParseSha256Text(std::string_view text, std::string& outLowerHex)
     {
         outLowerHex.clear();

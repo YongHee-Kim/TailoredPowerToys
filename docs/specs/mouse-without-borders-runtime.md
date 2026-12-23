@@ -93,10 +93,10 @@ Required changes:
 ### 2.8 Tray & pairing/status UI (no WinForms)
 - Tray icon (`Shell_NotifyIconW`, `NOTIFYICON_VERSION_4`): `Assets\Logo.ico`; tooltip shows `Mouse Without Borders — <n> connected`; balloons via `NIF_INFO`.
 - Tray menu: `Connected machines ▸` (read-only list with status), `Pair / Setup…`, `Reconnect`, `Switch to all PCs` (check), `Easy Mouse` (check), `Open settings file`. Show `Exit` only when launched without `runner_pid` (under Runner, the module enable/disable controls lifetime).
-- **Pair / Setup… dialog** (Dear ImGui, Win32 + D3D11 backend, same pattern as `src/modules/powerdisplay/PowerDisplay/main.cpp`):
+- **Pair / Setup… dialog** (Dear ImGui, Win32 + D3D11 backend). It follows [visual-identity.md](visual-identity.md) and compiles the shared theme, fonts and widgets of the settings app:
   - Shows **this machine's** name and pairing key (masked by default, `Show` toggle, `Copy`), `Generate new key` (confirm; saves and reconnects).
   - `Connect to another PC`: fields *remote PC name* + *security key* (whitespace stripped, validated per protocol spec §2.1) → save key, add the remote name to the first empty matrix slot, save, reconnect.
-  - Matrix editor: 4 slots (combo of known pool names + free text), `One row` / `Two rows` toggle, `Wrap (circle)` toggle, per-slot status dot; `Apply` saves `MachineMatrixString`/`MatrixOneRow` and broadcasts matrix.
+  - Matrix editor: 4 slots (combo of known pool names + free text), `One row` / `Two rows` toggle, `Wrap (circle)` toggle, per-slot status in words plus a dot (connected) or ring (not connected). Every change saves `MachineMatrixString`/`MatrixOneRow` and broadcasts matrix.
   - Firewall hint text: "If other PCs can't connect, allow TCP 15100–15101 in Windows Firewall" + button that runs the same elevated `netsh` command as the module's `add_firewall` action.
   - Dialog runs on its own thread / window and closes cleanly on runtime shutdown.
 - Settings GUI v2 integration (catalog/schema) is **not** in this task (Orchestrator/Settings task); the runtime must just honour the JSON contract.

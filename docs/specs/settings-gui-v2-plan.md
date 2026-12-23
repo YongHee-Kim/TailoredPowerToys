@@ -3,6 +3,8 @@
 > Status: **APPROVED design (icon deliverables committed)**. Owner decisions recorded 2026-12-21 (see §11): **Overseer** dark-only palette, **no CRT scanlines**, **programmatic Bold Industrial Stencil SVGs** with **Smooth Stencil** alpha atlases (`src/settings-ui/SettingsUI/Resources/`). Builds on (and partly supersedes) [settings-gui.md](settings-gui.md) (`TS.1`).
 > Once `TS.4` completes, each task below is split into a self-contained worker spec in the style of the existing `docs/specs/*.md`.
 
+> **2026-12-23:** the ledger, the 4×4 grid and the tile context menu described below were replaced by the Shortcut Guide layout. The current design is in [settings-gui-v2-ui.md](settings-gui-v2-ui.md) §7.
+
 ---
 
 ## 0. Summary of what changes vs. `TS.1`
@@ -57,6 +59,8 @@
 
 ## 2. Visual identity: "Terminal" theme
 
+> **Replaced on 2026-12-23** by [visual-identity.md](visual-identity.md). The palette, fonts, icons and IP rules stayed. Capital labels, bracketed actions, `ONLINE` / `OFFLINE`, tiles and glow did not. This section is kept as history; only §2.7 (sound engine) is still current.
+
 ### 2.1 Direction
 Retro-futurist 1950s/2070s computer terminal: phosphor glow on near-black, CRT scanlines, monospace upper-case labels, bracketed actions (`[ ONLINE ]`), chunky pixel-art icons. **Inspired by** the Fallout look; it copies none of its assets.
 
@@ -82,7 +86,7 @@ Each palette is one table of named tokens in `Theme.h`, so code never contains a
 Rules:
 - Text contrast ≥ 4.5:1 against its background. `line.dim` is only for decoration, never for text.
 - Monochrome first: state is shown by **fill vs. outline and wording**, never by colour alone.
-- **Dark only** (owner decision). The theme does not follow the Windows light/dark setting. The window is always dark and the titlebar is always `DWMWA_USE_IMMERSIVE_DARK_MODE=1`. `DWMWA_CAPTION_COLOR` and `DWMWA_BORDER_COLOR` are set to `bg.void` and `line.dim` so the Win11 frame matches. (The `TS.1` light/dark sync is removed.)
+- **Dark only** (owner decision; **replaced on 2026-12-23** by Overseer dark and light, see [visual-identity.md](visual-identity.md#3-colour)). The theme does not follow the Windows light/dark setting. The window is always dark and the titlebar is always `DWMWA_USE_IMMERSIVE_DARK_MODE=1`. `DWMWA_CAPTION_COLOR` and `DWMWA_BORDER_COLOR` are set to `bg.void` and `line.dim` so the Win11 frame matches. (The `TS.1` light/dark sync is removed.)
 
 ### 2.3 Typography
 Both fonts are **embedded** (owner decision; about 100 KB added to the exe).

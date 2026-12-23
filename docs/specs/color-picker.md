@@ -130,7 +130,7 @@
   - If `changecursor == true`, load `Assets\ColorPicker\colorPicker.cur` and apply during active session; ALWAYS restore via `SystemParametersInfoW(SPI_SETCURSORS, 0, nullptr, 0)` on session end!
 
 ### Native Windows 11 Color Editor Window (Win32 + Direct2D/DirectWrite + DWM)
-- Windows 11 rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND`) and immersive dark/light title bar (`DWMWA_USE_IMMERSIVE_DARK_MODE`) synced with system theme (`WindowsColors::is_dark_mode()`).
+- Colours, fonts and the light or dark scheme follow [visual-identity.md](visual-identity.md) (since 2026-12-23).
 - Closing the Editor hides it (does NOT terminate the resident background process).
 - Clean Direct2D UI layout:
   1. **Top bar:** **Pick Color** button (launches live picker session) + **Edit settings.json** button (`ShellExecuteW` open on ColorPicker `settings.json`).

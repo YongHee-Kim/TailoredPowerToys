@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Telegram Desktop", "exe": ["telegram.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "General",
+      "sections": [
+        {
+          "name": "Chat navigation",
+          "shortcuts": [
+            { "name": "Move to next chat", "keys": ["Ctrl+Tab Ctrl+PageDown Alt+Down"] },
+            { "name": "Move to previous chat", "keys": ["Ctrl+Shift+Tab Ctrl+PageUp Alt+Up"] },
+            { "name": "Go to previous folder", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Go to next folder", "keys": ["Ctrl+Shift+Down"] },
+            { "name": "Search in selected chat", "keys": ["Ctrl+F"], "essential": true },
+            { "name": "Exit selected chat / global search", "keys": ["Esc"] }
+          ]
+        },
+        {
+          "name": "Messages",
+          "shortcuts": [
+            { "name": "Edit previous message", "keys": ["Up"] },
+            { "name": "Delete currently selected message", "keys": ["Delete"] },
+            { "name": "Start new line in input area", "keys": ["Ctrl+Enter Shift+Enter"] },
+            { "name": "Move cursor to start of multi-line message", "keys": ["Ctrl+Home"] }
+          ]
+        },
+        {
+          "name": "Text formatting",
+          "shortcuts": [
+            { "name": "Italic", "keys": ["Ctrl+I"] },
+            { "name": "Bold", "keys": ["Ctrl+B"] },
+            { "name": "Underline", "keys": ["Ctrl+U"] },
+            { "name": "Strikethrough", "keys": ["Ctrl+Shift+X"] },
+            { "name": "Monospace", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Remove formatting", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Add URL to selection (link)", "keys": ["Ctrl+K"] }
+          ]
+        },
+        {
+          "name": "Application",
+          "shortcuts": [
+            { "name": "Send file", "keys": ["Ctrl+O"] },
+            { "name": "Open contacts", "keys": ["Ctrl+J"] },
+            { "name": "Lock Telegram (if local password set)", "keys": ["Ctrl+L"] },
+            { "name": "Minimize Telegram", "keys": ["Ctrl+M"] },
+            { "name": "Minimize to system tray", "keys": ["Ctrl+W"] },
+            { "name": "Quit Telegram", "keys": ["Ctrl+Q"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

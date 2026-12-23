@@ -1,40 +1,92 @@
-# Spec: Restore & Adapt Native C++ Shortcut Guide V1 (`T1.2`)
+# Spec: Shortcut Guide
 
-## Scope
-**Allowed files to modify:** `src/modules/ShortcutGuide/` only.
-**Do NOT modify:** `PowerToys.slnx`, `TASKBOARD.md`, `src/common/`, `src/runner/`, or git branches/history.
+Shows the keyboard shortcuts of the focused app, and of Windows, in one window that works the same for every app.
+It replaced the Direct2D V1 overlay, which only showed Windows shortcuts. Its look is defined in [visual-identity.md](visual-identity.md).
 
-## Context
-The native C++/Direct2D Shortcut Guide V1 sources have already been restored into `src/modules/ShortcutGuide/`:
-- `src/modules/ShortcutGuide/ShortcutGuide/ShortcutGuide.vcxproj` (ProjectGuid `{2edb3eb4-fa92-4bff-b2d8-566584837231}`, outputs `PowerToys.ShortcutGuide.exe` + `Assets\ShortcutGuide\*.svg` into `$(OutDir)`)
-- `src/modules/ShortcutGuide/ShortcutGuideModuleInterface/ShortcutGuideModuleInterface.vcxproj` (ProjectGuid `{2d604c07-51fc-46bb-9eb7-75aecc7f5e81}`, outputs `PowerToys.ShortcutGuideModuleInterface.dll` into `$(OutDir)`)
-- Both use `packages.config` referencing `Microsoft.Windows.CppWinRT` `2.0.250303.1` (already present in `packages/`).
+## Behaviour
 
-## Requirements
+- `Win+Shift+/` opens the guide. The same hotkey closes it. *Hold Win* (`use_legacy_press_win_key_behavior`) also works; the guide then closes when Win is released.
+- The focused app is the first tab and Windows is the second. If no app has the focus (desktop, taskbar, Start, Search), only the Windows tab is shown.
+- Contexts, such as Unreal's Sequencer, are listed on the left. The list is hidden when there is only one. The last context used in each app is remembered.
+- The guide closes on Esc, on an outside click or when it loses the focus, unless it is pinned.
+- Search covers all contexts, and matches names and keys. A single letter searches keys only.
 
-### 1. Adapt MSBuild & Code to Current `tailored` Toolchain / Common Libs
-- Verify both `.vcxproj` files import cleanly with root `Directory.Build.props`, `Cpp.Build.props`, `Directory.Build.targets`, and `deps\spdlog.props`.
-- Fix any compiler warnings/errors under `/W4 /WX /std:c++latest` (MSVC v145 / VS 2026) and any API drift in `src/common/` headers (`SettingsAPI`, `logger`, `Display`, `Themes`, `Telemetry/EtwTrace`, `utils`, `interop/shared_constants.h`, `hooks/LowlevelKeyboardEvent.h`).
-- Confirm `ShortcutGuide.vcxproj` copies all `Assets\ShortcutGuide\*.svg` files to `$(OutDir)\Assets\ShortcutGuide\`.
-- Confirm both binaries output directly to `$(BinRoot)` as:
-  - `PowerToys.ShortcutGuideModuleInterface.dll` (matching Runner's `knownModules[]` entry)
-  - `PowerToys.ShortcutGuide.exe`
-- Confirm `generateResourceFiles` invokes `convert-resx-to-rc.ps1` cleanly with both `ShortcutGuide` and `ShortcutGuideModuleInterface`.
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Next / previous context |
+| Ctrl+Tab | Switch between the app and Windows |
+| Up, Down, PgUp, PgDn | Scroll |
+| Ctrl+P | Pin |
+| Esc | Clear the search, then close |
+| Enter / Ctrl+V | Copy the prompt / import from the clipboard, when the prompt is shown |
 
-### 2. Direct JSON Configuration Readiness
-- Verify how `ShortcutGuideModuleInterface/dllmain.cpp` and `ShortcutGuide/` load `%LOCALAPPDATA%\Microsoft\PowerToys\Shortcut Guide\settings.json`:
-  - Must gracefully fall back to valid defaults when `settings.json` does not exist yet or is missing optional keys (default hotkey `Shift+Win+/`, overlay opacity `90`, theme `system`, `use_legacy_press_win_key_behavior=false`, press times `900`).
-  - Ensure `ShortcutGuide` does not crash if fields are absent or malformed when a user edits `settings.json` directly.
-  - Check whether `ShortcutGuide/shortcut_guide.cpp` or `overlay_window.cpp` reads `settings.json` cleanly when launched, and document the exact `settings.json` schema in your report so we can keep it consistent with our JSON-only setup.
+## When an app has no shortcuts
 
-### 3. Build Verification
-- Do NOT rebuild `src/common/*.vcxproj` (they are shared with the sibling Runner worker). Compile ONLY your assigned `.vcxproj` files:
-  - `msbuild.exe src\modules\ShortcutGuide\ShortcutGuide\ShortcutGuide.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true /m`
-  - `msbuild.exe src\modules\ShortcutGuide\ShortcutGuideModuleInterface\ShortcutGuideModuleInterface.vcxproj /p:Platform=x64 /p:Configuration=Debug /p:BuildProjectReferences=false /p:SkipLongPathsCheck=true /m`
-- Verify both succeed with **0 errors**.
+PowerToys does not search the app's files. The guide shows a prompt to copy into an AI model. The prompt names the executable, where to look, the format below, and the file to write.
 
-## Acceptance Criteria
-1. Only files under `src/modules/ShortcutGuide/` are modified.
-2. Zero `.cs` / `.csproj` files exist inside `src/modules/ShortcutGuide/`.
-3. Both `ShortcutGuide.vcxproj` and `ShortcutGuideModuleInterface.vcxproj` build with 0 errors and output `PowerToys.ShortcutGuide.exe`, `Assets\ShortcutGuide\*.svg`, and `PowerToys.ShortcutGuideModuleInterface.dll` into `artifacts\bin\x64\Debug\`.
-4. Report exact modified files, any API adaptations made, the exact `settings.json` schema, and the two project GUIDs + build dependency recommendation for `PowerToys.slnx`.
+- A model that can write files saves the JSON itself. The guide checks for the file every second and shows it.
+- For a chat-only model, copy its reply and choose **Import from clipboard**. The import finds the JSON in the reply, and rejects invalid data and data for another app.
+- A model that finds nothing writes `"status": "not_found"` with `attempts`. The guide shows that list and adds it to the retry prompt.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `%LOCALAPPDATA%\Microsoft\PowerToys\Shortcut Guide\apps\<exe name>.json` | The user's guides, in lower case without `.exe`. They win over bundled guides, and updates never change them. |
+| `<install>\Assets\ShortcutGuide\Guides\*.json` | Bundled guides, converted once from the V2 YAML manifests (commit `598250776`). |
+| `<install>\Assets\ShortcutGuide\Guides\index.json` | Maps an executable to a bundled guide. |
+| `%LOCALAPPDATA%\Microsoft\PowerToys\Shortcut Guide\guide-state.json` | The last context used in each app. |
+
+A user file that is broken, or that says `not_found`, does not hide a bundled guide.
+
+## Guide format, version 1
+
+```json
+{
+  "schemaVersion": 1,
+  "app": { "name": "Example", "exe": ["example.exe"], "version": "2.1" },
+  "status": "found",
+  "sources": ["%APPDATA%\\Example\\keymap.json"],
+  "contexts": [
+    {
+      "name": "Editor",
+      "when": "When a document has focus",
+      "sections": [
+        {
+          "name": "File",
+          "shortcuts": [
+            { "name": "Save", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Close all", "keys": ["Ctrl+K Ctrl+W", "Alt+Shift+W"], "unverified": true }
+          ]
+        }
+      ]
+    }
+  ],
+  "attempts": []
+}
+```
+
+- `status`: `found`, `partial` or `not_found`.
+- `keys`: alternatives. `+` joins keys pressed together, and a space separates the steps of a sequence.
+- `essential`: also listed at the top of its context. `unverified`: shown with `(?)`, because the model did not find it in the app's data.
+- `attempts`: `{ "looked": "...", "result": "..." }`, for what the model tried.
+- Unknown fields are ignored. Limits on size and count are in `GuideModel.cpp`.
+
+## Settings
+
+`Shortcut Guide\settings.json` uses `open_shortcutguide`, `use_legacy_press_win_key_behavior`, the `press_time` values and `disabled_apps`. The V1 values for theme and overlay opacity are ignored.
+
+## Code
+
+| File | Purpose |
+|---|---|
+| `GuideModel` | Format, key parsing, search and prompt. No Windows or UI code. |
+| `GuideStore` | Finds, imports and saves guides. |
+| `FocusedApp` | Finds the app behind the focused window. |
+| `GuideWindow` | The Dear ImGui window. It shares the theme, fonts and JSON parser with `src/settings-ui/SettingsUI`. |
+
+The window uses Direct3D's software renderer (WARP). Starting the graphics driver took about 300 ms of the time to open, and the window only draws when something changes.
+
+For development, `PowerToys.ShortcutGuide.exe --exe <path> --guides-dir <folder>` shows the guide for any executable, with user guides from another folder.
+
+Tests: `ShortcutGuide.UnitTests`. They also check every bundled guide.

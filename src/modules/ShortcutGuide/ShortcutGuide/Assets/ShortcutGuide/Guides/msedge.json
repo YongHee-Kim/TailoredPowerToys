@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Microsoft Edge", "exe": ["msedge.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Tabs and windows",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New tab", "keys": ["Ctrl+T"], "essential": true },
+            { "name": "Reopen the last closed tab", "keys": ["Ctrl+Shift+T"] },
+            { "name": "Switch to the next tab", "keys": ["Ctrl+Tab"] },
+            { "name": "Switch to the previous tab", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Switch to a specific tab", "keys": ["Ctrl+1"] },
+            { "name": "Switch to the last tab", "keys": ["Ctrl+9"] },
+            { "name": "Close the current tab", "keys": ["Ctrl+W"] },
+            { "name": "Close the current tab (alt)", "keys": ["Ctrl+F4"] },
+            { "name": "Close the current window", "keys": ["Ctrl+Shift+W"] },
+            { "name": "Close the current window (alt)", "keys": ["Alt+F4"] },
+            { "name": "New window", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "New InPrivate window", "keys": ["Ctrl+Shift+N"], "essential": true },
+            { "name": "Duplicate the current tab", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Mute the current tab", "keys": ["Ctrl+M"] },
+            { "name": "Switch to the next tab (alt)", "keys": ["Ctrl+PageDown"] },
+            { "name": "Switch to the previous tab (alt)", "keys": ["Ctrl+PageUp"] },
+            { "name": "Enter full screen", "keys": ["F11"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Address bar",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Select the URL in the address bar", "keys": ["Ctrl+L Alt+D F4"] },
+            { "name": "Open a search query in the address bar", "keys": ["Ctrl+E Ctrl+K"] },
+            { "name": "Add www. and .com to text in the address bar", "keys": ["Ctrl+Enter"] },
+            { "name": "Paste and search or paste and go", "keys": ["Ctrl+Shift+L"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Browser features",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open Settings and more menu", "keys": ["Alt+E Alt+F"] },
+            { "name": "Open History", "keys": ["Ctrl+H"] },
+            { "name": "Open Downloads", "keys": ["Ctrl+J"] },
+            { "name": "Open Favorites", "keys": ["Ctrl+Shift+O"] },
+            { "name": "Open Collections", "keys": ["Ctrl+Shift+Y"] },
+            { "name": "Open search in sidebar", "keys": ["Ctrl+Shift+E"] },
+            { "name": "Show or hide the favorites bar", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Save the current tab as a favorite", "keys": ["Ctrl+D"] },
+            { "name": "Save all open tabs as favorites in a new folder", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Open Developer Tools", "keys": ["Ctrl+Shift+I F12"], "essential": true },
+            { "name": "Open Send feedback dialog", "keys": ["Alt+Shift+I"] },
+            { "name": "Sign in as different user / browse as guest", "keys": ["Ctrl+Shift+M"] },
+            { "name": "Open clear browsing data options", "keys": ["Ctrl+Shift+Delete"] },
+            { "name": "Open Help", "keys": ["F1"] },
+            { "name": "Turn caret browsing on or off", "keys": ["F7"] },
+            { "name": "Enter or exit Immersive Reader", "keys": ["F9"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Web page",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open find on page", "keys": ["Ctrl+F F3"], "essential": true },
+            { "name": "Find next result", "keys": ["Ctrl+G"] },
+            { "name": "Find previous result", "keys": ["Ctrl+Shift+G"] },
+            { "name": "Reload the current page", "keys": ["Ctrl+R F5"] },
+            { "name": "Reload, ignoring cached content", "keys": ["Ctrl+Shift+R Shift+F5"] },
+            { "name": "Save the current page", "keys": ["Ctrl+S"] },
+            { "name": "Print the current page", "keys": ["Ctrl+P"] },
+            { "name": "Print using the system dialog", "keys": ["Ctrl+Shift+P"] },
+            { "name": "Open a file in Edge", "keys": ["Ctrl+O"] },
+            { "name": "View source", "keys": ["Ctrl+U"] },
+            { "name": "Start or stop Read Aloud", "keys": ["Ctrl+Shift+U"] },
+            { "name": "Paste without formatting", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset page zoom level", "keys": ["Ctrl+0"] },
+            { "name": "Stop loading page; close dialog or pop-up", "keys": ["Esc"] },
+            { "name": "Scroll down a screen", "keys": ["Space PageDown"] },
+            { "name": "Scroll up a screen", "keys": ["Shift+Space PageUp"] },
+            { "name": "Go to top of page", "keys": ["Home"] },
+            { "name": "Go to bottom of page", "keys": ["End"] },
+            { "name": "Go back", "keys": ["Alt+Left"] },
+            { "name": "Go forward", "keys": ["Alt+Right"] },
+            { "name": "Open home page in current tab", "keys": ["Alt+Home"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Focus",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Move focus to next pane", "keys": ["F6"] },
+            { "name": "Move focus to previous pane", "keys": ["Shift+F6"] },
+            { "name": "Move focus to web content pane", "keys": ["Ctrl+F6"] },
+            { "name": "Set focus on the favorites bar (first item)", "keys": ["Alt+Shift+B"] },
+            { "name": "Set focus on the app bar toolbar (first item)", "keys": ["Alt+Shift+T"] },
+            { "name": "Set focus on Settings and more button", "keys": ["F10"] },
+            { "name": "Open context menu", "keys": ["Shift+F10"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

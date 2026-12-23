@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Windows Terminal", "exe": ["WindowsTerminal.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Application",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Close window", "keys": ["Alt+F4"] },
+            { "name": "Toggle full-screen", "keys": ["Alt+Enter F11"] },
+            { "name": "Open new tab dropdown", "keys": ["Ctrl+Shift+Space"] },
+            { "name": "Open settings UI", "keys": ["Ctrl+,"], "essential": true },
+            { "name": "Open settings JSON file", "keys": ["Ctrl+Shift+,"] },
+            { "name": "Open default settings file", "keys": ["Ctrl+Alt+,"] },
+            { "name": "Find text", "keys": ["Ctrl+Shift+F"], "essential": true },
+            { "name": "Toggle command palette", "keys": ["Ctrl+Shift+P"], "essential": true },
+            { "name": "Quake mode (drop-down window)", "keys": ["Win+`"] },
+            { "name": "Open system menu", "keys": ["Alt+Space"] },
+            { "name": "Show command suggestions", "keys": ["Ctrl+Shift+."] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tab management",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Open new tab", "keys": ["Ctrl+Shift+T"], "essential": true },
+            { "name": "Open new window", "keys": ["Ctrl+Shift+N"] },
+            { "name": "Duplicate current tab", "keys": ["Ctrl+Shift+D"] },
+            { "name": "Next tab", "keys": ["Ctrl+Tab"] },
+            { "name": "Previous tab", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Open new tab with profile 1", "keys": ["Ctrl+Shift+1"] },
+            { "name": "Open new tab with profile 2", "keys": ["Ctrl+Shift+2"] },
+            { "name": "Open new tab with profile 3", "keys": ["Ctrl+Shift+3"] },
+            { "name": "Open new tab with profile 4", "keys": ["Ctrl+Shift+4"] },
+            { "name": "Open new tab with profile 5", "keys": ["Ctrl+Shift+5"] },
+            { "name": "Switch to tab 1", "keys": ["Ctrl+Alt+1"] },
+            { "name": "Switch to tab 2", "keys": ["Ctrl+Alt+2"] },
+            { "name": "Switch to tab 3", "keys": ["Ctrl+Alt+3"] },
+            { "name": "Switch to last tab", "keys": ["Ctrl+Alt+9"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pane management",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Close current pane", "keys": ["Ctrl+Shift+W"] },
+            { "name": "Duplicate pane (horizontal split)", "keys": ["Alt+Shift+Minus"] },
+            { "name": "Duplicate pane (vertical split)", "keys": ["Alt+Shift+Plus"] },
+            { "name": "Resize pane down", "keys": ["Alt+Shift+Down"] },
+            { "name": "Resize pane up", "keys": ["Alt+Shift+Up"] },
+            { "name": "Resize pane left", "keys": ["Alt+Shift+Left"] },
+            { "name": "Resize pane right", "keys": ["Alt+Shift+Right"] },
+            { "name": "Move focus down", "keys": ["Alt+Down"] },
+            { "name": "Move focus up", "keys": ["Alt+Up"] },
+            { "name": "Move focus left", "keys": ["Alt+Left"] },
+            { "name": "Move focus right", "keys": ["Alt+Right"] },
+            { "name": "Move focus to previous pane", "keys": ["Ctrl+Alt+Left"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clipboard and selection",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Copy to clipboard", "keys": ["Ctrl+Shift+C Ctrl+Insert"], "essential": true },
+            { "name": "Paste from clipboard", "keys": ["Ctrl+Shift+V Shift+Insert"], "essential": true },
+            { "name": "Select all", "keys": ["Ctrl+Shift+A"] },
+            { "name": "Toggle mark mode (keyboard selection)", "keys": ["Ctrl+Shift+M"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scrollback",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Scroll down one line", "keys": ["Ctrl+Shift+Down"] },
+            { "name": "Scroll up one line", "keys": ["Ctrl+Shift+Up"] },
+            { "name": "Scroll down one page", "keys": ["Ctrl+Shift+PageDown"] },
+            { "name": "Scroll up one page", "keys": ["Ctrl+Shift+PageUp"] },
+            { "name": "Scroll to top", "keys": ["Ctrl+Shift+Home"] },
+            { "name": "Scroll to bottom", "keys": ["Ctrl+Shift+End"] },
+            { "name": "Clear buffer", "keys": ["Ctrl+Shift+K"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Font size",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Increase font size", "keys": ["Ctrl+Plus"] },
+            { "name": "Decrease font size", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset font size", "keys": ["Ctrl+0"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

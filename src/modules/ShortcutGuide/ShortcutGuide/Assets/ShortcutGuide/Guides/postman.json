@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "Postman", "exe": ["Postman.exe"] },
+  "status": "found",
+  "contexts": [
+    {
+      "name": "Tabs",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Close tab", "keys": ["Ctrl+W"], "essential": true },
+            { "name": "Force close tab", "keys": ["Ctrl+Alt+W"] },
+            { "name": "Switch to next tab", "keys": ["Ctrl+Tab"] },
+            { "name": "Switch to previous tab", "keys": ["Ctrl+Shift+Tab"] },
+            { "name": "Switch to tab at position (1–8)", "keys": ["Ctrl+1-8"] },
+            { "name": "Switch to last tab", "keys": ["Ctrl+9"] },
+            { "name": "Reopen last closed tab", "keys": ["Ctrl+Shift+T"] },
+            { "name": "New runner tab", "keys": ["Ctrl+Shift+R"] },
+            { "name": "Search tabs", "keys": ["Ctrl+Shift+A"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sidebar",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Search sidebar", "keys": ["Ctrl+F"] },
+            { "name": "Next item", "keys": ["Down"] },
+            { "name": "Previous item", "keys": ["Up"] },
+            { "name": "Expand item", "keys": ["Right"] },
+            { "name": "Expand all", "keys": ["Alt+Right"] },
+            { "name": "Collapse item", "keys": ["Left"] },
+            { "name": "Collapse all", "keys": ["Alt+Left"] },
+            { "name": "Select item", "keys": ["Enter"] },
+            { "name": "Rename item", "keys": ["Ctrl+E"] },
+            { "name": "Cut item", "keys": ["Ctrl+X"] },
+            { "name": "Copy item", "keys": ["Ctrl+C"] },
+            { "name": "Paste item", "keys": ["Ctrl+V"] },
+            { "name": "Duplicate item", "keys": ["Ctrl+D"] },
+            { "name": "Delete item", "keys": ["Delete"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Request",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Request URL", "keys": ["Ctrl+L"], "essential": true },
+            { "name": "Save request", "keys": ["Ctrl+S"], "essential": true },
+            { "name": "Save request as", "keys": ["Ctrl+Shift+S"] },
+            { "name": "Send request", "keys": ["Ctrl+Enter"], "essential": true },
+            { "name": "Send and download request", "keys": ["Ctrl+Alt+Enter"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Interface",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Zoom in", "keys": ["Ctrl+Plus"] },
+            { "name": "Zoom out", "keys": ["Ctrl+Minus"] },
+            { "name": "Reset zoom", "keys": ["Ctrl+0"] },
+            { "name": "Toggle two-pane view", "keys": ["Ctrl+Alt+V"] },
+            { "name": "Toggle left sidebar", "keys": ["Ctrl+\\"] },
+            { "name": "Toggle right sidebar", "keys": ["Ctrl+Alt+\\"] },
+            { "name": "Toggle workbench", "keys": ["Ctrl+Alt+M"] },
+            { "name": "Swap sidebars", "keys": ["Ctrl+Alt+S"] },
+            { "name": "Reset layout", "keys": ["Ctrl+Alt+R"] },
+            { "name": "Environment selector", "keys": ["Alt+E"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Window and modals",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "New…", "keys": ["Ctrl+N"], "essential": true },
+            { "name": "New Postman window", "keys": ["Ctrl+Shift+N"] },
+            { "name": "New console window", "keys": ["Ctrl+Alt+C"] },
+            { "name": "Find", "keys": ["Ctrl+Shift+F"] },
+            { "name": "Import", "keys": ["Ctrl+O"] },
+            { "name": "Settings", "keys": ["Ctrl+,"] },
+            { "name": "Open shortcut help", "keys": ["Ctrl+/"] },
+            { "name": "Search", "keys": ["Ctrl+K"], "essential": true },
+            { "name": "Search in current workspace", "keys": ["Ctrl+Alt+K"] },
+            { "name": "Open Postbot", "keys": ["Ctrl+Alt+P"] },
+            { "name": "Open Vault", "keys": ["Ctrl+Shift+V"] },
+            { "name": "Open browser tab", "keys": ["Ctrl+Shift+B"] },
+            { "name": "Cancel conversation", "keys": ["Ctrl+C"] },
+            { "name": "Accept all", "keys": ["Ctrl+Shift+Y"] },
+            { "name": "Reject all", "keys": ["Ctrl+Esc"] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Console",
+      "sections": [
+        {
+          "shortcuts": [
+            { "name": "Clear console", "keys": ["Ctrl+Shift+K"] },
+            { "name": "Show/hide console", "keys": ["Ctrl+`"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

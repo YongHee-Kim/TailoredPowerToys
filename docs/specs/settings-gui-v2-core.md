@@ -151,21 +151,18 @@ Accessors:
 - `std::vector<size_t> GetShortcutRowIndicesForModule(std::wstring_view settingsKey);`
 
 ### 4. `GridLayout.h` / `GridLayout.cpp`
-- `inline constexpr int kGridRows = 4;`
-- `inline constexpr int kGridCols = 4;`
 - `inline constexpr int kGridSlotCount = 16;`
 - `using GridSlots = std::array<std::wstring, kGridSlotCount>;`
-- `struct UiState { GridSlots grid; bool bootSplash = false; bool sound = true; int volume = 50; float leftPanelWidth = 420.0f; };`
+- `struct UiState { GridSlots grid; bool bootSplash = false; bool sound = true; int volume = 50; };`
 - Functions:
   - `GridSlots BuildDefaultGridOrder();` (slots `0..13` = catalog order, slots `14..15` = `L""`)
   - `void NormalizeGrid(GridSlots& grid);` (drops unknown keys, deduplicates keeping first occurrence, inserts missing catalog modules into first empty slots, always length `16`)
-  - `bool SwapGridSlots(GridSlots& grid, int a, int b) noexcept;` (no-op returns `false` if out-of-range or `a == b`)
-  - `bool ResetSlotToDefault(GridSlots& grid, std::wstring_view settingsKey);` (swaps module back to its default catalog index if valid)
-  - `UiState ParseUiStateJson(std::string_view utf8Json);` (clamps `volume` to `[0, 100]`, `leftPanelWidth` to `[320.0f, 520.0f]`, calls `NormalizeGrid`)
-  - `std::string SerializeUiStateJson(const UiState& state);` (writes `"version": 1`, `"palette": "overseer"`, `"scanlines": false`, `"grid"`, `"bootSplash"`, `"sound"`, `"volume"`, `"leftPanelWidth"`)
+  - `bool MoveGridSlot(GridSlots& grid, int from, int to) noexcept;` (moves one module and shifts the ones in between; returns `false` if out of range or `from == to`)
+  - `UiState ParseUiStateJson(std::string_view utf8Json);` (clamps `volume` to `[0, 100]`, calls `NormalizeGrid`)
+  - `std::string SerializeUiStateJson(const UiState& state);` (writes `"version": 1`, `"palette": "overseer"`, `"scanlines": false`, `"grid"`, `"bootSplash"`, `"sound"`, `"volume"`)
 
 ### 5. `SettingsModel.h` / `SettingsModel.cpp`
-- Update constants to re-export `kGridRows=4`, `kGridCols=4`, `kGridSlotCount=16`, `kModuleCount=14` from `GridLayout.h` / `ModuleCatalog.h`.
+- Update constants to re-export `kGridSlotCount=16`, `kModuleCount=14` from `GridLayout.h` / `ModuleCatalog.h`.
 - Keep `kSettingsWindowClassName`, `kRunnerTrayWindowClassName`, `kRunnerCmdClosePowerToys = 40001`, `kRunnerCmdReloadSettings = 40008`.
 - `struct ModuleSlotInfo`: keep existing fields (`occupied`, `displayName`, `settingsKey`, `dllFileName`, `enabled`, `built`, `defaultEnabled`) plus `int atlasIndex = -1; IconAccentInfo accent{};`.
 - Update `BuildDefaultGridSlots()` to populate all 14 modules from `GetModuleCatalog()` (slots `14..15` empty). Also add `BuildGridSlotsFromOrder(const GridSlots& order)`.
@@ -186,10 +183,12 @@ Accessors:
 Add the new `.cpp` files (`JsonDoc.cpp`, `Hotkey.cpp`, `ModuleCatalog.cpp`, `GridLayout.cpp`) to `SettingsUI.UnitTests.vcxproj` with `PrecompiledHeader=NotUsing`.
 Test thoroughly:
 - **Catalog:** 14 modules, unique keys/DLLs/atlas indices, exact defaults (`MouseWithoutBorders`, `ZoomIt`, `AltWindowCycle` default `false`; others `true`), `ColorPicker` accent slot `25`, 28 shortcut rows with valid default bindings.
-- **GridLayout:** default 16-slot order (14 occupied + 2 empty), `SwapGridSlots` (valid, out-of-range, self no-op), `ResetSlotToDefault`, `NormalizeGrid` (unknown keys dropped, duplicates removed, missing modules appended, short/long arrays normalized), `ParseUiStateJson`/`SerializeUiStateJson` round-trip + clamping + `palette="overseer"` + `scanlines=false`.
+- **GridLayout:** default 16-slot order (14 occupied + 2 empty), `MoveGridSlot` (both directions, out-of-range, self no-op), `NormalizeGrid` (unknown keys dropped, duplicates removed, missing modules appended, short/long arrays normalized), `ParseUiStateJson`/`SerializeUiStateJson` round-trip + clamping + `palette="overseer"` + `scanlines=false`.
 - **Hotkey:** `IsValidBinding` rules (bare modifier invalid, single letter invalid, `Win+T` valid, `F13` alone valid, unassigned valid), `VkCodeToKeyName` incl. OEM keys (`=`, `-`, `/`, `` ` ``), `ToChips`/`ToDisplayString`, JSON round-trip (both bare and wrapped), `FindInternalConflicts` (detects clashes, ignores unassigned and self).
 - **JsonDoc & Module Settings Writer:** nested path get/set, unknown-key preservation, missing/malformed skeleton creation, wrapped vs bare hotkey/int/bool round-trip, `BuildRunnerPowertoysIpcJson` and `BuildRunnerModuleStatusIpcJson` validity.
-- Existing `SettingsModelTests` updated for `4×4` / `16` / `14`.
+- Existing `SettingsModelTests` updated for `16` / `14`.
+- **PanelLayout:** column count, balance, order, and no heading alone at the end of a column.
+- **ResetModuleShortcutsInJson:** every row back to its default, all other settings kept.
 
 ## Verification (Worker)
 Build ONLY `SettingsUI.vcxproj` and `SettingsUI.UnitTests.vcxproj` in `x64 Debug`:

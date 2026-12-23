@@ -1,57 +1,77 @@
-﻿#include "pch.h"
-#include <Windows.h>
-#include <common/utils/window.h>
-#include <common/SettingsAPI/settings_helpers.h>
-#include <common/utils/ProcessWaiter.h>
-#include <common/utils/winapi_error.h>
-#include <common/utils/UnhandledExceptionHandler.h>
-#include <common/utils/logger_helper.h>
-#include <common/utils/EventWaiter.h>
-#include <common/utils/gpo.h>
+#include "pch.h"
 
-#include <common/Telemetry/EtwTrace/EtwTrace.h>
-
-#include "shortcut_guide.h"
-#include "target_state.h"
+#include "FocusedApp.h"
+#include "GuideStore.h"
+#include "GuideWindow.h"
 #include "ShortcutGuideConstants.h"
+#include "ShortcutGuideSettings.h"
 #include "trace.h"
 
-const std::wstring instanceMutexName = L"Local\\PowerToys_ShortcutGuide_InstanceMutex";
+#include <common/SettingsAPI/settings_helpers.h>
+#include <common/Telemetry/EtwTrace/EtwTrace.h>
+#include <common/interop/shared_constants.h>
+#include <common/utils/UnhandledExceptionHandler.h>
+#include <common/utils/gpo.h>
+#include <common/utils/logger_helper.h>
 
-// set current path to the executable path
-bool SetCurrentPath()
+namespace
 {
-    TCHAR buffer[MAX_PATH] = { 0 };
-    if (!GetModuleFileName(NULL, buffer, MAX_PATH))
+    constexpr wchar_t kInstanceMutexName[] = L"Local\\PowerToys_ShortcutGuide_InstanceMutex";
+
+    struct CommandLine
     {
-        Logger::error(L"Failed to get module path. {}", get_last_error_or_default(GetLastError()));
-        return false;
+        DWORD runnerPid = 0;
+        bool sendTelemetry = false;
+        // For development: show the guide for this executable, and read user guides from this folder.
+        std::wstring exePath;
+        std::filesystem::path guidesDir;
+    };
+
+    // The module interface passes "<runner pid>" or "<runner pid> telemetry".
+    CommandLine ParseCommandLine()
+    {
+        CommandLine result;
+        int count = 0;
+        const wil::unique_hlocal_ptr<LPWSTR> arguments(CommandLineToArgvW(GetCommandLineW(), &count));
+        for (int i = 1; arguments && i < count; ++i)
+        {
+            const std::wstring_view argument = arguments.get()[i];
+            if (argument == L"telemetry")
+            {
+                result.sendTelemetry = true;
+            }
+            else if (argument == L"--exe" && i + 1 < count)
+            {
+                result.exePath = arguments.get()[++i];
+            }
+            else if (argument == L"--guides-dir" && i + 1 < count)
+            {
+                result.guidesDir = arguments.get()[++i];
+            }
+            else if (result.runnerPid == 0)
+            {
+                result.runnerPid = wcstoul(arguments.get()[i], nullptr, 10);
+            }
+        }
+        return result;
     }
 
-    if (!PathRemoveFileSpec(buffer))
+    std::filesystem::path ExecutableDir()
     {
-        Logger::error(L"Failed to remove file from module path. {}", get_last_error_or_default(GetLastError()));
-        return false;
+        std::wstring path(32768, L'\0');
+        path.resize(GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size())));
+        return std::filesystem::path(path).parent_path();
     }
-
-    std::error_code err;
-    std::filesystem::current_path(buffer, err);
-    if (err.value())
-    {
-        Logger::error("Failed to set current path. {}", err.message());
-        return false;
-    }
-
-    return true;
 }
 
-int WINAPI wWinMain(_In_ HINSTANCE /*hInstance*/, _In_opt_ HINSTANCE /*hPrevInstance*/, _In_ PWSTR lpCmdLine, _In_ int /*nCmdShow*/)
+int WINAPI wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 {
-    winrt::init_apartment();
-    LoggerHelpers::init_logger(ShortcutGuideConstants::ModuleKey, L"ShortcutGuide", LogSettings::shortcutGuideLoggerName);
+    // Read this first. Anything slow could let the focus move.
+    const HWND foregroundWindow = GetForegroundWindow();
 
-    Shared::Trace::ETWTrace trace;
-    trace.UpdateState(true);
+    winrt::init_apartment(winrt::apartment_type::single_threaded);
+    LoggerHelpers::init_logger(ShortcutGuideConstants::ModuleKey, L"ShortcutGuide", LogSettings::shortcutGuideLoggerName);
+    InitUnhandledExceptionHandler();
 
     if (powertoys_gpo::getConfiguredShortcutGuideEnabledValue() == powertoys_gpo::gpo_rule_configured_disabled)
     {
@@ -59,86 +79,56 @@ int WINAPI wWinMain(_In_ HINSTANCE /*hInstance*/, _In_opt_ HINSTANCE /*hPrevInst
         return 0;
     }
 
-    InitUnhandledExceptionHandler();
-    Logger::trace("Starting Shortcut Guide");
-
-    if (!SetCurrentPath())
-    {
-        return false;
-    }
-
+    Shared::Trace::ETWTrace trace;
+    trace.UpdateState(true);
     Trace::RegisterProvider();
-    if (std::wstring(lpCmdLine).find(L' ') != std::wstring::npos)
+    const auto unregister = wil::scope_exit([&trace] {
+        trace.Flush();
+        Trace::UnregisterProvider();
+    });
+
+    const CommandLine commandLine = ParseCommandLine();
+    const ShortcutGuideSettings settings = ShortcutGuide::LoadSettings();
+    if (commandLine.sendTelemetry)
     {
-        Logger::trace("Sending settings telemetry");
-        auto settings = OverlayWindow::GetSettings();
         Trace::SendSettings(settings);
-        Trace::UnregisterProvider();
         return 0;
     }
 
-    auto mutex = CreateMutex(nullptr, true, instanceMutexName.c_str());
-    if (mutex == nullptr)
+    const wil::unique_handle mutex(CreateMutexW(nullptr, TRUE, kInstanceMutexName));
+    if (!mutex || GetLastError() == ERROR_ALREADY_EXISTS)
     {
-        Logger::error(L"Failed to create mutex. {}", get_last_error_or_default(GetLastError()));
-    }
-
-    if (GetLastError() == ERROR_ALREADY_EXISTS)
-    {
-        Logger::warn(L"Shortcut Guide instance is already running");
-        Trace::UnregisterProvider();
+        Logger::warn(L"Shortcut Guide is already running");
         return 0;
     }
 
-    std::wstring pid = std::wstring(lpCmdLine);
-    if (!pid.empty())
+    ShortcutGuide::GuideWindowOptions options;
+    options.instance = instance;
+    options.foregroundWindow = foregroundWindow;
+    options.openedByHoldingWin = settings.shouldReactToPressedWinKey;
+    options.app = commandLine.exePath.empty() ? ShortcutGuide::DetectFocusedApp(foregroundWindow) : ShortcutGuide::DescribeExecutable(commandLine.exePath);
+    if (options.app && ShortcutGuide::IsAppDisabled(settings, options.app->exePath))
     {
-        auto mainThreadId = GetCurrentThreadId();
-        ProcessWaiter::OnProcessTerminate(pid, [mainThreadId](int err) {
-            if (err != ERROR_SUCCESS)
-            {
-                Logger::error(L"Failed to wait for parent process exit. {}", get_last_error_or_default(err));
-            }
-            else
-            {
-                Logger::trace(L"PowerToys runner exited.");
-            }
-
-            Logger::trace(L"Exiting Shortcut Guide");
-            PostThreadMessage(mainThreadId, WM_QUIT, 0, 0);
-        });
-    }
-
-    auto hwnd = GetForegroundWindow();
-    auto window = OverlayWindow(hwnd);
-    EventWaiter exitEventWaiter;
-    if (window.IsDisabled())
-    {
-        Logger::trace("SG is disabled for the current foreground app. Exiting SG");
-        Trace::UnregisterProvider();
+        Logger::trace("Shortcut Guide is turned off for the focused app");
         return 0;
     }
-    else
-    {
-        auto mainThreadId = GetCurrentThreadId();
-        exitEventWaiter.start(CommonSharedConstants::SHORTCUT_GUIDE_EXIT_EVENT, [mainThreadId, &window](DWORD err) {
-            if (err != ERROR_SUCCESS)
-            {
-                Logger::error(L"Failed to wait for {} event. {}", CommonSharedConstants::SHORTCUT_GUIDE_EXIT_EVENT, get_last_error_or_default(err));
-            }
-            else
-            {
-                Logger::trace(L"{} event was signaled", CommonSharedConstants::SHORTCUT_GUIDE_EXIT_EVENT);
-            }
 
-            window.CloseWindow(HideWindowType::THE_SHORTCUT_PRESSED, mainThreadId);
-        });
-    }
+    const wil::unique_handle exitEvent(OpenEventW(SYNCHRONIZE, FALSE, CommonSharedConstants::SHORTCUT_GUIDE_EXIT_EVENT));
+    const wil::unique_handle runner(commandLine.runnerPid != 0 ? OpenProcess(SYNCHRONIZE, FALSE, commandLine.runnerPid) : nullptr);
+    options.exitEvent = exitEvent.get();
+    options.runnerProcess = runner.get();
 
-    window.ShowWindow();
-    run_message_loop();
+    const std::filesystem::path moduleDir = PTSettingsHelper::get_module_save_folder_location(ShortcutGuideConstants::ModuleKey);
+    const std::filesystem::path guidesDir = commandLine.guidesDir.empty() ? moduleDir / L"apps" : commandLine.guidesDir;
+    ShortcutGuide::GuideStore store(
+        guidesDir,
+        ExecutableDir() / L"Assets" / L"ShortcutGuide" / L"Guides",
+        (commandLine.guidesDir.empty() ? moduleDir : guidesDir) / L"guide-state.json");
 
-    trace.Flush();
-    Trace::UnregisterProvider();
+    const auto start = std::chrono::steady_clock::now();
+    const std::wstring reason = ShortcutGuide::RunGuideWindow(options, store);
+    const auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
+    Logger::trace(L"Shortcut Guide closed: {}", reason);
+    Trace::SendGuideSession(duration.count(), reason.c_str());
     return 0;
 }

@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "App.h"
+#include "PanelLayout.h"
 #include "RunnerLink.h"
 #include "Theme.h"
 #include "Views/Views.h"
@@ -20,7 +21,7 @@ namespace SettingsGui::App
 {
     namespace
     {
-        constexpr wchar_t kWindowTitle[] = L"Tailored PowerToys — Settings Terminal";
+        constexpr wchar_t kWindowTitle[] = L"Tailored PowerToys settings";
 
         std::string_view LoadEmbeddedEnglishJson(HINSTANCE hInst) noexcept
         {
@@ -48,14 +49,11 @@ namespace SettingsGui::App
         constexpr int64_t kSelfWriteSuppressionMs = 500;
         constexpr int64_t kUiStateDebounceMs = 300;
         constexpr int64_t kHoverTickMinGapMs = 60;
-        constexpr int64_t kCaptureBlinkDurationMs = 10000;
 
-        constexpr float kBaseWindowWidth = 1140.0f;
+        constexpr float kBaseWindowWidth = 1240.0f; // Wide enough for three columns of shortcuts.
         constexpr float kBaseWindowHeight = 740.0f;
         constexpr float kMinWindowWidth = 860.0f;
-        constexpr float kMinWindowHeight = 560.0f;
-        constexpr float kMinLeftPanelWidth = 320.0f;
-        constexpr float kMaxLeftPanelWidth = 520.0f;
+        constexpr float kMinWindowHeight = 600.0f; // The module list fits without scrolling.
 
         std::atomic<int64_t> g_lastSelfWriteMs{ 0 };
 
@@ -303,10 +301,24 @@ namespace SettingsGui::App
             return true;
         }
 
+        // Reads the module settings that an edit starts from. An edit must not replace a file that exists but can't be read.
+        bool ReadModuleJsonForEdit(AppState& state, const std::wstring& moduleKey, std::string& json)
+        {
+            const std::wstring path = PTSettingsHelper::get_module_save_file_location(moduleKey);
+            std::error_code ec;
+            if (ReadFileUtf8(path, json) || !std::filesystem::exists(path, ec))
+            {
+                return true;
+            }
+            Logger::error(L"Failed to read module settings file {}", path);
+            ShowToast(state, state.Tr("toast.write_failed"), true);
+            PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
+            return false;
+        }
+
         void RenderFrameUi(AppState& state)
         {
             const ImGuiViewport* viewport = ImGui::GetMainViewport();
-            const auto& p = Theme::GetOverseerPalette();
             const float scale = state.GetDpiScale();
 
             ImGui::SetNextWindowPos(viewport->Pos);
@@ -315,61 +327,33 @@ namespace SettingsGui::App
             constexpr ImGuiWindowFlags kRootFlags =
                 ImGuiWindowFlags_NoDecoration |
                 ImGuiWindowFlags_NoMove |
-                ImGuiWindowFlags_NoResize |
                 ImGuiWindowFlags_NoSavedSettings |
                 ImGuiWindowFlags_NoBringToFrontOnFocus |
-                ImGuiWindowFlags_MenuBar;
+                ImGuiWindowFlags_NoScrollWithMouse;
 
-            ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-            ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-
-            if (ImGui::Begin("##TailoredPowerToysSettingsRoot", nullptr, kRootFlags))
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+            const bool visible = ImGui::Begin("##TailoredPowerToysSettingsRoot", nullptr, kRootFlags);
+            ImGui::PopStyleVar();
+            if (visible)
             {
-                Views::RenderMenuBar(state);
+                // The same frame as the Shortcut Guide: header, list on the left, shortcuts on the right, footer.
+                const ImVec2 size = viewport->Size;
+                const float line = std::max(1.0f, std::floor(scale));
+                const float top = std::floor(Panel::kHeaderHeight * scale) + line;
+                const float footer = std::floor(Panel::kFooterHeight * scale);
+                const float rail = std::floor(Panel::kRailWidth * scale);
+                const float bodyHeight = std::max(1.0f, size.y - top - footer);
 
-                const float splitterW = std::floor(6.0f * scale);
-                const ImVec2 contentAvail = ImGui::GetContentRegionAvail();
-                const float minLeftPx = kMinLeftPanelWidth * scale;
-                const float maxLeftPx = std::min(kMaxLeftPanelWidth * scale, std::max(minLeftPx, contentAvail.x - 360.0f * scale));
-                const float leftPx = std::clamp(std::floor(state.uiState.leftPanelWidth * scale), minLeftPx, maxLeftPx);
+                Views::RenderHeader(state, ImVec2(size.x, top - line));
+                Views::RenderModuleList(state, ImVec2(0.0f, top), ImVec2(rail, bodyHeight));
+                Views::RenderShortcutPanel(state, ImVec2(rail + line, top), ImVec2(size.x - rail - line, bodyHeight));
+                Views::RenderFooter(state, ImVec2(0.0f, size.y - footer), ImVec2(size.x, footer));
 
-                Views::RenderShortcutLedger(state, leftPx);
-
-                ImGui::SameLine(0.0f, 0.0f);
-
-                // Draggable vertical splitter between Shortcut Ledger and Status Grid.
-                const ImVec2 splitMin = ImGui::GetCursorScreenPos();
-                ImGui::InvisibleButton("##LedgerSplitter", ImVec2(splitterW, std::max(1.0f, contentAvail.y)));
-                const bool splitHovered = ImGui::IsItemHovered();
-                const bool splitActive = ImGui::IsItemActive();
-                if (splitHovered || splitActive)
-                {
-                    ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
-                }
-                if (splitActive && std::abs(ImGui::GetIO().MouseDelta.x) > 0.01f)
-                {
-                    const float newPx = std::clamp(leftPx + ImGui::GetIO().MouseDelta.x, minLeftPx, maxLeftPx);
-                    state.uiState.leftPanelWidth = std::clamp(newPx / scale, kMinLeftPanelWidth, kMaxLeftPanelWidth);
-                    ScheduleUiStateSave(state);
-                    state.RequestFrames();
-                }
-
-                ImDrawList* rootDl = ImGui::GetWindowDrawList();
-                const float lineX = std::floor(splitMin.x + splitterW * 0.5f);
-                rootDl->AddLine(
-                    ImVec2(lineX, splitMin.y),
-                    ImVec2(lineX, splitMin.y + contentAvail.y),
-                    Theme::ToU32((splitHovered || splitActive) ? p.fgPrimary : p.lineDim, (splitHovered || splitActive) ? 0.90f : 0.45f),
-                    (splitHovered || splitActive) ? 2.0f * scale : 1.0f * scale);
-
-                ImGui::SameLine(0.0f, 0.0f);
-
-                Views::RenderStatusGrid(state);
                 Views::RenderAboutModal(state);
+                Views::RenderResetKeymapModal(state);
                 Views::RenderUpdateModal(state);
             }
             ImGui::End();
-            ImGui::PopStyleVar(2);
 
             Views::RenderToastOverlay(state);
             Views::RenderBootSplashOverlay(state);
@@ -407,6 +391,11 @@ namespace SettingsGui::App
 
             if (state != nullptr)
             {
+                if (Theme::OnWindowMessage(hwnd, msg, wParam))
+                {
+                    state->pendingStyleUpdate = true;
+                    state->RequestFrames();
+                }
                 switch (msg)
                 {
                 case WM_MOUSEMOVE:
@@ -485,7 +474,6 @@ namespace SettingsGui::App
                 }
                 case WM_SETTINGCHANGE:
                     state->animationsEnabled = QuerySystemAnimationsEnabled();
-                    Theme::ApplyOverseerWindowChrome(hwnd);
                     state->RequestFrames();
                     break;
                 case WM_APP_SETTINGS_FILE_CHANGED:
@@ -535,8 +523,7 @@ namespace SettingsGui::App
             }
             if (state.hotkeyCapture.IsActive())
             {
-                const int64_t rem = (nowMs < state.captureCursorBlinkStopMs) ? 180 : 250;
-                waitMs = std::min<DWORD>(waitMs, static_cast<DWORD>(rem));
+                waitMs = std::min<DWORD>(waitMs, 250U); // Capture ends by itself after a while.
             }
             return waitMs;
         }
@@ -609,7 +596,7 @@ namespace SettingsGui::App
 
     void RebuildSlotsFromUiState(AppState& state)
     {
-        // Preserve current enabled states across grid reorders.
+        // Keep the enabled states when the order changes.
         std::unordered_map<std::wstring, bool> prevEnabled;
         for (const auto& s : state.slots)
         {
@@ -620,6 +607,7 @@ namespace SettingsGui::App
         }
 
         NormalizeGrid(state.uiState.grid);
+        state.slotWriteError = {}; // By slot, so they no longer match after a move.
         state.slots = BuildGridSlotsFromOrder(state.uiState.grid);
         RefreshBuiltStatus(state.slots, state.exeDirectory);
 
@@ -641,7 +629,6 @@ namespace SettingsGui::App
             state.descriptionsUtf8[i] = desc ? LocalizedModuleDesc(state, slot.settingsKey) : std::string{};
         }
 
-        RebuildShortcutSummaries(state);
     }
 
     const char* LocalizedModuleName(const AppState& state, std::wstring_view settingsKey, const char* fallbackUtf8)
@@ -747,6 +734,34 @@ namespace SettingsGui::App
         state.RequestFrames();
     }
 
+    bool ApplyColorScheme(AppState& state, Overseer::Preference preference)
+    {
+        std::error_code ec;
+        std::string json;
+        const bool readable = ReadFileUtf8(state.settingsPath, json) || !std::filesystem::exists(state.settingsPath, ec);
+        g_lastSelfWriteMs.store(SteadyNowMs());
+        if (!readable || !WriteFileUtf8Atomic(state.settingsPath, SetColorSchemeInJson(json, preference)))
+        {
+            Logger::error(L"Failed to save the color scheme in {}", state.settingsPath);
+            ShowToast(state, state.Tr("toast.write_failed"), true);
+            PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
+            return false;
+        }
+        g_lastSelfWriteMs.store(SteadyNowMs());
+
+        state.colorScheme = preference;
+        if (Overseer::Refresh())
+        {
+            Theme::ApplyOverseerWindowChrome(state.hwnd);
+            state.pendingStyleUpdate = true; // Before the next frame, not in the middle of this one.
+        }
+        RunnerLink::SendReloadSettingsCommand();
+        Overseer::NotifyChanged();
+        PlayUiSound(state, PowerToys::Sound::SoundId::UiMenuOpen);
+        state.RequestFrames();
+        return true;
+    }
+
     void RecomputeConflicts(AppState& state)
     {
         const auto rows = GetShortcutRows();
@@ -786,67 +801,6 @@ namespace SettingsGui::App
         }
     }
 
-    void RebuildShortcutSummaries(AppState& state)
-    {
-        const auto rows = GetShortcutRows();
-        for (size_t i = 0; i < state.slots.size(); ++i)
-        {
-            const auto& slot = state.slots[i];
-            if (!slot.occupied)
-            {
-                state.shortcutSummariesUtf8[i].clear();
-                continue;
-            }
-
-            const std::vector<size_t> indices = GetShortcutRowIndicesForModule(slot.settingsKey);
-            if (indices.empty())
-            {
-                state.shortcutSummariesUtf8[i] = state.Tr("ledger.no_shortcuts");
-                continue;
-            }
-
-            std::string summary;
-            int shown = 0;
-            for (const size_t rIdx : indices)
-            {
-                if (rIdx >= rows.size() || rIdx >= state.shortcutRowStates.size())
-                {
-                    continue;
-                }
-                if (rows[rIdx].kind != ShortcutRowKind::Chord)
-                {
-                    continue;
-                }
-                if (IsUnassigned(state.shortcutRowStates[rIdx].chord))
-                {
-                    continue;
-                }
-                if (!summary.empty())
-                {
-                    summary += ", ";
-                }
-                summary += state.shortcutRowStates[rIdx].displayChordUtf8;
-                ++shown;
-                if (shown >= 2)
-                {
-                    if (indices.size() > 2)
-                    {
-                        summary += " ...";
-                    }
-                    break;
-                }
-            }
-
-            if (summary.empty())
-            {
-                summary = (rows[indices.front()].kind == ShortcutRowKind::Chord)
-                    ? state.Tr("ledger.summary_unassigned")
-                    : state.Tr("ledger.summary_configurable");
-            }
-            state.shortcutSummariesUtf8[i] = std::move(summary);
-        }
-    }
-
     void ReloadAllFromDisk(AppState& state)
     {
         std::string generalJson;
@@ -855,6 +809,12 @@ namespace SettingsGui::App
             generalJson.clear();
         }
         ApplyEnabledStatesFromJson(state.slots, generalJson);
+        state.colorScheme = Overseer::ParsePreference(generalJson);
+        if (Overseer::Refresh())
+        {
+            Theme::ApplyOverseerWindowChrome(state.hwnd);
+            state.pendingStyleUpdate = true;
+        }
         RefreshBuiltStatus(state.slots, state.exeDirectory);
 
         state.moduleJsonCache.clear();
@@ -893,7 +853,6 @@ namespace SettingsGui::App
         }
 
         RecomputeConflicts(state);
-        RebuildShortcutSummaries(state);
         state.RequestFrames();
     }
 
@@ -959,76 +918,18 @@ namespace SettingsGui::App
         }
     }
 
-    void OpenModuleSettingsJson(AppState& state, const std::wstring& moduleKey)
-    {
-        const std::wstring modPath = PTSettingsHelper::get_module_save_file_location(moduleKey);
-        std::error_code ec;
-        if (!std::filesystem::exists(modPath, ec))
-        {
-            JsonValue skeleton = JsonValue::MakeObject();
-            skeleton.SetObjectField("name", JsonValue::MakeString(WideToUtf8(moduleKey)));
-            skeleton.SetObjectField("version", JsonValue::MakeString("1.0"));
-            skeleton.SetObjectField("properties", JsonValue::MakeObject());
-            if (!WriteFileUtf8Atomic(modPath, SerializeJsonDocument(skeleton)))
-            {
-                ShowToast(state, state.Tr("toast.write_failed"), true);
-                PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
-                return;
-            }
-        }
-
-        const HINSTANCE result = ShellExecuteW(state.hwnd, L"open", modPath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-        if (reinterpret_cast<INT_PTR>(result) <= 32)
-        {
-            Logger::warn(L"ShellExecuteW failed to open {}", modPath);
-        }
-    }
-
-    bool DoesModuleLogFolderExist(const std::wstring& moduleKey)
-    {
-        const std::filesystem::path logDir =
-            std::filesystem::path(PTSettingsHelper::get_module_save_folder_location(moduleKey)) / LogSettings::logPath;
-        std::error_code ec;
-        return std::filesystem::is_directory(logDir, ec) && !ec;
-    }
-
-    void OpenModuleLogFolder(AppState& state, const std::wstring& moduleKey)
-    {
-        const std::filesystem::path logDir =
-            std::filesystem::path(PTSettingsHelper::get_module_save_folder_location(moduleKey)) / LogSettings::logPath;
-        std::error_code ec;
-        if (!std::filesystem::is_directory(logDir, ec))
-        {
-            return;
-        }
-        ShellExecuteW(state.hwnd, L"explore", logDir.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-    }
-
-    void ResetGridLayout(AppState& state)
+    void ResetModuleOrder(AppState& state)
     {
         state.uiState.grid = BuildDefaultGridOrder();
         RebuildSlotsFromUiState(state);
         ScheduleUiStateSave(state);
         PlayUiSound(state, PowerToys::Sound::SoundId::UiDropSwap);
-        ShowToast(state, state.Tr("toast.grid_reset"));
-        state.RequestFrames();
+        ShowToast(state, state.Tr("toast.module_order_reset"));
     }
 
-    void SwapSlotsAndPersist(AppState& state, int slotA, int slotB)
+    void MoveModule(AppState& state, int fromSlot, int toSlot)
     {
-        if (!SwapGridSlots(state.uiState.grid, slotA, slotB))
-        {
-            return;
-        }
-        RebuildSlotsFromUiState(state);
-        ScheduleUiStateSave(state);
-        PlayUiSound(state, PowerToys::Sound::SoundId::UiDropSwap);
-        state.RequestFrames();
-    }
-
-    void ResetModuleSlotToDefault(AppState& state, const std::wstring& moduleKey)
-    {
-        if (!ResetSlotToDefault(state.uiState.grid, moduleKey))
+        if (!MoveGridSlot(state.uiState.grid, fromSlot, toSlot))
         {
             return;
         }
@@ -1113,10 +1014,12 @@ namespace SettingsGui::App
 
         const ShortcutRowDescriptor& desc = rows[rowIndex];
         const std::wstring moduleKey(desc.moduleKey);
-        const std::wstring modPath = PTSettingsHelper::get_module_save_file_location(moduleKey);
 
         std::string latestJson;
-        ReadFileUtf8(modPath, latestJson);
+        if (!ReadModuleJsonForEdit(state, moduleKey, latestJson))
+        {
+            return false;
+        }
         const std::string updatedJson = WriteModuleHotkeyInJson(latestJson, moduleKey, desc, newChord);
 
         if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, IsUnassigned(newChord) ? state.Tr("toast.cleared") : state.Tr("toast.saved"), true))
@@ -1127,7 +1030,6 @@ namespace SettingsGui::App
         state.shortcutRowStates[rowIndex].chord = newChord;
         UpdateRowDisplayFields(state.shortcutRowStates[rowIndex], desc);
         RecomputeConflicts(state);
-        RebuildShortcutSummaries(state);
         return true;
     }
 
@@ -1141,10 +1043,12 @@ namespace SettingsGui::App
 
         const ShortcutRowDescriptor& desc = rows[rowIndex];
         const std::wstring moduleKey(desc.moduleKey);
-        const std::wstring modPath = PTSettingsHelper::get_module_save_file_location(moduleKey);
 
         std::string latestJson;
-        ReadFileUtf8(modPath, latestJson);
+        if (!ReadModuleJsonForEdit(state, moduleKey, latestJson))
+        {
+            return false;
+        }
         const std::string updatedJson = WriteModuleIntPropInJson(latestJson, moduleKey, desc, newValue);
 
         if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, state.Tr("toast.saved"), true))
@@ -1166,10 +1070,12 @@ namespace SettingsGui::App
 
         const ShortcutRowDescriptor& desc = rows[rowIndex];
         const std::wstring moduleKey(desc.moduleKey);
-        const std::wstring modPath = PTSettingsHelper::get_module_save_file_location(moduleKey);
 
         std::string latestJson;
-        ReadFileUtf8(modPath, latestJson);
+        if (!ReadModuleJsonForEdit(state, moduleKey, latestJson))
+        {
+            return false;
+        }
         const std::string updatedJson = WriteModuleBoolPropInJson(latestJson, moduleKey, desc, newValue);
 
         if (!CommitModuleJsonUpdate(state, rowIndex, moduleKey, updatedJson, state.Tr("toast.saved"), true))
@@ -1185,7 +1091,6 @@ namespace SettingsGui::App
     {
         if (state.hotkeyCapture.Begin(state.hwnd, rowIndex))
         {
-            state.captureCursorBlinkStopMs = SteadyNowMs() + kCaptureBlinkDurationMs;
             PlayUiSound(state, PowerToys::Sound::SoundId::UiCaptureStart);
             state.RequestFrames();
         }
@@ -1194,6 +1099,76 @@ namespace SettingsGui::App
             ShowToast(state, state.Tr("toast.capture_failed"), true);
             PlayUiSound(state, PowerToys::Sound::SoundId::UiError);
         }
+    }
+
+    bool IsRowAtDefault(const AppState& state, size_t rowIndex)
+    {
+        const auto rows = GetShortcutRows();
+        if (rowIndex >= rows.size() || rowIndex >= state.shortcutRowStates.size())
+        {
+            return true;
+        }
+        const ShortcutRowDescriptor& desc = rows[rowIndex];
+        const ShortcutRowState& row = state.shortcutRowStates[rowIndex];
+        switch (desc.kind)
+        {
+        case ShortcutRowKind::Chord:
+            // Chords without a key all mean "not set".
+            return row.chord == desc.defaultChord || (IsUnassigned(row.chord) && IsUnassigned(desc.defaultChord));
+        case ShortcutRowKind::Enum:
+            return row.intValue == desc.defaultIntValue;
+        case ShortcutRowKind::Bool:
+            return row.boolValue == desc.defaultBoolValue;
+        }
+        return true;
+    }
+
+    bool ResetRowToDefault(AppState& state, size_t rowIndex)
+    {
+        const auto rows = GetShortcutRows();
+        if (rowIndex >= rows.size())
+        {
+            return false;
+        }
+        const ShortcutRowDescriptor& desc = rows[rowIndex];
+        switch (desc.kind)
+        {
+        case ShortcutRowKind::Chord:
+            return CommitChordEdit(state, rowIndex, desc.defaultChord);
+        case ShortcutRowKind::Enum:
+            return CommitEnumEdit(state, rowIndex, desc.defaultIntValue);
+        case ShortcutRowKind::Bool:
+            return CommitBoolEdit(state, rowIndex, desc.defaultBoolValue);
+        }
+        return false;
+    }
+
+    bool ResetKeymapToDefault(AppState& state)
+    {
+        const auto rows = GetShortcutRows();
+        bool allWritten = true;
+        for (const ModuleDescriptor& mod : GetModuleCatalog())
+        {
+            const std::vector<size_t> indices = GetShortcutRowIndicesForModule(mod.settingsKey);
+            if (std::all_of(indices.begin(), indices.end(), [&state](size_t i) { return IsRowAtDefault(state, i); }))
+            {
+                continue;
+            }
+
+            const std::wstring moduleKey(mod.settingsKey);
+            std::string json;
+            allWritten = ReadModuleJsonForEdit(state, moduleKey, json) &&
+                         CommitModuleJsonUpdate(state, rows.size(), moduleKey, ResetModuleShortcutsInJson(json, moduleKey), nullptr, false) &&
+                         allWritten;
+        }
+
+        ReloadAllFromDisk(state);
+        if (allWritten)
+        {
+            ShowToast(state, state.Tr("toast.keymap_reset"));
+            PlayUiSound(state, PowerToys::Sound::SoundId::UiCaptureSaved);
+        }
+        return allWritten;
     }
 
     int Run(HINSTANCE hInstance, int nCmdShow)
@@ -1214,7 +1189,7 @@ namespace SettingsGui::App
         const std::filesystem::path i18nDir = std::filesystem::path(state.exeDirectory) / L"Assets" / L"SettingsUI" / L"i18n";
         state.i18n.LoadFromDirectory(i18nDir.wstring(), effectiveLocale, LoadEmbeddedEnglishJson(hInstance));
 
-        // Load persisted UI state (grid order, boot splash, sound, volume, splitter width).
+        // Load persisted UI state (module order, boot splash, sound, volume).
         std::string uiStateJson;
         ReadFileUtf8(state.uiStatePath, uiStateJson);
         state.uiState = ParseUiStateJson(uiStateJson);
@@ -1403,7 +1378,6 @@ namespace SettingsGui::App
                 state.RequestFrames(2);
             }
 
-            const bool captureBlinkActive = state.hotkeyCapture.IsActive() && nowMs < state.captureCursorBlinkStopMs;
             const bool needContinuousFrames = state.bootSplashActive || state.activeFrames > 0;
 
             if (state.minimized || state.occluded || !needContinuousFrames)
@@ -1427,7 +1401,7 @@ namespace SettingsGui::App
                         state.RequestFrames(4);
                     }
                 }
-                if (!state.minimized && !state.occluded && (captureBlinkActive || !state.toastText.empty()))
+                if (!state.minimized && !state.occluded && !state.toastText.empty())
                 {
                     state.RequestFrames(1);
                 }

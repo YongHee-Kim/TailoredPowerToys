@@ -135,6 +135,17 @@ namespace SettingsGui
         return SerializeJsonDocument(root);
     }
 
+    std::string SetColorSchemeInJson(std::string_view existingUtf8Json, Overseer::Preference preference)
+    {
+        JsonValue root;
+        if (!ParseJsonDocument(existingUtf8Json, root) || root.type != JsonType::Object)
+        {
+            root = JsonValue::MakeObject();
+        }
+        root.SetObjectField("theme", JsonValue::MakeString(std::string(Overseer::ToString(preference))));
+        return SerializeJsonDocument(root);
+    }
+
     void RefreshBuiltStatus(std::array<ModuleSlotInfo, kGridSlotCount>& slots, const std::wstring& exeDirectory)
     {
         const std::filesystem::path baseDir(exeDirectory);
@@ -290,6 +301,31 @@ namespace SettingsGui
         const std::string propKeyUtf8 = WideToUtf8(row.propertyKey);
         root.SetAtPath({ "properties", propKeyUtf8 }, std::move(payload));
         return SerializeJsonDocument(root);
+    }
+
+    std::string ResetModuleShortcutsInJson(std::string_view existingUtf8Json, std::wstring_view moduleKey)
+    {
+        std::string json(existingUtf8Json);
+        for (const ShortcutRowDescriptor& row : GetShortcutRows())
+        {
+            if (row.moduleKey != moduleKey)
+            {
+                continue;
+            }
+            switch (row.kind)
+            {
+            case ShortcutRowKind::Chord:
+                json = WriteModuleHotkeyInJson(json, moduleKey, row, row.defaultChord);
+                break;
+            case ShortcutRowKind::Enum:
+                json = WriteModuleIntPropInJson(json, moduleKey, row, row.defaultIntValue);
+                break;
+            case ShortcutRowKind::Bool:
+                json = WriteModuleBoolPropInJson(json, moduleKey, row, row.defaultBoolValue);
+                break;
+            }
+        }
+        return json;
     }
 
     std::string BuildRunnerPowertoysIpcJson(std::wstring_view moduleKey, std::string_view moduleSettingsUtf8)
