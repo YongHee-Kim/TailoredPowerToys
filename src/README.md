@@ -1,8 +1,10 @@
-# PowerToys Source Code
+# TailoredPowerToys source code
 
-## Code organization
-The PowerToys are split into DLLs for each PowerToy module ([`modules`](/src/modules) folder), and an executable ([`runner`](/src/runner) folder) that loads and manages those DLLs.
-
-The settings window is a separate executable, contained in [`settings-ui`](/src/settings-ui) folder. It utilizes a WebView to display an HTML-based settings window.
-
-The [`common`](/src/common) contains code for a static library with helper functions, used by both the runner and the PowerToys modules.
+| Folder | Contents |
+| --- | --- |
+| [`runner`](runner) | `PowerToys.exe`: tray icon, hotkeys, loads the module DLLs |
+| [`settings-ui`](settings-ui) | `PowerToys.Settings.exe`: the settings window, native C++ with Dear ImGui |
+| [`modules`](modules) | One folder per module. Each has a DLL that the runner loads, and most have their own executable |
+| [`common`](common) | Shared libraries: logging, settings, sound, themes, updates, utilities |
+| [`ActionRunner`](ActionRunner) | Helper executable for the runner |
+| [`PackageIdentity`](PackageIdentity) | Sparse MSIX package ([readme](PackageIdentity/readme.md)) |

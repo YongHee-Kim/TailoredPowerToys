@@ -33,8 +33,8 @@ Excluded (do NOT register or instantiate): Monaco, Gcode, Bgcode, QOI, STL.
     - `pdf-previewer-toggle-setting` (`getPdfPreviewHandlerChangeSet`)
     - `pdf-thumbnail-toggle-setting` (`getPdfThumbnailHandlerChangeSet`)
   - Use `installPerUser = true` (HKCU — works without elevation).
-  - Default ALL 5 toggles to `true` when `%LOCALAPPDATA%\Microsoft\PowerToys\File Explorer\settings.json` is missing or a toggle key is absent (and auto-create default `File Explorer\settings.json` if missing, including default SVG background keys `svg-previewer-background-color-mode = 0`, `svg-previewer-background-solid-color = "#FFFFFF"`, `svg-previewer-background-checkered-shade = 0`).
-  - Watch `%LOCALAPPDATA%\Microsoft\PowerToys\File Explorer\settings.json` via `<common/SettingsAPI/FileWatcher.h>` (with self-write suppression) so direct JSON edits live-apply/unapply COM registry keys and notify Shell (`SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr)`).
+  - Default ALL 5 toggles to `true` when `%LOCALAPPDATA%\TailoredPowerToys\File Explorer\settings.json` is missing or a toggle key is absent (and auto-create default `File Explorer\settings.json` if missing, including default SVG background keys `svg-previewer-background-color-mode = 0`, `svg-previewer-background-solid-color = "#FFFFFF"`, `svg-previewer-background-checkered-shade = 0`).
+  - Watch `%LOCALAPPDATA%\TailoredPowerToys\File Explorer\settings.json` via `<common/SettingsAPI/FileWatcher.h>` (with self-write suppression) so direct JSON edits live-apply/unapply COM registry keys and notify Shell (`SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr)`).
   - Stop/destroy `FileWatcher` cleanly in `disable()` and `destroy()`.
 
 ### 2. `src/modules/previewpane/FileExplorerDllExporter/FileExplorerDllExporter.vcxproj`

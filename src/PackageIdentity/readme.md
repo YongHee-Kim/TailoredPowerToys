@@ -2,9 +2,11 @@
 
 This document describes how to build, sign, register, and consume the shared sparse MSIX package that grants package identity to select Win32 components of PowerToys.
 
+> **In this fork:** the manifest still has upstream entries for Advanced Paste and Command Palette, which TailoredPowerToys doesn't contain. Image Resizer and PowerRename have their own sparse packages for the File Explorer menu.
+
 ## Package overview
 
-The sparse package lives under `src/PackageIdentity`. It produces a payload-free MSIX whose `Identity` matches `Microsoft.PowerToys.SparseApp`. The manifest contains one entry per Win32 surface that should run with identity (for example Settings, Image Resizer, CmdPal Extension).
+The sparse package lives under `src/PackageIdentity`. It produces a payload-free MSIX whose `Identity` matches `Microsoft.PowerToys.SparseApp`. The manifest contains one entry per Win32 surface that should run with identity (for example Settings, Image Resizer).
 
 > The MSIX contains only metadata. When the package is registered you must point `-ExternalLocation` to the `WinUI3Apps` subfolder of the output folder that hosts the Win32 binaries (for example `artifacts\bin\x64\Release\WinUI3Apps`). This isolates the DACL changes that MSIX registration applies on Windows 23H2/24H2 to the `WinUI3Apps` folder, keeping the root install folder clean for preview handler DLLs.
 
@@ -76,7 +78,7 @@ Get-AppxPackage -Name Microsoft.PowerToys.SparseApp | Remove-AppxPackage
 1. Add a new `<Application>` entry inside `src/PackageIdentity/AppxManifest.xml`. Use a unique `Id` (for example `PowerToys.MyModuleUI`) and set `Executable` to the Win32 binary relative to the `-ExternalLocation` (`WinUI3Apps` subfolder).
    - If the binary shows a window, set `Square44x44Logo` and `Square150x150Logo` to the exact file name of a PNG that ships under `WinUI3Apps` (for example `Assets\AdvancedPaste\Square44x44Logo.scale-200.png`). The sparse package has no `resources.pri`, so the shell doesn't resolve scale qualifiers, and an unqualified or missing path shows a grey taskbar tile.
 2. Ensure the binary is copied into the platform/configuration output folder (`artifacts\bin\x64\Release`, `artifacts\bin\ARM64\Debug`, etc.) so the sparse package can locate it.
-3. Embed a sparse identity manifest in the Win32 binary so it binds to the MSIX identity at runtime. The manifest must declare an `<msix>` element with `packageName="Microsoft.PowerToys.SparseApp"`, `applicationId` matching the `<Application Id>`, and a `publisher` that matches the sparse package. Keep the manifest’s publisher in sync with `src/PackageIdentity/.user/PowerToysSparse.publisher.txt` (emitted by `BuildSparsePackage.ps1`). See `src/modules/AdvancedPaste/AdvancedPaste/AdvancedPaste.csproj` for an example that points `ApplicationManifest` to `AdvancedPaste.dev.manifest` for local builds and switches to `AdvancedPaste.prod.manifest` when `$(CIBuild)` is `true`. The step-by-step recipe for modules is in [doc/devdocs/modules/sparse-identity.md](../../doc/devdocs/modules/sparse-identity.md).
+3. Embed a sparse identity manifest in the Win32 binary so it binds to the MSIX identity at runtime. The manifest must declare an `<msix>` element with `packageName="Microsoft.PowerToys.SparseApp"`, `applicationId` matching the `<Application Id>`, and a `publisher` that matches the sparse package. Keep the manifest’s publisher in sync with `src/PackageIdentity/.user/PowerToysSparse.publisher.txt` (emitted by `BuildSparsePackage.ps1`).
 4. Register or re-register the sparse package so Windows learns about the new application Id.
 5. To launch the Win32 surface with identity, use the `shell:AppsFolder` activation form (for example: `shell:AppsFolder\Microsoft.PowerToys.SparseApp_<PackageFamilyName>!PowerToys.MyModuleUI`) or activate it via `IApplicationActivationManager::ActivateApplication` using the same AppUserModelID.
 

@@ -86,7 +86,7 @@ Required changes:
 - `ShowClipboardAndNetworkStatusMessages` controls tray balloons for clipboard/network status.
 
 ### 2.7 Settings reload
-- Watch `%LOCALAPPDATA%\Microsoft\PowerToys\MouseWithoutBorders\` with `ReadDirectoryChangesW` (or `FindFirstChangeNotificationW` + debounce 250 ms) for `settings.json` changes (Settings GUI / module `set_config` writes it).
+- Watch `%LOCALAPPDATA%\TailoredPowerToys\MouseWithoutBorders\` with `ReadDirectoryChangesW` (or `FindFirstChangeNotificationW` + debounce 250 ms) for `settings.json` changes (Settings GUI / module `set_config` writes it).
 - On change: reload; if `SecurityKey` or `TCPPort` changed → recompute magic, reopen all sockets; if `MachineMatrixString`/`MatrixOneRow` changed → broadcast matrix (protocol spec §10); hotkeys/options apply live.
 - Runtime writes settings only for: generated key, `MachineID`, `PackageID` (periodic, e.g. every 60 s and at exit), `MachinePool`, matrix received from peers, EasyMouse toggle. Writes are atomic and must not clobber unrelated keys (read-modify-write via the lib).
 

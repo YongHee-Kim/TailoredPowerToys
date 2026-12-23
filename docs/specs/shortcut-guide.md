@@ -32,10 +32,10 @@ PowerToys does not search the app's files. The guide shows a prompt to copy into
 
 | File | Purpose |
 |---|---|
-| `%LOCALAPPDATA%\Microsoft\PowerToys\Shortcut Guide\apps\<exe name>.json` | The user's guides, in lower case without `.exe`. They win over bundled guides, and updates never change them. |
+| `%LOCALAPPDATA%\TailoredPowerToys\Shortcut Guide\apps\<exe name>.json` | The user's guides, in lower case without `.exe`. They win over bundled guides, and updates never change them. |
 | `<install>\Assets\ShortcutGuide\Guides\*.json` | Bundled guides, converted once from the V2 YAML manifests (commit `598250776`). |
 | `<install>\Assets\ShortcutGuide\Guides\index.json` | Maps an executable to a bundled guide. |
-| `%LOCALAPPDATA%\Microsoft\PowerToys\Shortcut Guide\guide-state.json` | The last context used in each app. |
+| `%LOCALAPPDATA%\TailoredPowerToys\Shortcut Guide\guide-state.json` | The last context used in each app. |
 
 A user file that is broken, or that says `not_found`, does not hide a bundled guide.
 

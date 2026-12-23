@@ -27,18 +27,18 @@ Envelope: linear `6 ms` attack, exponential decay `exp(-t / (0.28 * dur))`, line
 
 Rendered via `RenderRecipe()` at `48 kHz` mono `float` using deterministic seeded LFSR/xorshift noise, ADSR envelopes, optional pitch sweep, one-pole LP/HP filters, bit-crush / sample-rate hold, tremolo, or short comb echo. Every recipe guarantees mandatory `≥ 2 ms` edge fade-in/out and peak `≤ 1.0`.
 
-| SFX ID | Module | Notes / Pitch (Hz) | Synthesis Sketch | Length | Planned Trigger Point (`TS.8`) |
+| SFX ID | Module | Notes / Pitch (Hz) | Synthesis Sketch | Length | Trigger Point |
 | --- | --- | --- | --- | --- | --- |
-| `UiTileOn` | Settings GUI v2 | **A4 → A5** (`440.00 Hz` → `880.00 Hz`) | `8 ms` noise relay click + rising square sweep (`bitDepth = 6`, `sampleRateHold = 3`) | `100 ms` | Module tile toggled ON (`src/settings-ui/SettingsUI/Views/ModuleList.cpp`) |
-| `UiTileOff` | Settings GUI v2 | **E5 → A3** (`659.25 Hz` → `220.00 Hz`) | `8 ms` noise relay click + falling low-passed square sweep (`lowPassHz = 1200`) | `120 ms` | Module tile toggled OFF (`src/settings-ui/SettingsUI/Views/ModuleList.cpp`) |
-| `UiHoverTick` | Settings GUI v2 | **B6** (`1975.53 Hz`) | Very quiet short sine tick (`targetPeak = 0.14`); rate-limited at 1 per 60 ms in UI | `12 ms` | Pointer enters a module row (`src/settings-ui/SettingsUI/Views/ModuleList.cpp`) |
-| `UiMenuOpen` | Settings GUI v2 | **D6** (`1174.66 Hz`) + band-limited noise | High-passed noise swish (`highPassHz = 900`, `40 ms`) + short triangle chirp (`1174.66 Hz`) | `50 ms` | Tile context menu or top menu popup opens (`ModuleList.cpp`, `HeaderFooter.cpp`) |
+| `UiTileOn` | Settings GUI v2 | **A4 → A5** (`440.00 Hz` → `880.00 Hz`) | `8 ms` noise relay click + rising square sweep (`bitDepth = 6`, `sampleRateHold = 3`) | `100 ms` | Module switched on (`ToggleModuleSlot` in `src/settings-ui/SettingsUI/App.cpp`) |
+| `UiTileOff` | Settings GUI v2 | **E5 → A3** (`659.25 Hz` → `220.00 Hz`) | `8 ms` noise relay click + falling low-passed square sweep (`lowPassHz = 1200`) | `120 ms` | Module switched off (`ToggleModuleSlot` in `src/settings-ui/SettingsUI/App.cpp`) |
+| `UiHoverTick` | Settings GUI v2 | **B6** (`1975.53 Hz`) | Very quiet short sine tick (`targetPeak = 0.14`); rate-limited at 1 per 60 ms in UI | `12 ms` | Pointer enters a module row (`Views/ModuleList.cpp`), and in the header menus (`Views/HeaderFooter.cpp`) |
+| `UiMenuOpen` | Settings GUI v2 | **D6** (`1174.66 Hz`) + band-limited noise | High-passed noise swish (`highPassHz = 900`, `40 ms`) + short triangle chirp (`1174.66 Hz`) | `50 ms` | Header menus and footer (`HeaderFooter.cpp`), Update dialog (`UpdateModal.cpp`), language or color scheme changed (`App.cpp`) |
 | `UiDragPickup` | Settings GUI v2 | **B2** (`123.47 Hz`) | Low sine thunk + `6 ms` noise click | `60 ms` | Module drag starts (`ModuleList.cpp`) |
 | `UiDropSwap` | Settings GUI v2 | Unpitched (noise bursts) | Two crisp `10 ms` filtered relay clicks spaced `30 ms` apart | `70 ms` | Module moved or order reset (`App.cpp`) |
-| `UiCaptureStart` | Settings GUI v2 | **C5 → E5 → G5** (`523.25` / `659.25` / `783.99 Hz`) | Three short rising square terminal beeps (`50 ms` each, `60 ms` step) | `180 ms` | Shortcut ledger enters capture mode (`ShortcutPanel.cpp`) |
-| `UiCaptureSaved` | Settings GUI v2 | **C5 → E5** (`523.25` / `659.25 Hz`) | Two-note major-third confirm chime (`triangle`, slight overlap) | `160 ms` | New shortcut committed (`ShortcutPanel.cpp`) |
-| `UiCancel` | Settings GUI v2 | **G4 → D4** (`392.00 Hz` → `293.66 Hz`) | Short descending low-passed square sweep | `80 ms` | Shortcut capture canceled or cleared (`ShortcutPanel.cpp`) |
-| `UiError` | Settings GUI v2 | **A2** (`110.00 Hz`) | Square buzz with `24 Hz` tremolo (`tremoloDepth = 0.65`) | `250 ms` | Conflict warning / write failure (`ShortcutPanel.cpp`, `ModulePage.cpp`) |
+| `UiCaptureStart` | Settings GUI v2 | **C5 → E5 → G5** (`523.25` / `659.25` / `783.99 Hz`) | Three short rising square terminal beeps (`50 ms` each, `60 ms` step) | `180 ms` | A shortcut row starts to wait for keys (`StartHotkeyCapture` in `App.cpp`) |
+| `UiCaptureSaved` | Settings GUI v2 | **C5 → E5** (`523.25` / `659.25 Hz`) | Two-note major-third confirm chime (`triangle`, slight overlap) | `160 ms` | New shortcut saved, or keymap reset (`App.cpp`) |
+| `UiCancel` | Settings GUI v2 | **G4 → D4** (`392.00 Hz` → `293.66 Hz`) | Short descending low-passed square sweep | `80 ms` | Shortcut capture canceled (`App.cpp`, `ShortcutPanel.cpp`) |
+| `UiError` | Settings GUI v2 | **A2** (`110.00 Hz`) | Square buzz with `24 Hz` tremolo (`tremoloDepth = 0.65`) | `250 ms` | A setting can't be saved or a file can't be opened, or the module is not installed (`App.cpp`) |
 | `UiBootSplash` | Settings GUI v2 | **B1** (`61.74 Hz`) + soft ticks | Slow swelling low sine hum (`lowPassHz = 220`, `600 ms`) + soft seeded ticks | `600 ms` | Optional boot splash when enabled (`App.cpp`, off by default) |
 
 ---

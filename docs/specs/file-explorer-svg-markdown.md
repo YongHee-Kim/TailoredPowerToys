@@ -26,7 +26,7 @@
     - Calls `CreateSvgDocument(stream, viewportSize, &svgDoc)` and determines natural size from `viewBox` attribute or root `width`/`height` attributes (sensible fallback `512x512` if neither is present). Reject empty / non-SVG / malformed XML cleanly!
     - Note: `DrawSvgDocument` renders cleanly preserving transparency on `DXGI_FORMAT_B8G8R8A8_UNORM` / `D2D1_ALPHA_MODE_PREMULTIPLIED` target bitmap.
     - Offscreen `RenderSvgToBgra(svgBytes, maxDim, outWidth, outHeight, outBgraPixels)`: computes aspect-ratio-preserving fitted dimensions within `maxDim × maxDim` (clamped `[16, 4096]`), renders to `ID2D1Bitmap1` (`D2D1_BITMAP_OPTIONS_TARGET`), copies to CPU staging `ID2D1Bitmap1` (`CPU_READ | CANNOT_DRAW`), maps and un-premultiplies or preserves BGRA cleanly (`WTSAT_ARGB` expects premultiplied or standard ARGB; check `A == 0` outside shape and correct RGB inside solid shapes!).
-  - `SvgSettings` (pure C++ JSON reader for `%LOCALAPPDATA%\Microsoft\PowerToys\File Explorer\settings.json`):
+  - `SvgSettings` (pure C++ JSON reader for `%LOCALAPPDATA%\TailoredPowerToys\File Explorer\settings.json`):
     - `svg-previewer-background-color-mode`: `0 = Default` (Win11 dark/light theme background), `1 = Solid`, `2 = Checkered`.
     - `svg-previewer-background-solid-color`: `#RRGGBB` hex string (default `#FFFFFF`).
     - `svg-previewer-background-checkered-shade`: `0 = Light`, `1 = Dark`.

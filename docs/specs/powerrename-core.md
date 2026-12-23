@@ -15,7 +15,7 @@
 - **Module DLL:** `PowerToys.PowerRenameExt.dll` (`DefaultEnabled::Yes`, GPO: `powertoys_gpo::getConfiguredPowerRenameEnabledValue`)
 - **Win11 sparse context menu package:** `PowerRenameContextMenuPackage.msix` (`PowerToys.PowerRenameContextMenu.dll`, `ModulePackageDisplayName = L"PowerRenameContextMenu"`)
 - **Global hotkeys:** none (File Explorer context menu + standalone executable `PowerToys.PowerRename.exe`)
-- **Settings file:** `%LOCALAPPDATA%\Microsoft\PowerToys\PowerRename\power-rename-settings.json`
+- **Settings file:** `%LOCALAPPDATA%\TailoredPowerToys\PowerRename\power-rename-settings.json`
   - `Enabled` (`bool`, default `true`)
   - `MRUEnabled` (`bool`, default `true`)
   - `PersistState` (`bool`, default `true`)

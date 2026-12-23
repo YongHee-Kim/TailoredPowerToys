@@ -74,8 +74,8 @@
 - Also include `ParseHistoryColor("A|R|G|B")` and `FormatHistoryColor(RgbColor)`.
 
 ### Settings JSON & History (`ColorPickerSettings.h` / `ColorPickerSettings.cpp` — pure C++)
-- Path: `%LOCALAPPDATA%\Microsoft\PowerToys\ColorPicker\settings.json`
-- History path: `%LOCALAPPDATA%\Microsoft\PowerToys\ColorPicker\colorHistory.json`
+- Path: `%LOCALAPPDATA%\TailoredPowerToys\ColorPicker\settings.json`
+- History path: `%LOCALAPPDATA%\TailoredPowerToys\ColorPicker\colorHistory.json`
 - Schema:
   ```json
   {

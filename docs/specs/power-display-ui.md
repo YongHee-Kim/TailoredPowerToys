@@ -36,7 +36,7 @@
   - `CommonSharedConstants::TERMINATE_POWER_DISPLAY_EVENT` → clean exit
   - `CommonSharedConstants::REFRESH_POWER_DISPLAY_MONITORS_EVENT` / `RESCAN_POWER_DISPLAY_MONITORS_EVENT` → queue monitor rescan
 - `WM_DISPLAYCHANGE`: debounced monitor rescan after `settings.monitorRefreshDelay` seconds (clamped `[1, 30]`).
-- `FileWatcher` on `%LOCALAPPDATA%\Microsoft\PowerToys\PowerDisplay\settings.json` and `profiles.json` with 500 ms self-write suppression and debounced UI reload.
+- `FileWatcher` on `%LOCALAPPDATA%\TailoredPowerToys\PowerDisplay\settings.json` and `profiles.json` with 500 ms self-write suppression and debounced UI reload.
 
 ### 2. Async Hardware Worker Thread
 - ALL DDC/CI and WMI operations (`DiscoverMonitors`, `SetBrightness`, `SetContrast`, `SetVolume`, `SetVcpRaw`, `ApplyProfile`) run on a dedicated background worker thread — NEVER on the UI thread!

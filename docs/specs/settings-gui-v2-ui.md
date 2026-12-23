@@ -97,9 +97,9 @@ Keep pure core files from `TS.6` (`JsonDoc`, `Hotkey`, `ModuleCatalog`, `GridLay
   - Rate-limit `UiHoverTick` to `>= 60 ms` between plays.
   - Play sounds **only** on direct user actions (`UiTileOn`, `UiTileOff`, `UiHoverTick`, `UiMenuOpen`, `UiDragPickup`, `UiDropSwap`, `UiCaptureStart`, `UiCaptureSaved`, `UiCancel`, `UiError`, `UiBootSplash` when boot splash enabled). External `settings.json` reloads are silent.
 - **State files:**
-  - General: `%LOCALAPPDATA%\Microsoft\PowerToys\settings.json` (watched via `FileWatcher`, 500 ms self-write suppression, 150 ms debounce).
-  - Per-module: `%LOCALAPPDATA%\Microsoft\PowerToys\<ModuleKey>\settings.json` (read all on startup & on reload; atomic write on shortcut/enum/bool edit + `RunnerLink::SendCopyDataJson` using `BuildRunnerPowertoysIpcJson`).
-  - UI state: `%LOCALAPPDATA%\Microsoft\PowerToys\SettingsUI\ui_state.json` (loaded on startup; saved atomically with 300 ms debounce on module order change/reset, boot splash, sound, volume).
+  - General: `%LOCALAPPDATA%\TailoredPowerToys\settings.json` (watched via `FileWatcher`, 500 ms self-write suppression, 150 ms debounce).
+  - Per-module: `%LOCALAPPDATA%\TailoredPowerToys\<ModuleKey>\settings.json` (read all on startup & on reload; atomic write on shortcut/enum/bool edit + `RunnerLink::SendCopyDataJson` using `BuildRunnerPowertoysIpcJson`).
+  - UI state: `%LOCALAPPDATA%\TailoredPowerToys\SettingsUI\ui_state.json` (loaded on startup; saved atomically with 300 ms debounce on module order change/reset, boot splash, sound, volume).
 - **Idle CPU & Animations:**
   - `io.IniFilename = nullptr; io.LogFilename = nullptr;`
   - Low-CPU `MsgWaitForMultipleObjects` loop (wait when idle, wake on Win32 input/timers/watcher/active capture timeout/toast/animation).

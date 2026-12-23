@@ -1,5 +1,7 @@
 # Spec: Runner Minimalization & JSON-Only Settings UX (`T1.1`)
 
+> **Historical (Phase 1).** The runner now loads 14 modules, and `Mouse Without Borders`, `ZoomIt` and `Window Hopper` are off by default (`knownModules[]` in `src/runner/main.cpp`). The tray menu and settings launch changed in [runner-settings-integration.md](runner-settings-integration.md).
+
 ## Scope
 **Allowed files to modify:** `src/runner/` only (including `src/runner/UnitTests/`).
 **Do NOT modify:** `PowerToys.slnx`, `TASKBOARD.md`, `src/common/`, `src/modules/`, or git branches/history.

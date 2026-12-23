@@ -3,7 +3,7 @@
 > Status: **APPROVED design (icon deliverables committed)**. Owner decisions recorded 2026-12-21 (see §11): **Overseer** dark-only palette, **no CRT scanlines**, **programmatic Bold Industrial Stencil SVGs** with **Smooth Stencil** alpha atlases (`src/settings-ui/SettingsUI/Resources/`). Builds on (and partly supersedes) [settings-gui.md](settings-gui.md) (`TS.1`).
 > Once `TS.4` completes, each task below is split into a self-contained worker spec in the style of the existing `docs/specs/*.md`.
 
-> **2026-12-23:** the ledger, the 4×4 grid and the tile context menu described below were replaced by the Shortcut Guide layout. The current design is in [settings-gui-v2-ui.md](settings-gui-v2-ui.md) §7.
+> **2026-12-23:** the ledger, the 4×4 grid and the tile context menu described below were replaced by the Shortcut Guide layout. The current design is in [settings-gui-v2-ui.md](settings-gui-v2-ui.md) §7. A light color scheme was added as well ([visual-identity.md](visual-identity.md)). The roster below lists 13 modules; Display Toggle became the 14th, and all 14 are ported.
 
 ---
 
@@ -181,7 +181,7 @@ Owner decision: UI sounds are **generated in code** from oscillators. The repo h
 - Menu bar (top-level items still **only** `Main` and `About`):
   - **Main**
     - `Open settings.json`
-    - `Open settings folder`: opens `%LOCALAPPDATA%\Microsoft\PowerToys\` in Explorer
+    - `Open settings folder`: opens `%LOCALAPPDATA%\TailoredPowerToys\` in Explorer
     - `Appearance ▸` `☐ Boot splash`, separator, `☐ Sound effects`, `Volume` slider *(palette switcher and scanlines toggle dropped — Overseer dark-only, no scanlines)*
     - `Reset grid layout`
     - separator
@@ -216,7 +216,7 @@ One row per hotkey that TailoredPowerToys registers. Rows are grouped under the 
 | Shortcut | Keycap chips `[WIN] [CTRL] [T]`, or `— unassigned —` |
 | State | Blank / `⚠ CONFLICT` / `MODULE OFF` (row dimmed) / `NOT INSTALLED` (row read-only) |
 
-**Hotkey inventory** (defaults; property names are the module's own `properties` keys in `%LOCALAPPDATA%\Microsoft\PowerToys\<ModuleKey>\settings.json`, value shape `{win, ctrl, alt, shift, code}`):
+**Hotkey inventory** (defaults; property names are the module's own `properties` keys in `%LOCALAPPDATA%\TailoredPowerToys\<ModuleKey>\settings.json`, value shape `{win, ctrl, alt, shift, code}`):
 
 | Module | Property | Action | Default |
 | --- | --- | --- | --- |
@@ -295,7 +295,7 @@ Modifier-only bindings (Grab And Move, "hold Win") are a separate row kind (`Enu
 - `Move to ▸` a 4×4 mini-picker (an alternative to dragging)
 - `Reset position`
 - separator
-- `Open module log folder` (`%LOCALAPPDATA%\Microsoft\PowerToys\<ModuleKey>\Logs`, if present)
+- `Open module log folder` (`%LOCALAPPDATA%\TailoredPowerToys\<ModuleKey>\Logs`, if present)
 
 **Telling click from drag.** Do not toggle on `IsItemClicked()`, because that fires on mouse press. Use an `InvisibleButton` per tile and track the drag yourself:
 - `BeginDragDropSource(ImGuiDragDropFlags_SourceNoPreviewTooltip)` with payload `"TPT_TILE"` = `int slotIndex`. While it is active, draw a translucent "ghost" copy of the tile under the cursor via `GetForegroundDrawList()`, and highlight the hovered target cell with a dashed `fg.hot` outline.
@@ -304,7 +304,7 @@ Modifier-only bindings (Grab And Move, "hold Win") are a separate row kind (`Enu
 - Dropping on its own cell or outside the grid does nothing.
 
 ### 5.4 Saving the layout
-Use a **separate UI-state file**, `%LOCALAPPDATA%\Microsoft\PowerToys\SettingsUI\ui_state.json`, not `settings.json`. That keeps the Runner's general-settings save from wiping it and avoids Runner reloads on every drag.
+Use a **separate UI-state file**, `%LOCALAPPDATA%\TailoredPowerToys\SettingsUI\ui_state.json`, not `settings.json`. That keeps the Runner's general-settings save from wiping it and avoids Runner reloads on every drag.
 
 ```json
 {
@@ -373,7 +373,7 @@ struct SettingDescriptor {
 | `Resources/` | assets | `icons@1x.png`, `ShareTechMono-Regular.ttf`, `VT323-Regular.ttf`, `.rc` entries, `PowerToys.Settings.ico` (upstream PowerToys icon + tape-measure overlay) |
 
 ### 7.1 Writing per-module settings
-- Path: `%LOCALAPPDATA%\Microsoft\PowerToys\<ModuleKey>\settings.json`. Create the folder if needed.
+- Path: `%LOCALAPPDATA%\TailoredPowerToys\<ModuleKey>\settings.json`. Create the folder if needed.
 - If the file is missing, start from `{"name":"<ModuleKey>","version":"1.0","properties":{}}` and write only the touched property, so module-side defaults still apply to everything else.
 - Every write is read → patch → `WriteFileUtf8Atomic`, preserving all unrelated keys (same fidelity rule as `ToggleModuleInJson`).
 - Add a second `FileWatcher` per **open** module page, so external edits refresh the page (same 500 ms self-write suppression).

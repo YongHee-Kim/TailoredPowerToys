@@ -75,7 +75,7 @@ Single source of truth for the **14 modules** and all **Shortcut Ledger** rows:
   - `int defaultIntValue = 0;` + `std::span<const EnumOption> enumOptions{};` (for `Enum`)
   - `bool defaultBoolValue = false;` (for `Bool`)
 - `struct ModuleDescriptor`:
-  - `std::wstring_view settingsKey;` (matches Runner `knownModules[]` and folder under `%LOCALAPPDATA%\Microsoft\PowerToys\`)
+  - `std::wstring_view settingsKey;` (matches Runner `knownModules[]` and folder under `%LOCALAPPDATA%\TailoredPowerToys\`)
   - `std::wstring_view displayName;`
   - `std::wstring_view dllFileName;`
   - `std::wstring_view iconId;`
@@ -102,7 +102,7 @@ Single source of truth for the **14 modules** and all **Shortcut Ledger** rows:
 | 12 | `Image Resizer` | `Image Resizer` | `PowerToys.ImageResizerExt.dll` | `image_resizer` | 12 | `true` |
 | 13 | `DisplayToggle` | `Display Toggle` | `PowerToys.DisplayToggleModuleInterface.dll` | `display_toggle` | 26 | `true` |
 
-**Exact Shortcut Ledger Rows (25 total):**
+**Exact shortcut rows (34 total):**
 - `AlwaysOnTop`:
   1. `hotkey` — Chord, `wrappedInValue=true`, `{win:true, ctrl:true, code:'T'}` (`0x54`), `"Pin / unpin window"`
   2. `increase-opacity-hotkey` — Chord, `wrappedInValue=true`, `{win:true, ctrl:true, code:0xBB}`, `"Increase opacity"`
@@ -118,30 +118,36 @@ Single source of truth for the **14 modules** and all **Shortcut Ledger** rows:
 - `PowerDisplay`:
   9. `activation_shortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, shift:true, code:'P'}` (`0x50`), `"Open monitor flyout"`
 - `MouseWithoutBorders`:
-  10. `ToggleEasyMouseShortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, alt:true, code:'E'}` (`0x45`), `"Toggle Easy Mouse"`
-  11. `LockMachineShortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, alt:true, code:'L'}` (`0x4C`), `"Lock all machines"`
-  12. `ReconnectShortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, alt:true, code:'R'}` (`0x52`), `"Reconnect"`
-  13. `Switch2AllPCShortcut` — Chord, `wrappedInValue=false`, `{code:0}` (unassigned), `"Switch to all-PC mode"`
+  10. `EasyMouse` — Enum, `wrappedInValue=true`, `{0:"Disabled", 1:"Enabled", 2:"Enabled (hold Ctrl)", 3:"Enabled (hold Shift)"}`, default `1`, `"Switch at screen edge"`
+  11. `SwitchToMachine1Shortcut` — Chord, `wrappedInValue=false`, `{ctrl:true, alt:true, code:0x70}` (`F1`), `"Switch to machine 1"`
+  12. `SwitchToMachine2Shortcut` — the same with `0x71` (`F2`), `"Switch to machine 2"`
+  13. `SwitchToMachine3Shortcut` — the same with `0x72` (`F3`), `"Switch to machine 3"`
+  14. `SwitchToMachine4Shortcut` — the same with `0x73` (`F4`), `"Switch to machine 4"`
+  15. `CycleMachineShortcut` — Chord, `wrappedInValue=false`, `{code:0}` (unassigned), `"Cycle linked PCs"`
+  16. `ToggleEasyMouseShortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, alt:true, code:'E'}` (`0x45`), `"Toggle Easy Mouse"`
+  17. `LockMachineShortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, alt:true, code:'L'}` (`0x4C`), `"Lock all machines"`
+  18. `ReconnectShortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, alt:true, code:'R'}` (`0x52`), `"Reconnect"`
+  19. `Switch2AllPCShortcut` — Chord, `wrappedInValue=false`, `{code:0}` (unassigned), `"Switch to all-PC mode"`
 - `DisplayToggle`:
-  14. `activation_shortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, shift:true, code:'D'}` (`0x44`), `"Toggle display topology"`
+  20. `activation_shortcut` — Chord, `wrappedInValue=false`, `{win:true, ctrl:true, shift:true, code:'D'}` (`0x44`), `"Toggle display topology"`
 - `ZoomIt` (all `wrappedInValue=true`, Chord):
-  15. `ToggleKey` — `Ctrl+1` (`'1'`), `"Zoom toggle"`
-  16. `DrawToggleKey` — `Ctrl+2` (`'2'`), `"Draw without zoom"`
-  17. `BreakTimerKey` — `Ctrl+3` (`'3'`), `"Break timer"`
-  18. `LiveZoomToggleKey` — `Ctrl+4` (`'4'`), `"LiveZoom"`
-  19. `RecordToggleKey` — `Ctrl+5` (`'5'`), `"Record screen"`
-  20. `SnipToggleKey` — `Ctrl+6` (`'6'`), `"Snip"`
-  21. `SnipSaveToggleKey` — `Ctrl+Shift+6` (`'6'`), `"Snip and save"`
-  22. `SnipOcrToggleKey` — `Ctrl+Alt+6` (`'6'`), `"Snip OCR"`
-  23. `DemoTypeToggleKey` — `Ctrl+7` (`'7'`), `"DemoType"`
-  24. `SnipPanoramaToggleKey` — `Ctrl+8` (`'8'`), `"Snip panorama"`
-  25. `MirrorToggleKey` — `Ctrl+9` (`'9'`), `"Mirror"`
+  21. `ToggleKey` — `Ctrl+1` (`'1'`), `"Zoom toggle"`
+  22. `DrawToggleKey` — `Ctrl+2` (`'2'`), `"Draw without zoom"`
+  23. `BreakTimerKey` — `Ctrl+3` (`'3'`), `"Break timer"`
+  24. `LiveZoomToggleKey` — `Ctrl+4` (`'4'`), `"LiveZoom"`
+  25. `RecordToggleKey` — `Ctrl+5` (`'5'`), `"Record screen"`
+  26. `SnipToggleKey` — `Ctrl+6` (`'6'`), `"Snip"`
+  27. `SnipSaveToggleKey` — `Ctrl+Shift+6` (`'6'`), `"Snip and save"`
+  28. `SnipOcrToggleKey` — `Ctrl+Alt+6` (`'6'`), `"Snip OCR"`
+  29. `DemoTypeToggleKey` — `Ctrl+7` (`'7'`), `"DemoType"`
+  30. `SnipPanoramaToggleKey` — `Ctrl+8` (`'8'`), `"Snip panorama"`
+  31. `MirrorToggleKey` — `Ctrl+9` (`'9'`), `"Mirror"`
 - `AltWindowCycle`:
-  26. `next_window_shortcut` — Chord, `wrappedInValue=false`, `{alt:true, code:0xC0}`, `"Next window"`
-  27. `previous_window_shortcut` — Chord, `wrappedInValue=false`, `{alt:true, shift:true, code:0xC0}`, `"Previous window"`
+  32. `next_window_shortcut` — Chord, `wrappedInValue=false`, `{alt:true, code:0xC0}`, `"Next window"`
+  33. `previous_window_shortcut` — Chord, `wrappedInValue=false`, `{alt:true, shift:true, code:0xC0}`, `"Previous window"`
 - `Peek`:
-  28. `ActivationShortcut` — Chord, `wrappedInValue=false`, `{ctrl:true, code:0x20}`, `"Peek selected file"`
-- (`Awake`, `File Explorer`, `PowerRename`, `Image Resizer`: 0 rows. Wait: total is **28** rows — count accurately in tests!)
+  34. `ActivationShortcut` — Chord, `wrappedInValue=false`, `{ctrl:true, code:0x20}`, `"Peek selected file"`
+- `Awake`, `File Explorer`, `PowerRename` and `Image Resizer` have no rows.
 
 Accessors:
 - `std::span<const ModuleDescriptor> GetModuleCatalog() noexcept;`
@@ -182,7 +188,7 @@ Accessors:
 ## Unit Tests (`src/settings-ui/SettingsUI.UnitTests/`)
 Add the new `.cpp` files (`JsonDoc.cpp`, `Hotkey.cpp`, `ModuleCatalog.cpp`, `GridLayout.cpp`) to `SettingsUI.UnitTests.vcxproj` with `PrecompiledHeader=NotUsing`.
 Test thoroughly:
-- **Catalog:** 14 modules, unique keys/DLLs/atlas indices, exact defaults (`MouseWithoutBorders`, `ZoomIt`, `AltWindowCycle` default `false`; others `true`), `ColorPicker` accent slot `25`, 28 shortcut rows with valid default bindings.
+- **Catalog:** 14 modules, unique keys/DLLs/atlas indices, exact defaults (`MouseWithoutBorders`, `ZoomIt`, `AltWindowCycle` default `false`; others `true`), `ColorPicker` accent slot `25`, 34 shortcut rows with valid default bindings.
 - **GridLayout:** default 16-slot order (14 occupied + 2 empty), `MoveGridSlot` (both directions, out-of-range, self no-op), `NormalizeGrid` (unknown keys dropped, duplicates removed, missing modules appended, short/long arrays normalized), `ParseUiStateJson`/`SerializeUiStateJson` round-trip + clamping + `palette="overseer"` + `scanlines=false`.
 - **Hotkey:** `IsValidBinding` rules (bare modifier invalid, single letter invalid, `Win+T` valid, `F13` alone valid, unassigned valid), `VkCodeToKeyName` incl. OEM keys (`=`, `-`, `/`, `` ` ``), `ToChips`/`ToDisplayString`, JSON round-trip (both bare and wrapped), `FindInternalConflicts` (detects clashes, ignores unassigned and self).
 - **JsonDoc & Module Settings Writer:** nested path get/set, unknown-key preservation, missing/malformed skeleton creation, wrapped vs bare hotkey/int/bool round-trip, `BuildRunnerPowertoysIpcJson` and `BuildRunnerModuleStatusIpcJson` validity.

@@ -1,5 +1,7 @@
 # Spec: Native C++ Dear ImGui Settings GUI (`TS.1`)
 
+> **Superseded.** This is the first version of the settings window. The current design is in [settings-gui-v2-ui.md](settings-gui-v2-ui.md).
+
 ## Scope & Constraints
 - **Allowed directory:** `src/settings-ui/` only.
 - **Do NOT modify:** `PowerToys.slnx`, `TASKBOARD.md`, `docs/`, `vcpkg.json`, `NOTICE.md`, `src/common/`, `src/runner/`, or any module directory.
@@ -83,7 +85,7 @@ No WinRT/COM apartment dependency; strict RFC-8259 JSON parser/serializer that p
 2. **Lifecycle & Runner Integration:**
    - Optional CLI flag `--pid <DWORD>`: open `SYNCHRONIZE` handle to Runner process and exit cleanly if Runner terminates.
    - Monitor `CommonSharedConstants::TERMINATE_SETTINGS_SHARED_EVENT` on a wait thread; on signal, post `WM_CLOSE` to main window.
-   - `FileWatcher` on `%LOCALAPPDATA%\Microsoft\PowerToys\settings.json` with 500 ms atomic self-write suppression and 150 ms debounced reload onto the UI thread.
+   - `FileWatcher` on `%LOCALAPPDATA%\TailoredPowerToys\settings.json` with 500 ms atomic self-write suppression and 150 ms debounced reload onto the UI thread.
    - Windows 11 rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND`) and immersive dark/light titlebar (`DWMWA_USE_IMMERSIVE_DARK_MODE`) synced with `WindowsColors::is_dark_mode()` + `WM_SETTINGCHANGE`, plus matching ImGui Dark/Light theme styling.
    - Load `C:\Windows\Fonts\segoeui.ttf` scaled to monitor DPI (with ImGui default font fallback).
    - DX11 device + swapchain with clean `WM_SIZE` resize handling, `Present(1, 0)` VSync, and low-CPU idle throttling (`MsgWaitForMultipleObjects` / sleep when minimized or no recent input/events so idle CPU stays near 0%).

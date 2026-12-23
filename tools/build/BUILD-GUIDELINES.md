@@ -2,55 +2,30 @@
 
 Use these scripts to build PowerToys locally. They auto-detect your platform (x64/arm64), initialize the Visual Studio developer environment, and write helpful logs on failure.
 
-## Quick start (from cmd.exe)
-- Fast essentials (runner + settings) and NuGet restore first:
-  - `tools\build\build-essentials.cmd`
-- Build projects in the current folder:
-  - `tools\build\build.cmd`
+## Quick start
 
-Tip: Add `D:\PowerToys\tools\build` to your PATH to use the wrappers anywhere.
+- Everything, from the repo root: `tools\build\build.cmd`
+- Only the projects in the current folder: run the same script from that folder
 
-## When to use which
-1) `build-essentials.ps1`
-   - Restores NuGet for `PowerToys.slnx` and builds essentials (runner, settings).
-   - Auto-detects Platform; initializes VS Dev environment automatically.
-   - Example (PowerShell):
-     - `./tools/build/build-essentials.ps1`
-     - `./tools/build/build-essentials.ps1 -Platform arm64 -Configuration Release`
+The first build also restores the NuGet and vcpkg packages, so it takes longer. All output goes to `artifacts\`; the programs are in `artifacts\bin\<platform>\<configuration>`.
 
-2) `build.ps1` (from any folder)
-   - Builds any `.sln/.csproj/.vcxproj` in the current directory.
-   - Auto-detects Platform; initializes VS Dev environment automatically.
-   - For a `.csproj`/`.vcxproj`, passes `/p:SolutionDir=` set to the folder of the solution that lists the project (`PowerToys.slnx`, so the repo/worktree root, for most projects; `installer\` for installer projects), so `$(SolutionDir)`-based `IntDir`/`OutDir` match a solution build. A `/p:SolutionDir=` in the extra args overrides it.
-   - Accepts extra MSBuild args (forwarded to msbuild):
-     - `./tools/build/build.ps1 '/p:CIBuild=true' '/p:SomeProp=Value'`
-   - Restore only:
-     - `./tools/build/build.ps1 -RestoreOnly`
+## Scripts
 
-3) `build-installer.ps1` (use with caution)
-   - Full local packaging pipeline (restore, build, sign MSIX, WiX v5 MSI/bootstrapper).
-   - Auto-inits VS Dev environment. Cleans some output (keeps *.exe) under `installer/`.
-   - Key options: `-PerUser true|false`, `-InstallerSuffix wix5|vnext`.
-   - Example:
-     - `./tools/build/build-installer.ps1 -Platform x64 -Configuration Release -PerUser true -InstallerSuffix wix5`
+| Script | Use |
+| --- | --- |
+| `build.ps1`, `build.cmd` | Builds the solution or the projects in the current folder, or in `-Path` |
+| `build-arm64.ps1` | Builds everything for ARM64. `-Pull` updates the branch first, `-Clean` removes the old output |
+| `clean-artifacts.ps1` | Removes build output after a broken build |
+| `publish-release.ps1` | Builds, signs and publishes a release. Follow the [release-build skill](../../.agents/skills/release-build/SKILL.md) |
+| `build-common.ps1`, `convert-resx-to-rc.ps1` | Used by the other scripts and the projects |
+| `build-essentials.ps1`, `setup-dev-environment.ps1` | From upstream, not adapted to this fork. `build-essentials.ps1` fails: it builds a C# settings project that no longer exists |
 
-## Building only some features
+`build.ps1` options:
 
-`build-features.ps1` (or `build-features.cmd`) builds the runner plus the features you name, instead of the whole solution.
-
-```powershell
-.\tools\build\build-features.ps1 -List                                  # names, and which need the .NET SDK
-.\tools\build\build-features.ps1 -Features AlwaysOnTop,CropAndLock
-.\tools\build\build-features.ps1 -Features FancyZones,Settings -Configuration Release
-.\tools\build\build-features.ps1 -Features ZoomIt -GenerateOnly          # then open PowerToys.custom.slnx in Visual Studio
-```
-
-- The feature list comes from `PowerToys.slnx` and the `src\modules` folders, so a new module shows up without editing the script.
-- The .NET SDK from `global.json` is needed only if a selected feature has C# projects.
-- `Settings` is a feature of its own. Without it there is no settings window or Quick Access; the runner still reads the JSON files in `%LOCALAPPDATA%\Microsoft\PowerToys`.
-- The script writes `PowerToys.FeatureSelection.txt` next to `PowerToys.exe`. With that file present, the runner skips missing module DLLs instead of showing a load error. Delete it if you later build everything into the same folder.
-- Earlier outputs are not removed. Delete the `x64` or `ARM64` folder for a clean subset.
-- This builds binaries only. The installer still expects the full solution.
+- `-Platform x64|arm64` (default: this PC) and `-Configuration Debug|Release` (default: `Debug`)
+- `-RestoreOnly` restores packages without building
+- Other arguments go to MSBuild: `./tools/build/build.ps1 '/p:SomeProp=Value'`
+- For a single `.vcxproj` it sets `/p:SolutionDir=` to the repo root, so the output folders match a full build. Pass your own `/p:SolutionDir=` to change that.
 
 ## Logs and troubleshooting
 - On failure, see logs in `artifacts\logs\<project>\` at the root of the repo/worktree that contains the project being built (the first parent folder with `PowerToys.slnx`, even when the `tools\build` scripts come from another clone on PATH), where `<project>` is the solution/project file name without its extension:
@@ -64,4 +39,4 @@ Tip: Add `D:\PowerToys\tools\build` to your PATH to use the wrappers anywhere.
 
 ## Notes
 - Override platform explicitly with `-Platform x64|arm64` if needed.
-- CMD wrappers: `build.cmd`, `build-essentials.cmd` forward all arguments to the PowerShell scripts.
+- `build.cmd` forwards all arguments to `build.ps1`.

@@ -268,7 +268,7 @@ Tests must check both directions: serialize→exact bytes, and parse→fields (w
 - `allowNonConsole = optedIn && !serviceMode && !runningAsSystem && desktopName equals "default" (case-insensitive)`; `optedIn` only in **Debug** builds: settings `AllowNonConsoleSessions` or env `POWERTOYS_MWB_ALLOW_NONCONSOLE == "1"`. Release builds: always false.
 - Unit-test the truth table (Debug/Release branches via a parameter).
 
-## 13. Settings model (`%LOCALAPPDATA%\Microsoft\PowerToys\MouseWithoutBorders\settings.json`)
+## 13. Settings model (`%LOCALAPPDATA%\TailoredPowerToys\MouseWithoutBorders\settings.json`)
 Top level: `{"name":"MouseWithoutBorders","version":"1.1","properties":{...}}`. Property names are exact PascalCase below. Wrapped scalars use `{"value": X}`.
 
 | Key | JSON shape | Default |

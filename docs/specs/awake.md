@@ -69,7 +69,7 @@
 - `struct AwakeCliOptions { bool usePtConfig = false; DWORD pid = 0; bool displayOn = false; uint32_t timeLimitSeconds = 0; std::wstring expireAt; bool parseError = false; std::wstring errorMessage; };`
 - `AwakeCliOptions ParseCommandLine(int argc, const wchar_t* const* argv);`
 
-### Settings JSON Schema (`%LOCALAPPDATA%\Microsoft\PowerToys\Awake\settings.json`)
+### Settings JSON Schema (`%LOCALAPPDATA%\TailoredPowerToys\Awake\settings.json`)
 ```json
 {
   "name": "Awake",

@@ -87,7 +87,7 @@ struct MonitorState
 
 ### `PowerDisplaySettings.h` / `PowerDisplaySettings.cpp`
 - Pure C++23 strict RFC-8259 JSON parser/serializer (no WinRT/COM apartment dependency!) + atomic file I/O (`.tmp` + `FlushFileBuffers` + `MoveFileExW(..., MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)`).
-- `%LOCALAPPDATA%\Microsoft\PowerToys\PowerDisplay\settings.json`:
+- `%LOCALAPPDATA%\TailoredPowerToys\PowerDisplay\settings.json`:
   - `struct HotkeyConfig { bool win = true; bool ctrl = true; bool alt = false; bool shift = true; uint32_t code = 0x50; std::wstring key = L"P"; };`
   - `struct PowerDisplaySettings`:
     - `HotkeyConfig activationShortcut;` (default `Win+Ctrl+Shift+P`)
@@ -102,7 +102,7 @@ struct MonitorState
     - `bool linkedLevelsActive = false;`
     - `std::vector<std::wstring> excludedFromSyncMonitorIds;`
   - Preserves ALL unrelated keys inside `"properties"` and top-level object when saving back!
-- `%LOCALAPPDATA%\Microsoft\PowerToys\PowerDisplay\profiles.json`:
+- `%LOCALAPPDATA%\TailoredPowerToys\PowerDisplay\profiles.json`:
   - `struct ProfileMonitorSetting { std::wstring monitorId; std::optional<int> brightness; std::optional<int> contrast; std::optional<int> volume; std::optional<int> colorTemperatureVcp; };`
   - `struct PowerDisplayProfile { std::wstring name; int id = 0; std::vector<ProfileMonitorSetting> monitorSettings; std::wstring createdDate; std::wstring lastModified; bool IsValid() const; };`
   - Parse/serialize JSON array or `{"profiles": [...]}` cleanly (accept both on read; serialize canonical JSON array or matching upstream `{"profiles": [...]}` — note: wrap cleanly as `{"profiles": [...]}` and handle raw `[...]` on read!).

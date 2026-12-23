@@ -1,11 +1,11 @@
 ---
-description: 'Guidelines for Runner and Settings UI components that communicate via named pipes and manage module lifecycle'
+description: 'Guidelines for Runner and Settings UI components that communicate via window messages and manage module lifecycle'
 applyTo: 'src/runner/**,src/settings-ui/**'
 ---
 
 # Runner & Settings UI – Core Components Guidance
 
-Guidelines for modifying the Runner (tray/module loader) and Settings UI (configuration app). These components communicate via Windows Named Pipes using JSON messages.
+Guidelines for modifying the Runner (tray/module loader) and Settings UI (configuration app). The settings window writes the JSON settings files, then notifies the runner: `WM_COPYDATA` with JSON for module settings, `WM_COMMAND` for commands such as reload. See [runner-settings-ipc.md](../../docs/specs/runner-settings-ipc.md).
 
 ## Runner (`src/runner/`)
 
@@ -29,7 +29,7 @@ Guidelines for modifying the Runner (tray/module loader) and Settings UI (config
 
 ### Scope
 
-- WinUI/WPF UI, communicates with Runner over named pipes; manages persisted settings schema
+- Native C++ window with Dear ImGui; manages persisted settings schema. The look is defined in [visual-identity.md](../../docs/specs/visual-identity.md)
 
 ### Guidelines
 
@@ -56,13 +56,11 @@ When modifying the JSON message format between Runner and Settings UI:
 
 ### Code Style
 
-- **C++ (Runner)**: Follow `.clang-format` in `src/`
-- **C# (Settings UI)**: Follow `src/.editorconfig`, use StyleCop.Analyzers
-- **XAML**: Use XamlStyler or run `.\.pipelines\applyXamlStyling.ps1 -Main`
+- **C++ (both)**: Follow `.clang-format` in `src/`
 
 ## Validation
 
 - Build Runner: `tools\build\build.cmd` from `src/runner/`
-- Build Settings UI: `tools\build\build.cmd` from `src/settings-ui/`
+- Build Settings UI: `tools\build\build.cmd` from `src/settings-ui/SettingsUI/`
 - Test IPC: Launch both Runner and Settings UI, verify communication works
 - Schema changes: Run serialization tests if settings shape changed

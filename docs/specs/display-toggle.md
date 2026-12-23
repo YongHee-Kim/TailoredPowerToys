@@ -8,7 +8,7 @@ Port the owner's MIT-licensed Rust utility **`YongHee-Kim/DisplayToggle`** to pu
   - Module DLL: **`PowerToys.DisplayToggleModuleInterface.dll`**
   - Executable: **`PowerToys.DisplayToggle.exe`**
   - Default enabled: **`true`** (`DefaultEnabled::Yes`)
-  - Settings file: **`%LOCALAPPDATA%\Microsoft\PowerToys\DisplayToggle\settings.json`**
+  - Settings file: **`%LOCALAPPDATA%\TailoredPowerToys\DisplayToggle\settings.json`**
   - Properties:
     - `toggle_mode`: `int` (`1`..`3`, default `1`: `1` = PC Screen ⇄ Second Screen, `2` = PC Screen ⇄ Extend, `3` = PC Screen ⇄ Duplicate)
     - `play_sound`: `bool` (default `true`)
@@ -69,7 +69,7 @@ Port the owner's MIT-licensed Rust utility **`YongHee-Kim/DisplayToggle`** to pu
     - Mirror `src/modules/powerdisplay/PowerDisplayLib/PowerDisplaySettings.{h,cpp}` style (strict RFC-8259 parser/serializer, BOM-tolerant, preserves unrelated top-level and `properties` keys, atomic `.tmp` + `MoveFileExW(REPLACE_EXISTING | WRITE_THROUGH)`).
     - `struct HotkeyConfig { bool win = true; bool ctrl = true; bool alt = false; bool shift = true; uint32_t code = 0x44; std::wstring key = L"D"; };`
     - `struct DisplayToggleSettings { int toggleMode = 1; bool playSound = true; HotkeyConfig activationShortcut; };`
-    - `GetDefaultSettingsPath()` → `%LOCALAPPDATA%\Microsoft\PowerToys\DisplayToggle\settings.json`.
+    - `GetDefaultSettingsPath()` → `%LOCALAPPDATA%\TailoredPowerToys\DisplayToggle\settings.json`.
     - `ParseSettingsJson`, `SerializeSettingsJson`, `LoadSettings`, `SaveSettings`. Clamp `toggleMode` to `[1, 3]`.
 
 ### 2.2 `DisplayToggle.UnitTests` (`tests\DisplayToggle\DisplayToggle.UnitTests.dll`)

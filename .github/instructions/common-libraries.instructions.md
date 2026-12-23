@@ -5,7 +5,7 @@ applyTo: 'src/common/**'
 
 # Common Libraries – Shared Code Guidance
 
-Guidelines for modifying shared code in `src/common/`. Changes here can have wide-reaching impact across the entire PowerToys codebase.
+Guidelines for modifying shared code in `src/common/`. Changes here can have wide-reaching impact across the entire codebase.
 
 ## Scope
 
@@ -33,7 +33,7 @@ Guidelines for modifying shared code in `src/common/`. Changes here can have wid
 ### Dependencies
 
 - Ask before adding third-party deps or changing serialization formats
-- New dependencies must be MIT-licensed or approved by PM team
+- New dependencies must be MIT-licensed, or approved by the owner
 - Add any new external packages to `NOTICE.md`
 
 ### Logging
@@ -52,7 +52,6 @@ Guidelines for modifying shared code in `src/common/`. Changes here can have wid
 ## Code Style
 
 - **C++**: Follow `.clang-format` in `src/`; use Modern C++ patterns per C++ Core Guidelines
-- **C#**: Follow `src/.editorconfig`; enforce StyleCop.Analyzers
 
 ## Validation
 

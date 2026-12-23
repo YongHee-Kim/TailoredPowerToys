@@ -1,5 +1,7 @@
 # Handoff to Orchestrator: Settings GUI v2 + 13-module roster
 
+> **Historical (2026-12-21).** All of it was carried out, and later decisions changed some of it: there are now 14 modules, and a light color scheme. For the current state see [TASKBOARD.md](../../TASKBOARD.md) and [settings-gui-v2-ui.md](settings-gui-v2-ui.md).
+
 **From:** the project owner, via a planning session (2026-12-21)
 **To:** Orchestrator
 **Primary input:** [settings-gui-v2-plan.md](settings-gui-v2-plan.md). Read all of it before acting; this note only adds context and lists the taskboard changes.
@@ -56,7 +58,7 @@ Add them after `TS.3`. Mark the `TS.1` row's description as superseded in part b
 
 | ID | Phase | Title | Status | Owner | Scope / Dir | Spec | Deps |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TS.4 | Phase S v2 | Spec pass: 13-module catalog, hotkey inventory, per-module settings schemas (from `main` `*Properties.cs`), split into worker specs | TODO | Orchestrator | `docs/specs/`, `TASKBOARD.md` | [settings-gui-v2-plan.md](docs/specs/settings-gui-v2-plan.md) | TS.3 |
+| TS.4 | Phase S v2 | Spec pass: 13-module catalog, hotkey inventory, per-module settings schemas (from `main` `*Properties.cs`), split into worker specs | TODO | Orchestrator | `docs/specs/`, `TASKBOARD.md` | [settings-gui-v2-plan.md](settings-gui-v2-plan.md) | TS.3 |
 | TS.5 | Phase S v2 | Icon assets (13 module + ~12 UI glyphs + app `.ico`) via Antigravity; post-processed 1-bit atlas + manifest; font files + `NOTICE.md`; **owner picks the colour scheme** | TODO | Antigravity (assets), Orchestrator (review/commit) | `src/settings-ui/SettingsUI/Resources/`, `NOTICE.md` | plan §2.3–2.4 | TS.4 |
 | TS.6 | Phase S v2 | Refactor `main.cpp` + pure core: `JsonDoc`, `ModuleCatalog`, `Hotkey`, `GridLayout`, `SoundSynth`, module-settings writer, unit tests | TODO | Worker | `src/settings-ui/` | TBD (from TS.4) | TS.4 |
 | TS.7 | Phase S v2 | Runner `WM_COPYDATA` JSON channel → `dispatch_received_json` (sender validation) | TODO | Worker | `src/runner/` | TBD (from TS.4) | TS.4 |
@@ -94,6 +96,6 @@ Add a row:
 ## 3. Things to keep in mind when writing the TS.6–TS.8 worker specs
 - Workers must not read `main`. Copy into each spec every upstream fact they need: property keys, defaults, enabled keys.
 - Keep the `TS.1` guarantees: single instance, `--pid`, terminate event, `settings.json` watcher with self-write suppression, atomic writes, `io.IniFilename = nullptr`, **idle CPU ≈ 0 %** (this now includes stopping the XAudio2 engine when idle), Win11 x64/ARM64 only, `/W4 /WX`, C++23.
-- Layout state goes in `%LOCALAPPDATA%\Microsoft\PowerToys\SettingsUI\ui_state.json`, **not** `settings.json`, so the Runner's general-settings save doesn't drop it.
+- Layout state goes in `%LOCALAPPDATA%\TailoredPowerToys\SettingsUI\ui_state.json`, **not** `settings.json`, so the Runner's general-settings save doesn't drop it.
 - IP guardrails (plan §2.1): no Fallout / Vault-Tec / RobCo / Pip-Boy / Vault Boy names, logos, fonts, sounds or likenesses, including in image-generation prompts.
 - `SettingsUI.UnitTests` must change its constants from 5×5 / 25 / 8 to **4×4 / 16 / 13**.
