@@ -57,8 +57,11 @@ namespace SettingsIpcCopyData
                 return false;
             }
 
-            const std::wstring expectedSenderPath = (std::filesystem::path{ normalizedRunnerDir } / kAllowedExeName).lexically_normal().wstring();
-            return _wcsicmp(normalizedSenderPath.c_str(), expectedSenderPath.c_str()) == 0;
+            const auto matchesAllowed = [&](std::wstring_view exeName) {
+                const std::wstring expectedSenderPath = (std::filesystem::path{ normalizedRunnerDir } / exeName).lexically_normal().wstring();
+                return _wcsicmp(normalizedSenderPath.c_str(), expectedSenderPath.c_str()) == 0;
+            };
+            return matchesAllowed(kAllowedExeName) || matchesAllowed(kAllowedMwbExeName);
         }
         catch (...)
         {

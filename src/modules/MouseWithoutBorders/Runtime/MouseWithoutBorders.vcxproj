@@ -68,6 +68,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="RuntimeLogic.h" />
+    <ClInclude Include="ShortcutSync.h" />
     <ClInclude Include="WorkerSet.h" />
     <ClInclude Include="Tray.h" />
   </ItemGroup>
@@ -80,14 +81,30 @@
     <ClCompile Include="InputInjection.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="PairingDialog.cpp" />
+    <ClCompile Include="ShortcutSync.cpp" />
     <ClCompile Include="Tray.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(UsePrecompiledHeaders)' != 'false'">Create</PrecompiledHeader>
     </ClCompile>
   </ItemGroup>
-  <!-- The visual identity shared with the Settings app. -->
+  <!-- The visual identity and shortcut model shared with the Settings app. -->
   <ItemGroup>
     <ClCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\Fonts.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\GridLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\Hotkey.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\JsonDoc.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\ModuleCatalog.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\SettingsModel.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="$(RepoRoot)src\settings-ui\SettingsUI\Theme.cpp">

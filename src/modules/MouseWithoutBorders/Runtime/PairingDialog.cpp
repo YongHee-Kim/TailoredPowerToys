@@ -54,8 +54,9 @@ namespace mwbrt
             bool showKey = false;
             std::array<char, kTextBuffer> remoteName{};
             std::array<char, kTextBuffer> remoteKey{};
-            std::array<char, kTextBuffer> editSlotBuf{};
             std::string errorMessage;
+            std::wstring syncTargetName;
+            bool openSyncModal = false;
         };
 
         std::string ToUtf8(std::wstring_view s)
@@ -66,14 +67,6 @@ namespace mwbrt
         std::wstring FromUtf8(const char* s)
         {
             return mwb::Utf8ToWide(s).value_or(L"");
-        }
-
-        template<size_t N>
-        void SetBuffer(std::array<char, N>& buf, std::string_view s)
-        {
-            buf.fill('\0');
-            const size_t n = std::min(s.size(), N - 1);
-            std::copy_n(s.data(), n, buf.data());
         }
 
         void CreateRenderTarget(DialogState& st)
@@ -207,36 +200,6 @@ namespace mwbrt
             st.infoRefreshedMs = NowMs();
         }
 
-        void AssignSlot(App& app, DialogState& st, size_t slotIdx, std::wstring name)
-        {
-            name = std::wstring(mwb::Trim(name));
-            if (!name.empty())
-            {
-                for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
-                {
-                    if (i != slotIdx && mwb::EqualsIgnoreCase(st.info.matrix.slots.at(i), name))
-                    {
-                        st.info.matrix.slots.at(i).clear();
-                        st.info.slotState.at(i) = SlotState::Empty;
-                    }
-                }
-            }
-            st.info.matrix.slots.at(slotIdx) = name;
-            if (name.empty())
-            {
-                st.info.slotState.at(slotIdx) = SlotState::Empty;
-            }
-            else if (mwb::EqualsIgnoreCase(name, st.info.localName))
-            {
-                st.info.slotState.at(slotIdx) = SlotState::Local;
-            }
-            else
-            {
-                st.info.slotState.at(slotIdx) = SlotState::Offline;
-            }
-            ApplyMatrixNow(app, st);
-        }
-
         void RenderMachineGrid(App& app, DialogState& st)
         {
             const float scale = st.dpiScale;
@@ -349,54 +312,22 @@ namespace mwbrt
                     {
                         if (nameUtf8.empty())
                         {
-                            ImGui::SetTooltip("Slot %zu: empty\nClick to choose a PC, or drop one here", idx + 1);
+                            ImGui::SetTooltip("Slot %zu: empty\nDrop a PC here", idx + 1);
+                        }
+                        else if (state == SlotState::Connected)
+                        {
+                            ImGui::SetTooltip("Slot %zu: %s (Connected)\nDrag to move it, click to sync PowerToys shortcuts", idx + 1, nameUtf8.c_str());
                         }
                         else
                         {
-                            ImGui::SetTooltip("Slot %zu: %s (%s)\nDrag to move it, click to change it", idx + 1, nameUtf8.c_str(), TextForSlotState(state));
+                            ImGui::SetTooltip("Slot %zu: %s (%s)\nDrag to move it", idx + 1, nameUtf8.c_str(), TextForSlotState(state));
                         }
                     }
 
-                    if (clicked)
+                    if (clicked && state == SlotState::Connected)
                     {
-                        SetBuffer(st.editSlotBuf, nameUtf8);
-                        ImGui::OpenPopup("##slot_edit_popup");
-                    }
-
-                    if (ImGui::BeginPopup("##slot_edit_popup"))
-                    {
-                        ImGui::Text("Slot %zu", idx + 1);
-                        ImGui::Separator();
-                        if (!st.info.poolNames.empty())
-                        {
-                            for (const auto& poolName : st.info.poolNames)
-                            {
-                                const std::string pn = ToUtf8(poolName);
-                                if (ImGui::Selectable(pn.c_str(), mwb::EqualsIgnoreCase(poolName, st.info.matrix.slots.at(idx))))
-                                {
-                                    AssignSlot(app, st, idx, poolName);
-                                    ImGui::CloseCurrentPopup();
-                                }
-                            }
-                            ImGui::Separator();
-                        }
-                        ImGui::SetNextItemWidth(180.0f * scale);
-                        const bool enterPressed = ImGui::InputText("##edit_name", st.editSlotBuf.data(), st.editSlotBuf.size(), ImGuiInputTextFlags_EnterReturnsTrue);
-                        ImGui::SameLine();
-                        if (ImGui::Button("Set") || enterPressed)
-                        {
-                            AssignSlot(app, st, idx, FromUtf8(st.editSlotBuf.data()));
-                            ImGui::CloseCurrentPopup();
-                        }
-                        if (!st.info.matrix.slots.at(idx).empty())
-                        {
-                            if (ImGui::Button("Clear slot"))
-                            {
-                                AssignSlot(app, st, idx, L"");
-                                ImGui::CloseCurrentPopup();
-                            }
-                        }
-                        ImGui::EndPopup();
+                        st.syncTargetName = st.info.matrix.slots.at(idx);
+                        st.openSyncModal = true;
                     }
 
                     ImGui::PopID();
@@ -513,11 +444,45 @@ namespace mwbrt
             }
         }
 
+        void RenderSyncShortcutsDialog(App& app, DialogState& st)
+        {
+            if (st.openSyncModal)
+            {
+                ImGui::OpenPopup("Sync PowerToys shortcuts?");
+                st.openSyncModal = false;
+            }
+            if (!Widgets::BeginDialog("Sync PowerToys shortcuts?", st.dpiScale))
+            {
+                return;
+            }
+            const std::string peerUtf8 = ToUtf8(st.syncTargetName);
+            ImGui::TextWrapped("Overwrite this PC's PowerToys shortcuts with the shortcuts from %s?", peerUtf8.c_str());
+            Widgets::Hint("Only module hotkeys are updated. Pairing keys and layout stay unchanged.");
+            ImGui::Spacing();
+            const ImVec2 size(Widgets::DialogButtonWidth("Sync", st.dpiScale), 0.0f);
+            Widgets::AlignRight(size.x * 2.0f + ImGui::GetStyle().ItemSpacing.x);
+            bool close = ImGui::Button("Cancel", size);
+            ImGui::SetItemDefaultFocus();
+            ImGui::SameLine();
+            if (Widgets::PrimaryButton("Sync", size))
+            {
+                app.RequestSyncShortcutsFrom(st.syncTargetName);
+                st.infoRefreshedMs = 0;
+                close = true;
+            }
+            if (close || ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+            {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
+
         void RenderLayout(App& app, DialogState& st)
         {
             const float scale = st.dpiScale;
             Widgets::SectionHeading(st.fonts.Display(), "PC layout", scale);
             RenderMachineGrid(app, st);
+            RenderSyncShortcutsDialog(app, st);
 
             bool twoRows = !st.info.matrix.oneRow;
             if (Widgets::Switch("Two rows", &twoRows, scale))
@@ -537,6 +502,15 @@ namespace mwbrt
                 st.info.easyMouseEnabled = easyMouse;
                 app.RequestSetEasyMouse(easyMouse);
             }
+
+            if (!st.info.shortcutSync.message.empty())
+            {
+                const auto& p = Theme::GetOverseerPalette();
+                const ImVec4& color = st.info.shortcutSync.isError ? p.stateError : (st.info.shortcutSync.inProgress ? p.fgMid : p.fgPrimary);
+                ImGui::PushStyleColor(ImGuiCol_Text, color);
+                ImGui::TextWrapped("%s", ToUtf8(st.info.shortcutSync.message).c_str());
+                ImGui::PopStyleColor();
+            }
         }
 
         void RenderFooter(const DialogState& st, const ImVec2& pos, const ImVec2& size)
@@ -548,7 +522,7 @@ namespace mwbrt
 
             const float width = Widgets::DialogButtonWidth("Close", scale);
             const float height = std::floor(25.0f * scale);
-            const std::string hint = Widgets::Ellipsize("Click a slot to change it. Drag a PC to move it.", size.x - width - 40.0f * scale);
+            const std::string hint = Widgets::Ellipsize("Drag a PC to move it. Click a connected PC to sync PowerToys shortcuts.", size.x - width - 40.0f * scale);
             dl->AddText(ImVec2(pos.x + 16.0f * scale, std::floor(pos.y + (size.y - ImGui::GetFontSize()) * 0.5f)), Theme::ToU32(p.fgMid), hint.c_str());
             ImGui::SetCursorPos(ImVec2(pos.x + size.x - width - 12.0f * scale, std::floor(pos.y + (size.y - height) * 0.5f)));
             if (ImGui::Button("Close", ImVec2(width, height)))

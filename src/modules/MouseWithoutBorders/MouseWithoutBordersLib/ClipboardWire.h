@@ -13,6 +13,8 @@ namespace mwb
     constexpr size_t SmallClipboardLimit = 1024 * 1024;                     // 1 MiB payload
     constexpr size_t SmallClipboardAssembleLimit = SmallClipboardLimit + DATA_SIZE;
     constexpr size_t SmallClipboardMaxUnexpectedFrames = 100;
+    constexpr size_t ShortcutsPayloadLimit = 256 * 1024;                    // 256 KiB JSON payload
+    constexpr size_t ShortcutsAssembleLimit = ShortcutsPayloadLimit + DATA_SIZE;
     constexpr int64_t MAX_CLIPBOARD_FILE_SIZE = 104857600;                  // 100 MiB
     constexpr int64_t MaxClipboardMemoryPayload = 104857600;                // 100 MiB
     constexpr size_t ClipboardHeaderSize = PACKAGE_SIZE_EX;                  // 64
@@ -47,6 +49,35 @@ namespace mwb
     private:
         bool Append(const Packet& p);
         PackageType m_type;
+        Bytes m_data;
+        size_t m_unexpected = 0;
+        bool m_failed = false;
+    };
+
+    // ---- Shortcuts sync payload (Tailored PowerToys extension) --------------------------------
+    // Chunks a UTF-8 JSON payload into unicast ShortcutsData packets addressed to `des`, followed
+    // by one ShortcutsDataEnd packet carrying the exact byte length in PostActionValue().
+    std::vector<Packet> ChunkShortcutsPayload(std::span<const uint8_t> payload, uint32_t des);
+
+    class ShortcutsAssembler
+    {
+    public:
+        enum class Result
+        {
+            Appended,
+            Done,
+            DispatchOther,
+            Aborted,
+        };
+
+        explicit ShortcutsAssembler(const Packet& first);
+        Result Feed(const Packet& packet);
+
+        const Bytes& Data() const noexcept { return m_data; }
+        bool Failed() const noexcept { return m_failed; }
+
+    private:
+        bool Append(const Packet& p);
         Bytes m_data;
         size_t m_unexpected = 0;
         bool m_failed = false;

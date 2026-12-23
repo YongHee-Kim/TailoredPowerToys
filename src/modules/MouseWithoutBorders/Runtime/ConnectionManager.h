@@ -33,6 +33,7 @@ namespace mwbrt
         // Called on connection reader threads.
         virtual void OnPacket(const mwb::Packet& packet, uint32_t peerId) = 0;
         virtual void OnSmallClipboard(mwb::PackageType type, mwb::Bytes data, uint32_t peerId) = 0;
+        virtual void OnShortcutsData(mwb::Bytes data, uint32_t peerId) = 0;
         virtual void OnPeerIdentified(uint32_t peerId, const std::wstring& peerName) = 0;
         virtual void OnPeerDisconnected(uint32_t peerId) = 0;
         virtual void OnAuthFailure(mwb::AuthError error, const std::wstring& peer) = 0;

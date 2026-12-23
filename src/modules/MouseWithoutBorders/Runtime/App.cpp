@@ -6,10 +6,12 @@
 #include "ImageCodec.h"
 #include "InputInjection.h"
 #include "PairingDialog.h"
+#include "ShortcutSync.h"
 #include "resource.h"
 
 #include <common/logger/logger.h>
 #include <common/SettingsAPI/FileWatcher.h>
+#include <common/SettingsAPI/settings_helpers.h>
 
 namespace mwbrt
 {
@@ -769,6 +771,17 @@ namespace mwbrt
             m_lastConnectedCount = connected;
             UpdateTooltip();
         }
+
+        {
+            std::scoped_lock l(m_lock);
+            if (m_shortcutSyncStatus.inProgress && now - m_shortcutSyncRequestedMs >= 5000)
+            {
+                m_shortcutSyncStatus.inProgress = false;
+                m_shortcutSyncStatus.isError = true;
+                m_shortcutSyncStatus.message = std::format(L"No response from {} (requires Tailored PowerToys).", m_shortcutSyncPeerName);
+                m_shortcutSyncPeerId = 0;
+            }
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -1082,6 +1095,13 @@ namespace mwbrt
         {
             std::scoped_lock l(m_lock);
             std::erase_if(m_lastHeard, [peerId](const auto& e) { return e.first == peerId; });
+            if (m_shortcutSyncStatus.inProgress && m_shortcutSyncPeerId == peerId)
+            {
+                m_shortcutSyncStatus.inProgress = false;
+                m_shortcutSyncStatus.isError = true;
+                m_shortcutSyncStatus.message = std::format(L"{} disconnected during shortcut sync.", m_shortcutSyncPeerName);
+                m_shortcutSyncPeerId = 0;
+            }
         }
         PostMessageW(m_hwnd, WM_APP_STATUS_CHANGED, 0, 0);
     }
@@ -1145,6 +1165,53 @@ namespace mwbrt
         }
         Logger::trace("MWB: small clipboard from {}", peerId);
         ClipReceived(std::move(payload));
+    }
+
+    void App::OnShortcutsData(mwb::Bytes data, uint32_t peerId)
+    {
+        std::wstring peerName;
+        {
+            std::scoped_lock l(m_lock);
+            if (!m_shortcutSyncStatus.inProgress || m_shortcutSyncPeerId != peerId)
+            {
+                Logger::warn("MWB: ignoring unsolicited shortcut sync payload from peer {}", peerId);
+                return;
+            }
+            peerName = m_shortcutSyncPeerName;
+        }
+
+        std::string json(reinterpret_cast<const char*>(data.data()), data.size());
+        PostInvoke([this, json = std::move(json), peerId, peerName = std::move(peerName)]() {
+            const ShortcutApplyResult result = ApplyShortcutsSnapshotJson(
+                PTSettingsHelper::get_root_save_folder_location(),
+                json,
+                m_hwnd);
+            {
+                std::scoped_lock l(m_lock);
+                if (m_shortcutSyncPeerId == peerId)
+                {
+                    m_shortcutSyncPeerId = 0;
+                    m_shortcutSyncStatus.inProgress = false;
+                    m_shortcutSyncStatus.isError = !result.ok;
+                    if (result.ok)
+                    {
+                        m_shortcutSyncStatus.message = std::format(L"Synced {} shortcuts from {}.", result.shortcutsApplied, peerName);
+                    }
+                    else
+                    {
+                        m_shortcutSyncStatus.message = result.error.empty() ? L"Failed to apply synced shortcuts." : result.error;
+                    }
+                }
+            }
+            if (result.ok)
+            {
+                Logger::info(L"MWB: applied {} synced shortcuts across {} modules from {}", result.shortcutsApplied, result.modulesUpdated, peerName);
+            }
+            else
+            {
+                Logger::warn(L"MWB: failed applying synced shortcuts from {}: {}", peerName, result.error);
+            }
+        });
     }
 
     void App::OnPacket(const mwb::Packet& p, uint32_t peerId)
@@ -1272,6 +1339,21 @@ namespace mwbrt
             if (p.Des() == local && snap->settings.shareClipboard)
             {
                 m_clipboard.Push(p.MachineName());
+            }
+            break;
+        case mwb::DispatchKind::ShortcutsAsk:
+            if (p.Des() == local)
+            {
+                const uint32_t requesterId = peerId;
+                m_background.Spawn([this, requesterId]() {
+                    const std::string json = ExportShortcutsSnapshotJson(PTSettingsHelper::get_root_save_folder_location());
+                    const std::span<const uint8_t> bytes(reinterpret_cast<const uint8_t*>(json.data()), json.size());
+                    for (const auto& pkt : mwb::ChunkShortcutsPayload(bytes, requesterId))
+                    {
+                        m_net.Send(pkt);
+                    }
+                    Logger::info("MWB: sent {} bytes of PowerToys shortcuts to peer {}", json.size(), requesterId);
+                });
             }
             break;
         case mwb::DispatchKind::HideMouse:
@@ -1486,13 +1568,7 @@ namespace mwbrt
         info.key = m_settings.securityKey;
         info.keyStatus = m_keyStatus;
         info.matrix = m_matrix;
-        for (const auto& slot : m_pool.Slots())
-        {
-            if (!slot.Empty())
-            {
-                info.poolNames.push_back(slot.name);
-            }
-        }
+        info.shortcutSync = m_shortcutSyncStatus;
         for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
         {
             const auto& name = m_matrix.slots[i];
@@ -1589,6 +1665,29 @@ namespace mwbrt
                     s.easyMouse = static_cast<int>(mwb::EasyMouseMode::Enable);
                 }
             });
+        });
+    }
+
+    void App::RequestSyncShortcutsFrom(const std::wstring& peerName)
+    {
+        PostInvoke([this, peerName]() {
+            const auto peerId = m_net.IdForName(peerName);
+            if (!peerId)
+            {
+                std::scoped_lock l(m_lock);
+                m_shortcutSyncPeerId = 0;
+                m_shortcutSyncStatus = ShortcutSyncStatus{ false, true, std::format(L"{} is not connected.", peerName) };
+                return;
+            }
+            {
+                std::scoped_lock l(m_lock);
+                m_shortcutSyncPeerId = *peerId;
+                m_shortcutSyncPeerName = peerName;
+                m_shortcutSyncRequestedMs = NowMs();
+                m_shortcutSyncStatus = ShortcutSyncStatus{ true, false, std::format(L"Syncing shortcuts from {}...", peerName) };
+            }
+            m_net.Send(MakePacket(mwb::PackageType::ShortcutsAsk, *peerId));
+            Logger::info(L"MWB: requested PowerToys shortcuts from {} (id {})", peerName, *peerId);
         });
     }
 

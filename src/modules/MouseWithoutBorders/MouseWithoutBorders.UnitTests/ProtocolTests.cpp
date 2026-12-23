@@ -301,8 +301,8 @@ public:
         const std::set<PackageType> big = {
             PackageType::Hello, PackageType::Awake, PackageType::Heartbeat, PackageType::Heartbeat_ex, PackageType::Handshake,
             PackageType::HandshakeAck, PackageType::ClipboardPush, PackageType::Clipboard, PackageType::ClipboardAsk,
-            PackageType::ClipboardImage, PackageType::ClipboardText, PackageType::ClipboardDataEnd, PackageType::Matrix,
-            PackageType::Error, PackageType::Invalid,
+            PackageType::ClipboardImage, PackageType::ClipboardText, PackageType::ClipboardDataEnd, PackageType::ShortcutsData,
+            PackageType::Matrix, PackageType::Error, PackageType::Invalid,
         };
         for (PackageType t : AllPackageTypes())
         {
@@ -354,6 +354,9 @@ public:
         Assert::IsTrue(ClassifyPacket(static_cast<int32_t>(PackageType::Handshake)) == DispatchKind::ProtocolError);
         Assert::IsTrue(ClassifyPacket(0x84) == DispatchKind::Matrix);
         Assert::IsTrue(ClassifyPacket(static_cast<int32_t>(PackageType::ExplorerDragDrop)) == DispatchKind::Deferred);
+        Assert::IsTrue(ClassifyPacket(static_cast<int32_t>(PackageType::ShortcutsAsk)) == DispatchKind::ShortcutsAsk);
+        Assert::IsTrue(ClassifyPacket(static_cast<int32_t>(PackageType::ShortcutsData)) == DispatchKind::ShortcutsData);
+        Assert::IsTrue(ClassifyPacket(static_cast<int32_t>(PackageType::ShortcutsDataEnd)) == DispatchKind::ShortcutsData);
         Assert::IsTrue(ClassifyPacket(static_cast<int32_t>(PackageType::Hi)) == DispatchKind::Ignore);
 
         Assert::IsTrue(MakePostIdentificationHeartbeat(true, L"A").Type() == PackageType::Heartbeat_ex);
@@ -363,6 +366,38 @@ public:
         Assert::IsTrue(ShouldRouteTo(5, 5, false));
         Assert::IsFalse(ShouldRouteTo(5, 6, true));
         Assert::IsTrue(ShouldRouteTo(ID_ALL, 6, true));
+    }
+
+    TEST_METHOD(ShortcutsPayloadChunkAndAssemble)
+    {
+        const std::string sample = R"({"v":1,"shortcuts":{"AlwaysOnTop":{"hotkey":{"win":true,"ctrl":true,"alt":false,"shift":false,"code":84}},"ColorPicker":{"ActivationShortcut":{"win":true,"ctrl":false,"alt":false,"shift":true,"code":67}}}})";
+        const std::span<const uint8_t> bytes(reinterpret_cast<const uint8_t*>(sample.data()), sample.size());
+        const auto packets = ChunkShortcutsPayload(bytes, 42);
+        Assert::IsTrue(packets.size() >= 2);
+        for (const auto& pkt : packets)
+        {
+            Assert::AreEqual<uint32_t>(42u, pkt.Des());
+        }
+        Assert::IsTrue(packets.front().Type() == PackageType::ShortcutsData);
+        Assert::IsTrue(packets.back().Type() == PackageType::ShortcutsDataEnd);
+        Assert::AreEqual<uint32_t>(static_cast<uint32_t>(sample.size()), packets.back().PostActionValue());
+
+        ShortcutsAssembler assembler(packets[0]);
+        Packet unrelated(PackageType::Heartbeat);
+        Assert::IsTrue(assembler.Feed(unrelated) == ShortcutsAssembler::Result::DispatchOther);
+        for (size_t i = 1; i + 1 < packets.size(); ++i)
+        {
+            Assert::IsTrue(assembler.Feed(packets[i]) == ShortcutsAssembler::Result::Appended);
+        }
+        Assert::IsTrue(assembler.Feed(packets.back()) == ShortcutsAssembler::Result::Done);
+        const std::string assembled(reinterpret_cast<const char*>(assembler.Data().data()), assembler.Data().size());
+        Assert::AreEqual(sample, assembled);
+
+        // Exact length exceeding assembled size is rejected.
+        ShortcutsAssembler badAssembler(packets[0]);
+        Packet badEnd(PackageType::ShortcutsDataEnd);
+        badEnd.SetPostAction(static_cast<uint32_t>(DATA_SIZE + 1));
+        Assert::IsTrue(badAssembler.Feed(badEnd) == ShortcutsAssembler::Result::Aborted);
         Assert::IsFalse(ShouldRouteTo(ID_ALL, 6, false));
         Assert::IsFalse(ShouldRouteTo(ID_ALL, 6, true, 6u));
     }

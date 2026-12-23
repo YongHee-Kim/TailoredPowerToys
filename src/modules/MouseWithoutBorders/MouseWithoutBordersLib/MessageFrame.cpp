@@ -109,6 +109,7 @@ namespace mwb
         {
         case PackageType::ClipboardText:
         case PackageType::ClipboardImage:
+        case PackageType::ShortcutsData:
         case PackageType::Handshake:
         case PackageType::HandshakeAck:
             return true;
@@ -173,6 +174,11 @@ namespace mwb
         case PackageType::ClipboardText:
         case PackageType::ClipboardImage:
             return DispatchKind::SmallClipboard;
+        case PackageType::ShortcutsAsk:
+            return DispatchKind::ShortcutsAsk;
+        case PackageType::ShortcutsData:
+        case PackageType::ShortcutsDataEnd:
+            return DispatchKind::ShortcutsData;
         case PackageType::HideMouse:
             return DispatchKind::HideMouse;
         case PackageType::ClipboardDragDrop:

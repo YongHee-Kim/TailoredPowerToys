@@ -189,6 +189,10 @@ namespace RunnerUnitTests
             Assert::IsTrue(SettingsIpcCopyData::IsAllowedSenderImagePath(
                 LR"(C:\PowerToys.Settings.exe)",
                 LR"(C:\)"));
+
+            Assert::IsTrue(SettingsIpcCopyData::IsAllowedSenderImagePath(
+                LR"(C:\Program Files\PowerToys\PowerToys.MouseWithoutBorders.exe)",
+                LR"(C:\Program Files\PowerToys)"));
         }
 
         TEST_METHOD (AllowedSenderImagePathRejectsInvalidPaths)
@@ -203,6 +207,9 @@ namespace RunnerUnitTests
 
             Assert::IsFalse(SettingsIpcCopyData::IsAllowedSenderImagePath(
                 LR"(C:\Other\PowerToys.Settings.exe)", runnerDir));
+
+            Assert::IsFalse(SettingsIpcCopyData::IsAllowedSenderImagePath(
+                LR"(C:\Other\PowerToys.MouseWithoutBorders.exe)", runnerDir));
 
             Assert::IsFalse(SettingsIpcCopyData::IsAllowedSenderImagePath(
                 LR"(C:\Program Files\PowerToys2\PowerToys.Settings.exe)", runnerDir));

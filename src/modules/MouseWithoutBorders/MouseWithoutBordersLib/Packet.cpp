@@ -18,6 +18,7 @@ namespace mwb
         case PackageType::ClipboardImage:
         case PackageType::ClipboardText:
         case PackageType::ClipboardDataEnd:
+        case PackageType::ShortcutsData:
             return true;
         default:
             return (type & 0x80) == 0x80;
@@ -73,6 +74,9 @@ namespace mwb
             PackageType::MachineSwitched,
             PackageType::ClipboardAsk,
             PackageType::ClipboardPush,
+            PackageType::ShortcutsAsk,
+            PackageType::ShortcutsData,
+            PackageType::ShortcutsDataEnd,
             PackageType::NextMachine,
             PackageType::Keyboard,
             PackageType::Mouse,

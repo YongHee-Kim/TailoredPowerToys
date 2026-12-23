@@ -45,6 +45,13 @@ namespace mwbrt
         Offline,
     };
 
+    struct ShortcutSyncStatus
+    {
+        bool inProgress = false;
+        bool isError = false;
+        std::wstring message;
+    };
+
     // Data shown by the Pair / Setup dialog.
     struct PairingInfo
     {
@@ -52,9 +59,9 @@ namespace mwbrt
         std::wstring key;
         std::wstring keyStatus; // empty when the key is usable
         mwb::MachineMatrix matrix;
-        std::vector<std::wstring> poolNames;
         std::array<SlotState, mwb::MAX_MACHINE> slotState{};
         bool easyMouseEnabled = false;
+        ShortcutSyncStatus shortcutSync;
     };
 
     class App final : public INetEvents, public IClipboardHost
@@ -76,11 +83,13 @@ namespace mwbrt
         void RequestApplyMatrix(const mwb::MachineMatrix& matrix);
         // Edge switching (Easy Mouse) on/off; keeps Ctrl/Shift modes when enabling from those.
         void RequestSetEasyMouse(bool enabled);
+        void RequestSyncShortcutsFrom(const std::wstring& peerName);
         void RequestFirewallRule();
 
         // ---- INetEvents ------------------------------------------------------------------------
         void OnPacket(const mwb::Packet& packet, uint32_t peerId) override;
         void OnSmallClipboard(mwb::PackageType type, mwb::Bytes data, uint32_t peerId) override;
+        void OnShortcutsData(mwb::Bytes data, uint32_t peerId) override;
         void OnPeerIdentified(uint32_t peerId, const std::wstring& peerName) override;
         void OnPeerDisconnected(uint32_t peerId) override;
         void OnAuthFailure(mwb::AuthError error, const std::wstring& peer) override;
@@ -181,6 +190,10 @@ namespace mwbrt
         bool m_magicReady = false;
         std::shared_ptr<const BulkData> m_bulk;
         std::vector<std::pair<uint32_t, uint64_t>> m_lastHeard;
+        uint32_t m_shortcutSyncPeerId = 0;
+        std::wstring m_shortcutSyncPeerName;
+        uint64_t m_shortcutSyncRequestedMs = 0;
+        ShortcutSyncStatus m_shortcutSyncStatus;
         std::atomic<std::shared_ptr<const Snapshot>> m_snapshot;
 
         // Session.

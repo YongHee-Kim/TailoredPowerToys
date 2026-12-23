@@ -253,6 +253,7 @@ namespace mwbrt
 
             mwb::DuplicateFilter filter;
             std::optional<mwb::SmallClipboardAssembler> assembler;
+            std::optional<mwb::ShortcutsAssembler> shortcutsAssembler;
             while (!stopping.load() && conn.alive.load())
             {
                 mwb::Packet p;
@@ -298,6 +299,36 @@ namespace mwbrt
                 {
                     continue;
                 }
+
+                if (shortcutsAssembler)
+                {
+                    switch (shortcutsAssembler->Feed(p))
+                    {
+                    case mwb::ShortcutsAssembler::Result::Appended:
+                        continue;
+                    case mwb::ShortcutsAssembler::Result::Done:
+                        events->OnShortcutsData(shortcutsAssembler->Data(), peerId);
+                        shortcutsAssembler.reset();
+                        continue;
+                    case mwb::ShortcutsAssembler::Result::Aborted:
+                        Logger::warn(L"MWB: shortcut sync payload from {} aborted", conn.peerName);
+                        shortcutsAssembler.reset();
+                        continue;
+                    case mwb::ShortcutsAssembler::Result::DispatchOther:
+                    default:
+                        break;
+                    }
+                }
+                else if (p.Type() == mwb::PackageType::ShortcutsData)
+                {
+                    shortcutsAssembler.emplace(p);
+                    continue;
+                }
+                else if (p.Type() == mwb::PackageType::ShortcutsDataEnd)
+                {
+                    continue;
+                }
+
                 events->OnPacket(p, peerId);
             }
         }

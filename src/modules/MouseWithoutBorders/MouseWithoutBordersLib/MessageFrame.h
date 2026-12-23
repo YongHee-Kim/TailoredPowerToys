@@ -103,6 +103,8 @@ namespace mwb
         MachineSwitched,
         ClipboardAsk,
         SmallClipboard, // ClipboardText / ClipboardImage
+        ShortcutsAsk,
+        ShortcutsData,
         HideMouse,
         Matrix,
         Deferred,       // drag-drop / capture family: parse & ignore safely

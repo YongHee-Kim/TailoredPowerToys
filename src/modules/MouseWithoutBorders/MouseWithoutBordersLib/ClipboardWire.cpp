@@ -59,6 +59,74 @@ namespace mwb
         return Result::DispatchOther;
     }
 
+    std::vector<Packet> ChunkShortcutsPayload(std::span<const uint8_t> payload, uint32_t des)
+    {
+        std::vector<Packet> packets;
+        if (payload.size() > ShortcutsPayloadLimit)
+            return packets;
+        packets.reserve(payload.size() / DATA_SIZE + 2);
+        for (size_t off = 0; off < payload.size(); off += DATA_SIZE)
+        {
+            Packet p(PackageType::ShortcutsData);
+            p.SetDes(des);
+            const size_t n = std::min(DATA_SIZE, payload.size() - off);
+            std::copy_n(payload.begin() + static_cast<ptrdiff_t>(off), n, p.raw.begin() + 16);
+            packets.push_back(p);
+        }
+        Packet end(PackageType::ShortcutsDataEnd);
+        end.SetDes(des);
+        end.SetPostAction(static_cast<uint32_t>(payload.size()));
+        packets.push_back(end);
+        return packets;
+    }
+
+    ShortcutsAssembler::ShortcutsAssembler(const Packet& first)
+    {
+        if (!Append(first))
+            m_failed = true;
+    }
+
+    bool ShortcutsAssembler::Append(const Packet& p)
+    {
+        if (m_data.size() + DATA_SIZE > ShortcutsAssembleLimit)
+            return false;
+        m_data.insert(m_data.end(), p.raw.begin() + 16, p.raw.begin() + 16 + DATA_SIZE);
+        return true;
+    }
+
+    ShortcutsAssembler::Result ShortcutsAssembler::Feed(const Packet& packet)
+    {
+        if (m_failed)
+            return Result::Aborted;
+        const PackageType t = packet.Type();
+        if (t == PackageType::ShortcutsData)
+        {
+            if (!Append(packet))
+            {
+                m_failed = true;
+                return Result::Aborted;
+            }
+            return Result::Appended;
+        }
+        if (t == PackageType::ShortcutsDataEnd)
+        {
+            const size_t exactLen = static_cast<size_t>(packet.PostActionValue());
+            if (exactLen > m_data.size() || exactLen > ShortcutsPayloadLimit)
+            {
+                m_failed = true;
+                return Result::Aborted;
+            }
+            m_data.resize(exactLen);
+            return Result::Done;
+        }
+        if (++m_unexpected >= SmallClipboardMaxUnexpectedFrames)
+        {
+            m_failed = true;
+            return Result::Aborted;
+        }
+        return Result::DispatchOther;
+    }
+
     Packet MakeClipboardHeader(bool clientPush, uint32_t localMachineId, std::wstring_view localName, PostAction postAction) noexcept
     {
         Packet p(clientPush ? PackageType::ClipboardPush : PackageType::Clipboard);
