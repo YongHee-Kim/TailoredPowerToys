@@ -47,6 +47,7 @@ Minimal, pure native C++ PowerToys (zero C# / zero .NET SDK) tailored to 14 modu
 | TS.9 | Settings GUI: manual smoke test | TODO | `src/settings-ui/` | DPI, sound, shortcut capture, color schemes, idle CPU ≈ 0%. The checklist in the [v2 plan](docs/specs/settings-gui-v2-plan.md) (§9) predates the current layout. |
 | T11.1 | Live smoke test of all 14 modules with the Release build | TODO | repo-wide | All modules load, no error popups, settings changes reach running modules. Include the PowerRename and Image Resizer context menus, and the File Explorer handlers, whose logs moved to `LocalLow\TailoredPowerToys`. |
 | T5.4 | Mouse Without Borders: test with stock PowerToys on a second PC | TODO | `src/modules/MouseWithoutBorders/` | Needs two physical PCs. |
+| B-1 | Bug: some modules stay alive after TailoredPowerToys is closed | TODO | `src/modules/imageresizer/dll/`, `src/modules/powerrename/dll/`, `src/runner/` | Reported by the owner on 2026-12-23. Confirmed after a clean exit: `explorer.exe` still has `PowerToys.ImageResizerExt.dll` and `PowerToys.PowerRenameExt.dll` loaded, which locks the files and breaks the next Release build (`LNK1104`). No `PowerToys*` process was left in that check; if one is seen, add its name here. Check that every module process exits with the runner, and that Explorer can release the DLLs. Until then, the [release skill](.agents/skills/release-build/SKILL.md) moves the DLLs aside. |
 
 ## Known issues and limits
 
