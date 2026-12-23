@@ -57,7 +57,7 @@ namespace SettingsGui
         std::wstring exeDirectory;
         std::string productVersionUtf8;
 
-        // Localization (uses %LOCALAPPDATA%\Microsoft\PowerToys\language.json).
+        // Localization (uses %LOCALAPPDATA%\TailoredPowerToys\language.json).
         std::string preferredLanguage;
         LocalizationTable i18n;
 

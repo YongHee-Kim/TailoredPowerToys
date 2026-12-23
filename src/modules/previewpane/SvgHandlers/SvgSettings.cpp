@@ -6,6 +6,8 @@
 #include <Windows.h>
 #include <ShlObj.h>
 
+#include "../../../common/SettingsAPI/settings_root.h"
+
 #include <cctype>
 #include <charconv>
 #include <cmath>
@@ -626,7 +628,7 @@ std::filesystem::path GetDefaultSvgSettingsPath()
     {
         return {};
     }
-    return std::filesystem::path(localAppData.get()) / L"Microsoft" / L"PowerToys" / L"File Explorer" / L"settings.json";
+    return std::filesystem::path(localAppData.get()) / PTSettingsHelper::settings_root_folder / L"File Explorer" / L"settings.json";
 }
 
 SvgSettings LoadSvgSettingsFromFile(const std::filesystem::path& path)

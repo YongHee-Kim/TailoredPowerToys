@@ -34,7 +34,7 @@ namespace SettingsGui
     };
 
     // Original PowerToys configuration compatibility:
-    // Reads/writes "%LOCALAPPDATA%\Microsoft\PowerToys\language.json" -> { "language": "" | "en-US" | "ko-KR" }.
+    // Reads/writes "%LOCALAPPDATA%\TailoredPowerToys\language.json" -> { "language": "" | "en-US" | "ko-KR" }.
     std::string ReadLanguagePreference(const std::wstring& rootSettingsFolder);
     bool WriteLanguagePreference(const std::wstring& rootSettingsFolder, std::string_view preferredLangTag);
 

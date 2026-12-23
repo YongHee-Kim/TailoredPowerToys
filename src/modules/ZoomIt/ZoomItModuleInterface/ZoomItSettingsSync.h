@@ -32,6 +32,6 @@ namespace zoomit_sync
     // Returns the number of DWORD values written.
     size_t SyncZoomItHotkeysJsonToRegistry(std::wstring_view jsonText, const wchar_t* registrySubKey = L"Software\\Sysinternals\\ZoomIt");
 
-    // Reads %LOCALAPPDATA%\Microsoft\PowerToys\ZoomIt\settings.json (if present) and syncs hotkeys to Registry.
+    // Reads %LOCALAPPDATA%\TailoredPowerToys\ZoomIt\settings.json (if present) and syncs hotkeys to Registry.
     size_t SyncZoomItHotkeysFileToRegistry(const std::wstring& filePath);
 }

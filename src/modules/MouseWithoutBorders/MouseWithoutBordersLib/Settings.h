@@ -1,6 +1,6 @@
 #pragma once
 
-// Settings model (§13): %LOCALAPPDATA%\Microsoft\PowerToys\MouseWithoutBorders\settings.json
+// Settings model (§13): %LOCALAPPDATA%\TailoredPowerToys\MouseWithoutBorders\settings.json
 // Tolerant reader, unknown-key preserving atomic writer, legacy hotkey migration.
 
 #include "Json.h"
@@ -100,7 +100,7 @@ namespace mwb
         static constexpr std::string_view ModuleName = "MouseWithoutBorders";
         static constexpr std::string_view CurrentVersion = "1.1";
 
-        // Default path: %LOCALAPPDATA%\Microsoft\PowerToys\MouseWithoutBorders\settings.json
+        // Default path: %LOCALAPPDATA%\TailoredPowerToys\MouseWithoutBorders\settings.json
         static std::wstring DefaultPath();
 
         // Never throws; missing file / bad JSON -> defaults.

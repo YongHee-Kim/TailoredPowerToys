@@ -6,6 +6,7 @@
 #include "pch.h"
 
 #include "ETWTrace.h"
+#include "../../SettingsAPI/settings_root.h"
 
 #include <thread>
 
@@ -27,7 +28,8 @@ namespace
         std::wstring result{ local_app_path };
         CoTaskMemFree(local_app_path);
 
-        result += L"\\Microsoft\\PowerToys";
+        result += L"\\";
+        result += PTSettingsHelper::settings_root_folder;
         std::filesystem::path save_path(result);
         if (!std::filesystem::exists(save_path))
         {

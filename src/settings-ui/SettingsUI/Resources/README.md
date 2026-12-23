@@ -4,9 +4,9 @@ Committed asset package for `PowerToys.Settings.exe` (`TS.5` icon deliverables).
 
 The rules for using these icons, colours and fonts are in [visual-identity.md](../../../../docs/specs/visual-identity.md).
 
-## Locked Visual Decisions (2026-12-21)
+## Visual decisions
 
-- **Theme / palette:** **Overseer** (dark only, single locked palette — no multi-palette switcher):
+- **Theme / palette:** **Overseer**, with a dark and a light scheme. All values are in [visual-identity.md](../../../../docs/specs/visual-identity.md#3-colour). The dark ones, which the icons were drawn for:
   - `bg.void` `#08111F` | `bg.panel` `#0E1B30` | `bg.raised` `#152742`
   - `line.dim` `#2C4A78` | `fg.mid` `#8FA8CC` | `fg.primary` `#F5C518` | `fg.hot` `#FFF1B0`
   - `state.warn` `#FF9F43` | `state.error` `#FF5A4D`

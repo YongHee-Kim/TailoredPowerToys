@@ -9,6 +9,8 @@
 
 #include "PeekSettings.h"
 
+#include <common/SettingsAPI/settings_root.h>
+
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Data.Json.h>
@@ -177,7 +179,7 @@ namespace peek
                 base = envBuf;
             }
         }
-        return base / L"Microsoft" / L"PowerToys" / L"Peek" / L"settings.json";
+        return base / PTSettingsHelper::settings_root_folder / L"Peek" / L"settings.json";
     }
 
     PeekSettings ParseSettingsJson(std::wstring_view jsonText)

@@ -12,6 +12,7 @@
 #endif
 #include <Windows.h>
 #include <ShlObj.h>
+#include <common/SettingsAPI/settings_root.h>
 #include <wil/resource.h>
 
 #include <algorithm>
@@ -901,7 +902,7 @@ namespace DisplayToggleCore
                 return {};
             }
 
-            return base / L"Microsoft" / L"PowerToys" / L"DisplayToggle";
+            return base / PTSettingsHelper::settings_root_folder / L"DisplayToggle";
         }
     }
 

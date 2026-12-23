@@ -11,6 +11,8 @@
 #include <string>
 #include <string_view>
 
+#include "../SettingsAPI/settings_root.h"
+
 namespace Overseer
 {
     // Colours are 0xRRGGBB.
@@ -147,7 +149,7 @@ namespace Overseer
             CoTaskMemFree(folder);
             return Preference::System;
         }
-        const std::wstring path = std::wstring(folder) + L"\\Microsoft\\PowerToys\\settings.json";
+        const std::wstring path = std::wstring(folder) + L"\\" + PTSettingsHelper::settings_root_folder + L"\\settings.json";
         CoTaskMemFree(folder);
 
         const HANDLE file = CreateFileW(

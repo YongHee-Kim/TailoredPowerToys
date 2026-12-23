@@ -12,6 +12,7 @@
 #endif
 #include <Windows.h>
 #include <ShlObj.h>
+#include <common/SettingsAPI/settings_root.h>
 #include <wil/resource.h>
 
 #include <algorithm>
@@ -915,7 +916,7 @@ namespace PowerDisplayCore
                 return {};
             }
 
-            return base / L"Microsoft" / L"PowerToys" / L"PowerDisplay";
+            return base / PTSettingsHelper::settings_root_folder / L"PowerDisplay";
         }
 
         bool HasNonWhitespace(std::wstring_view text) noexcept

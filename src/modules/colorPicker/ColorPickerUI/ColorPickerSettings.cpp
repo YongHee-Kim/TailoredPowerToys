@@ -2,6 +2,7 @@
 #include "ColorPickerSettings.h"
 
 #include <ShlObj.h>
+#include <common/SettingsAPI/settings_root.h>
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
@@ -438,8 +439,7 @@ namespace ColorPickerCore
         {
             std::filesystem::path folder(localAppData);
             CoTaskMemFree(localAppData);
-            folder /= L"Microsoft";
-            folder /= L"PowerToys";
+            folder /= PTSettingsHelper::settings_root_folder;
             folder /= L"ColorPicker";
             return folder;
         }

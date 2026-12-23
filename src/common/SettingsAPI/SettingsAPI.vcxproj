@@ -29,6 +29,7 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="settings_helpers.h" />
+    <ClInclude Include="settings_root.h" />
     <ClInclude Include="settings_objects.h" />
     <ClInclude Include="FileWatcher.h" />
   </ItemGroup>

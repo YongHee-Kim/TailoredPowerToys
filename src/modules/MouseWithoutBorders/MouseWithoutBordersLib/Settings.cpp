@@ -4,6 +4,8 @@
 #include <Windows.h>
 #include <ShlObj.h>
 
+#include "../../../common/SettingsAPI/settings_root.h"
+
 #include <climits>
 
 #pragma comment(lib, "shell32.lib")
@@ -215,7 +217,7 @@ namespace mwb
             path = raw;
         if (raw)
             CoTaskMemFree(raw);
-        return path + L"\\Microsoft\\PowerToys\\MouseWithoutBorders\\settings.json";
+        return path + L"\\" + PTSettingsHelper::settings_root_folder + L"\\MouseWithoutBorders\\settings.json";
     }
 
     SettingsStore SettingsStore::LoadFromJson(std::string_view utf8Json)

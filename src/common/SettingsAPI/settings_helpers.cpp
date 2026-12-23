@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "settings_helpers.h"
+#include "settings_root.h"
 
 namespace PTSettingsHelper
 {
@@ -18,7 +19,8 @@ namespace PTSettingsHelper
         std::wstring result{ local_app_path };
         CoTaskMemFree(local_app_path);
 
-        result += L"\\Microsoft\\PowerToys";
+        result += L"\\";
+        result += settings_root_folder;
         std::filesystem::path save_path(result);
         if (!std::filesystem::exists(save_path))
         {
@@ -34,7 +36,8 @@ namespace PTSettingsHelper
         std::wstring result{ local_app_path };
         CoTaskMemFree(local_app_path);
 
-        result += L"\\Microsoft\\PowerToys";
+        result += L"\\";
+        result += settings_root_folder;
         std::filesystem::path save_path(result);
         if (!std::filesystem::exists(save_path))
         {

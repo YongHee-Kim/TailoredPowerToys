@@ -7,7 +7,7 @@
 
 namespace imageresizer
 {
-    // Default path: %LOCALAPPDATA%\Microsoft\PowerToys\Image Resizer\settings.json
+    // Default path: %LOCALAPPDATA%\TailoredPowerToys\Image Resizer\settings.json
     std::wstring DefaultSettingsPath();
 
     // Loads ImageResizerSettings from JSON text. Never throws; missing/malformed fields fall back to defaults.
