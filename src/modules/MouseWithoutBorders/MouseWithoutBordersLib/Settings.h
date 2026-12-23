@@ -79,6 +79,7 @@ namespace mwb
         HotkeySettings lockMachineShortcut = HotkeySettings::WinCtrlAlt(76);
         HotkeySettings reconnectShortcut = HotkeySettings::WinCtrlAlt(82);
         HotkeySettings switch2AllPCShortcut = HotkeySettings::Unassigned();
+        HotkeySettings cycleMachineShortcut = HotkeySettings::Unassigned();
         // Defaults derive from the legacy HotKeySwitchMachine when the keys are absent.
         SwitchMachineShortcuts switchMachineShortcuts = DefaultSwitchMachineShortcuts();
         int tcpPort = 15100;

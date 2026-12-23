@@ -155,6 +155,81 @@ namespace mwbrt
         return std::nullopt;
     }
 
+    // Cycles forward through reachable machines (local + connected peers) in matrix order with wrap-around.
+    inline std::optional<uint32_t> NextCycleMachineTarget(
+        const mwb::MachineMatrix& matrix,
+        std::wstring_view localName,
+        uint32_t localId,
+        uint32_t currentDesId,
+        const std::vector<std::pair<std::wstring, uint32_t>>& connectedPeers)
+    {
+        std::vector<uint32_t> candidates;
+        auto pushUnique = [&candidates](uint32_t id) {
+            if (id == 0)
+            {
+                return;
+            }
+            for (const uint32_t existing : candidates)
+            {
+                if (existing == id)
+                {
+                    return;
+                }
+            }
+            candidates.push_back(id);
+        };
+
+        for (size_t i = 0; i < mwb::MAX_MACHINE; ++i)
+        {
+            const std::wstring_view name = mwb::Trim(matrix.slots[i]);
+            if (name.empty())
+            {
+                continue;
+            }
+            if (mwb::EqualsIgnoreCase(name, localName))
+            {
+                pushUnique(localId);
+            }
+            else
+            {
+                for (const auto& [peerName, peerId] : connectedPeers)
+                {
+                    if (mwb::EqualsIgnoreCase(name, peerName))
+                    {
+                        pushUnique(peerId);
+                        break;
+                    }
+                }
+            }
+        }
+
+        pushUnique(localId);
+        for (const auto& [peerName, peerId] : connectedPeers)
+        {
+            (void)peerName;
+            pushUnique(peerId);
+        }
+
+        if (candidates.size() < 2)
+        {
+            return std::nullopt;
+        }
+        if (currentDesId == mwb::ID_ALL)
+        {
+            return localId != 0 ? localId : candidates[0];
+        }
+
+        const uint32_t effectiveCurrent = (currentDesId == 0) ? localId : currentDesId;
+        for (size_t i = 0; i < candidates.size(); ++i)
+        {
+            if (candidates[i] == effectiveCurrent)
+            {
+                return candidates[(i + 1) % candidates.size()];
+            }
+        }
+        return candidates[0];
+    }
+
     // ---- Easy Mouse gating -------------------------------------------------------------------------
     constexpr bool EasyMouseAllows(int easyMouse, const ModifierState& m) noexcept
     {

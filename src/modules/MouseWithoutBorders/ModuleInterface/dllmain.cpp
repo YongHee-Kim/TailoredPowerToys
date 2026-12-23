@@ -69,7 +69,7 @@ namespace
 
     // Order [0..3] is part of the contract: ToggleEasyMouse, LockMachine, Switch2AllPC, Reconnect.
     // Hotkey field order is { win, ctrl, shift, alt, key }.
-    constexpr std::array<HotkeyDefault, 8> kHotkeyDefaults{ {
+    constexpr std::array<HotkeyDefault, 9> kHotkeyDefaults{ {
         { L"ToggleEasyMouseShortcut", { true, true, false, true, 'E' } },
         { L"LockMachineShortcut", { true, true, false, true, 'L' } },
         { L"Switch2AllPCShortcut", { false, false, false, false, 0 } },
@@ -78,6 +78,7 @@ namespace
         { L"SwitchToMachine2Shortcut", { false, true, false, true, 0x71 } },
         { L"SwitchToMachine3Shortcut", { false, true, false, true, 0x72 } },
         { L"SwitchToMachine4Shortcut", { false, true, false, true, 0x73 } },
+        { L"CycleMachineShortcut", { false, false, false, false, 0 } },
     } };
 
     PowertoyModuleIface::Hotkey parse_hotkey(const json::JsonObject& properties, const HotkeyDefault& def) noexcept

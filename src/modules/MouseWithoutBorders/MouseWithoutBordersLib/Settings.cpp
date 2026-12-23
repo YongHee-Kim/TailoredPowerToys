@@ -156,7 +156,27 @@ namespace mwb
                 return std::wstring(1, static_cast<wchar_t>(code));
             if (code >= 0x70 && code <= 0x87)
                 return L"F" + std::to_wstring(code - 0x70 + 1);
-            return {};
+            switch (code)
+            {
+            case VK_SPACE: return L"Space";
+            case VK_TAB: return L"Tab";
+            case VK_LEFT: return L"Left";
+            case VK_UP: return L"Up";
+            case VK_RIGHT: return L"Right";
+            case VK_DOWN: return L"Down";
+            case VK_OEM_1: return L";";
+            case VK_OEM_PLUS: return L"=";
+            case VK_OEM_COMMA: return L",";
+            case VK_OEM_MINUS: return L"-";
+            case VK_OEM_PERIOD: return L".";
+            case VK_OEM_2: return L"/";
+            case VK_OEM_3: return L"`";
+            case VK_OEM_4: return L"[";
+            case VK_OEM_5: return L"\\";
+            case VK_OEM_6: return L"]";
+            case VK_OEM_7: return L"'";
+            default: return {};
+            }
         }
 
         Value Wrap(Value v)
@@ -246,6 +266,7 @@ namespace mwb
             s.lockMachineShortcut = ReadHotkey(props, "LockMachineShortcut", d.lockMachineShortcut);
             s.reconnectShortcut = ReadHotkey(props, "ReconnectShortcut", d.reconnectShortcut);
             s.switch2AllPCShortcut = ReadHotkey(props, "Switch2AllPCShortcut", d.switch2AllPCShortcut);
+            s.cycleMachineShortcut = ReadHotkey(props, "CycleMachineShortcut", d.cycleMachineShortcut);
             const auto switchDefaults = DefaultSwitchMachineShortcuts(s.hotKeySwitchMachine);
             for (size_t i = 0; i < s.switchMachineShortcuts.size(); ++i)
             {
@@ -352,6 +373,7 @@ namespace mwb
         props.Set("LockMachineShortcut", HotkeyJson(s.lockMachineShortcut));
         props.Set("ReconnectShortcut", HotkeyJson(s.reconnectShortcut));
         props.Set("Switch2AllPCShortcut", HotkeyJson(s.switch2AllPCShortcut));
+        props.Set("CycleMachineShortcut", HotkeyJson(s.cycleMachineShortcut));
         for (size_t i = 0; i < s.switchMachineShortcuts.size(); ++i)
         {
             props.Set(SwitchMachineShortcutKey(i), HotkeyJson(s.switchMachineShortcuts[i]));

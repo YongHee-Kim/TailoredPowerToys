@@ -167,7 +167,7 @@ namespace SettingsGui
             }
         } };
 
-        constexpr std::array<ShortcutRowDescriptor, 33> kShortcutRows = { {
+        constexpr std::array<ShortcutRowDescriptor, 34> kShortcutRows = { {
             // AlwaysOnTop (3)
             {
                 L"AlwaysOnTop",
@@ -254,7 +254,7 @@ namespace SettingsGui
                 false,
                 { true, true, false, true, static_cast<uint32_t>('P') }
             },
-            // MouseWithoutBorders (9)
+            // MouseWithoutBorders (10)
             {
                 L"MouseWithoutBorders",
                 L"EasyMouse",
@@ -297,6 +297,14 @@ namespace SettingsGui
                 ShortcutRowKind::Chord,
                 false,
                 { false, true, true, false, 0x73U }
+            },
+            {
+                L"MouseWithoutBorders",
+                L"CycleMachineShortcut",
+                L"Cycle linked PCs",
+                ShortcutRowKind::Chord,
+                false,
+                { false, false, false, false, 0U }
             },
             {
                 L"MouseWithoutBorders",

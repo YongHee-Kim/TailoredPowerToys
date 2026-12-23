@@ -1905,6 +1905,21 @@ namespace mwbrt
                 SwitchTo(m_desId.load() == mwb::ID_ALL ? local : mwb::ID_ALL, std::nullopt);
                 return true;
             }
+            if (HotkeyMatches(s.cycleMachineShortcut, vk, mods))
+            {
+                const auto peers = m_net.Peers();
+                std::vector<std::pair<std::wstring, uint32_t>> connected;
+                connected.reserve(peers.size());
+                for (const auto& peer : peers)
+                {
+                    connected.emplace_back(peer.name, peer.id);
+                }
+                if (const auto target = NextCycleMachineTarget(snap->matrix, snap->localName, local, m_desId.load(), connected))
+                {
+                    SwitchTo(*target, std::nullopt);
+                }
+                return true;
+            }
             if (HotkeyMatches(s.toggleEasyMouseShortcut, vk, mods) && (s.easyMouse == 0 || s.easyMouse == 1))
             {
                 PostInvoke([this]() { ToggleEasyMouse(true); });

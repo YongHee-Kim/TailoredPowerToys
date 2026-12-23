@@ -138,10 +138,10 @@ namespace SettingsUIUnitTests
             Assert::AreEqual(0x38B6FFU, colorPicker->accent.colorOffRgb);
         }
 
-        TEST_METHOD(ShortcutLedgerHasExact33ValidConflictFreeRows)
+        TEST_METHOD(ShortcutLedgerHasExact34ValidConflictFreeRows)
         {
             const auto rows = GetShortcutRows();
-            Assert::AreEqual(static_cast<size_t>(33), rows.size());
+            Assert::AreEqual(static_cast<size_t>(34), rows.size());
 
             std::vector<HotkeyBindingEntry> entries;
             for (size_t i = 0; i < rows.size(); ++i)
@@ -188,7 +188,7 @@ namespace SettingsUIUnitTests
             Assert::AreEqual(static_cast<size_t>(1), GetShortcutRowIndicesForModule(L"ColorPicker").size());
             Assert::AreEqual(static_cast<size_t>(0), GetShortcutRowIndicesForModule(L"File Explorer").size());
             Assert::AreEqual(static_cast<size_t>(1), GetShortcutRowIndicesForModule(L"PowerDisplay").size());
-            Assert::AreEqual(static_cast<size_t>(9), GetShortcutRowIndicesForModule(L"MouseWithoutBorders").size());
+            Assert::AreEqual(static_cast<size_t>(10), GetShortcutRowIndicesForModule(L"MouseWithoutBorders").size());
             Assert::AreEqual(static_cast<size_t>(1), GetShortcutRowIndicesForModule(L"DisplayToggle").size());
             Assert::AreEqual(static_cast<size_t>(11), GetShortcutRowIndicesForModule(L"ZoomIt").size());
             Assert::AreEqual(static_cast<size_t>(2), GetShortcutRowIndicesForModule(L"AltWindowCycle").size());
@@ -226,6 +226,8 @@ namespace SettingsUIUnitTests
             Assert::AreEqual(std::string("CTRL+ALT+F2"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine2Shortcut").defaultChord));
             Assert::AreEqual(std::string("CTRL+ALT+F3"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine3Shortcut").defaultChord));
             Assert::AreEqual(std::string("CTRL+ALT+F4"), ToDisplayString(RequireRow(L"MouseWithoutBorders", L"SwitchToMachine4Shortcut").defaultChord));
+            Assert::IsTrue(IsUnassigned(RequireRow(L"MouseWithoutBorders", L"CycleMachineShortcut").defaultChord));
+            Assert::IsFalse(RequireRow(L"MouseWithoutBorders", L"CycleMachineShortcut").wrappedInValue);
             Assert::IsTrue(IsUnassigned(RequireRow(L"MouseWithoutBorders", L"Switch2AllPCShortcut").defaultChord));
             Assert::AreEqual(std::string("WIN+CTRL+T"), ToDisplayString(RequireRow(L"AlwaysOnTop", L"hotkey").defaultChord));
             Assert::AreEqual(std::string("WIN+CTRL+="), ToDisplayString(RequireRow(L"AlwaysOnTop", L"increase-opacity-hotkey").defaultChord));

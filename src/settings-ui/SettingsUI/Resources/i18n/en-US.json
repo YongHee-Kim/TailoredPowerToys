@@ -146,6 +146,7 @@
   "shortcut.MouseWithoutBorders.SwitchToMachine2Shortcut": "Switch to machine 2",
   "shortcut.MouseWithoutBorders.SwitchToMachine3Shortcut": "Switch to machine 3",
   "shortcut.MouseWithoutBorders.SwitchToMachine4Shortcut": "Switch to machine 4",
+  "shortcut.MouseWithoutBorders.CycleMachineShortcut": "Cycle linked PCs",
   "shortcut.MouseWithoutBorders.ToggleEasyMouseShortcut": "Toggle Easy Mouse",
   "shortcut.MouseWithoutBorders.LockMachineShortcut": "Lock all machines",
   "shortcut.MouseWithoutBorders.ReconnectShortcut": "Reconnect",

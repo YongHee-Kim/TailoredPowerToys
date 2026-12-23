@@ -146,6 +146,7 @@
   "shortcut.MouseWithoutBorders.SwitchToMachine2Shortcut": "PC 2로 전환",
   "shortcut.MouseWithoutBorders.SwitchToMachine3Shortcut": "PC 3으로 전환",
   "shortcut.MouseWithoutBorders.SwitchToMachine4Shortcut": "PC 4로 전환",
+  "shortcut.MouseWithoutBorders.CycleMachineShortcut": "연결된 PC 순환 전환",
   "shortcut.MouseWithoutBorders.ToggleEasyMouseShortcut": "Easy Mouse 전환",
   "shortcut.MouseWithoutBorders.LockMachineShortcut": "모든 PC 잠금",
   "shortcut.MouseWithoutBorders.ReconnectShortcut": "다시 연결",

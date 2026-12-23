@@ -47,7 +47,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>..\MouseWithoutBordersLib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\MouseWithoutBordersLib;..\Runtime;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ExternalIncludeDirectories>$(VCInstallDir)Auxiliary\VS\UnitTest\include;$(VCInstallDir)UnitTest\include;%(ExternalIncludeDirectories)</ExternalIncludeDirectories>
       <PreprocessorDefinitions>UNIT_TEST;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UseFullPaths>true</UseFullPaths>

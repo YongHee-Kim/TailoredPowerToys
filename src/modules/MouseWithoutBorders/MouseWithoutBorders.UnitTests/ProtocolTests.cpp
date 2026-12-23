@@ -1,4 +1,5 @@
 #include "TestUtil.h"
+#include "RuntimeLogic.h"
 
 #include <set>
 
@@ -1021,6 +1022,53 @@ public:
         auto doc = json::Parse(jsonOut);
         const json::Value* props = doc->Find("properties");
         Assert::AreEqual(std::string("F3"), props->Find("SwitchToMachine3Shortcut")->Find("key")->AsString());
+    }
+
+    TEST_METHOD(CycleMachineShortcutDefaultsRoundTripAndTargetOrder)
+    {
+        // Default: unassigned.
+        const MwbSettings defaults;
+        Assert::IsTrue(defaults.cycleMachineShortcut == HotkeySettings::Unassigned());
+
+        // Round-trip through JSON with Ctrl+Alt+Space and OEM key display formatting.
+        auto custom = SettingsStore::LoadFromJson(R"({"properties":{
+            "CycleMachineShortcut":{"win":false,"ctrl":true,"alt":true,"shift":false,"code":32,"key":""}}})");
+        Assert::IsFalse(custom.settings.cycleMachineShortcut.win);
+        Assert::IsTrue(custom.settings.cycleMachineShortcut.ctrl);
+        Assert::IsTrue(custom.settings.cycleMachineShortcut.alt);
+        Assert::IsFalse(custom.settings.cycleMachineShortcut.shift);
+        Assert::AreEqual(32, custom.settings.cycleMachineShortcut.code);
+
+        const std::string jsonOut = custom.ToJson();
+        auto doc = json::Parse(jsonOut);
+        Assert::AreEqual(std::string("Space"), doc->Find("properties")->Find("CycleMachineShortcut")->Find("key")->AsString());
+        auto reloaded = SettingsStore::LoadFromJson(jsonOut);
+        Assert::IsTrue(reloaded.settings.cycleMachineShortcut == custom.settings.cycleMachineShortcut);
+
+        // NextCycleMachineTarget: no connected peers -> nullopt.
+        MachineMatrix matrix;
+        matrix.slots = { L"PC-A", L"PC-B", L"PC-C", L"PC-D" };
+        Assert::IsFalse(mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 1, {}).has_value());
+
+        // 2 PCs wrap around.
+        const std::vector<std::pair<std::wstring, uint32_t>> twoPeers{ { L"PC-B", 2 } };
+        Assert::AreEqual<uint32_t>(2, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 1, twoPeers));
+        Assert::AreEqual<uint32_t>(1, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 2, twoPeers));
+
+        // des == 0 treated as local.
+        Assert::AreEqual<uint32_t>(2, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 0, twoPeers));
+
+        // 4 PCs wrap around; offline slot skipped; duplicate slot deduplicated.
+        matrix.slots = { L"PC-A", L"PC-OFFLINE", L"PC-B", L"pc-b" };
+        const std::vector<std::pair<std::wstring, uint32_t>> threePeers{ { L"PC-B", 2 }, { L"PC-C", 3 }, { L"PC-D", 4 } };
+        // Candidates: [1 (PC-A), 2 (PC-B), 3 (PC-C unplaced), 4 (PC-D unplaced)].
+        Assert::AreEqual<uint32_t>(2, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 1, threePeers));
+        Assert::AreEqual<uint32_t>(3, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 2, threePeers));
+        Assert::AreEqual<uint32_t>(4, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 3, threePeers));
+        Assert::AreEqual<uint32_t>(1, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, 4, threePeers));
+
+        // ID_ALL exits back to local control.
+        Assert::AreEqual<uint32_t>(1, *mwbrt::NextCycleMachineTarget(matrix, L"PC-A", 1, ID_ALL, threePeers));
     }
 
     TEST_METHOD(JsonParser)
